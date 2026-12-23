@@ -8,7 +8,7 @@ A plant care tracker for one household: what needs care today, and a log of what
 
 ## Stack
 
-Expo (React Native) web target · Cloudflare Pages · Supabase (Postgres + RLS + Edge Functions) ·
+Expo (React Native) web target · Cloudflare Workers (static assets, `wrangler.jsonc`) · Supabase (Postgres + RLS + Edge Functions) ·
 Supabase Auth · Legend State sync · packages/core (Zod + pure logic).
 
 ## Source of truth

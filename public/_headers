@@ -1,4 +1,4 @@
-# Cloudflare Pages security headers (copied into dist/ by `expo export`).
+# Cloudflare Workers security headers (copied into dist/ by `expo export`).
 # img-src includes Supabase for the private plant photos (signed links).
 # CSP: add only the origins this app really uses (Supabase project, Turnstile, Clerk) and record why.
 /*

@@ -25,3 +25,4 @@ Credentials*.txt
 *.xlsx
 *.csv
 *.zip
+.wrangler/
