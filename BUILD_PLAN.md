@@ -17,11 +17,11 @@ Full plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY. Details: `docs/RUL
 
 ### Next action
 
-Step 7b, Care schedule: edit the interval, months and custom tasks for each plant.
+Step 7b, Care schedule: edit the interval, months and custom tasks for each plant, and give each one its own fertiliser plan (`BACKLOG.md`, item 1).
 
 ### Remaining steps
 
-See BUILD.md.
+See BUILD.md for the list, and `BACKLOG.md` for the build order and details of the five items Aon added on 2026-12-23.
 
 ### Decisions
 
@@ -49,6 +49,7 @@ See BUILD.md.
 | Today and Log care (7c) before the schedule editor (7b)                 | Lets Aon stop using the tracker sooner                                                         | The order in BUILD.md                     |
 | The tracker's log comes in by pasting its "Copy as CSV"                 | Works any day, also twice, without touching the tracker's data                                 | A one-off copy by Claude                  |
 | Log out sits at the bottom of Today until Settings (step 8)             | Today replaced the placeholder Home that held it                                               | Placeholder Home                          |
+| Photo identification and AI questions are planned steps                 | Aon asked for them on 2026-12-23; spending still needs a yes                                   | "Not in v1" in PRODUCT.md                 |
 
 ### Open items / risks
 
@@ -68,4 +69,4 @@ Tracker: https://claude.ai/artifact/4ZGFqWGG4HZLA5uQpjfwvm. Live test site: http
 
 ### Placeholders (not scheduled)
 
-Phone push, photo identification, stock list, sensors, app stores.
+Phone push, stock list, sensors, app stores.

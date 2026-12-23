@@ -1,5 +1,7 @@
 # Build progress
 
+Details of 7b and 7f to 7i, and the order to build them: `BACKLOG.md`.
+
 - [x] 0 Template scaffolded (Expo web, CI, security workflows)
 - [x] 1 Set-up: name, tokens, PRODUCT.md, DESIGN.md frozen, care rules with tests
 - [ ] 2 Accounts (GitHub, Supabase test + prod + region, Cloudflare Workers + domain, Turnstile, MFA everywhere)
@@ -10,10 +12,14 @@
 - [x] 6 Auth: sign up, confirm, log in, reset password, create household (E2E, also against real Supabase)
 - [ ] 6b Before anyone else signs up: Turnstile, own email sender, leaked-password protection
 - [x] 7a Plants list, add and edit plant, photos, import the 11 plants
-- [ ] 7b Care schedule
+- [ ] 7b Care schedule editor, with a fertiliser plan for each plant (backlog 1)
 - [x] 7c Today and Log care, and bring over the tracker's log
 - [ ] 7d Plant page and Log
 - [ ] 7e Schedule
+- [ ] 7f Brand refresh: aonbuilds, in green (backlog 2)
+- [ ] 7g Light needs (backlog 3)
+- [ ] 7h Ask about a plant, with a photo (backlog 4)
+- [ ] 7i Add a plant from a photo (backlog 5)
 - [ ] 8 Settings and household members
 - [ ] 9 Invitations / export / delete account / privacy policy
 - [ ] 10 PWA (manifest, icons, service worker, install screen)
