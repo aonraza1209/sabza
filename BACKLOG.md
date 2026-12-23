@@ -83,7 +83,7 @@ Our own choices, not the sources':
 | Animation | One easing. Sheets and page changes ease in. One signature moment: the drop fills when you tap "Watered". Off when the phone asks for less motion |
 | Footer    | "© 2026 aonbuilds" and "Powered by aonbuilds" with the real logo file, on every page and on the welcome screens. The year updates itself          |
 
-**Where the request and the brand guide disagree:** the guide keeps glass to floating parts, at least 90% opaque, and bans gradients, so text stays readable. A glossier look means breaking that rule for Sabza. The mock-up shows both versions side by side for Aon to pick.
+**Decided 2026-12-23:** Aon picked mock-up A, "Frosted" ([mock-ups](https://claude.ai/artifact/RF7ZkHpcAT9DyJzdQYa4Wp)), which keeps the guide's rule of glass only on floating parts. The logo is a placeholder until Aon supplies one. DESIGN.md has the details; the app's code is next.
 
 **Done when:** the approved look is on every screen, text contrast passes in both themes, and the footer never hides behind the bottom bar.
 
