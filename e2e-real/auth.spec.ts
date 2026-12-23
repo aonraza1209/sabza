@@ -91,6 +91,7 @@ test('sign up, confirm by email, reset the password and log in', async ({ page, 
   await button(page, 'Save and continue').click();
   await expect(home(page, 'Real home')).toBeVisible();
   await page.getByRole('navigation').getByRole('link', { name: 'Plants' }).click();
+  await expect(title(page, 'Plants')).toBeVisible(); // Today lists the plant too
   await page.getByRole('link', { name: /Real ivy/ }).click();
   await expect(page.getByRole('img', { name: 'Real ivy' })).toBeVisible({ timeout: 20_000 });
   await page.getByRole('navigation').getByRole('link', { name: 'Today' }).click();
