@@ -8,6 +8,7 @@ Screens use `openHousehold()` from `src/lib/data/household.ts` and never call Su
 - **Order.** A new row waits until the rows it points at are on the server.
 - **Conflicts.** Only changed fields are sent, so two devices can edit different fields. For the same field, the last save wins.
 - **Deletes** set `deleted_at`, so they reach other devices.
+- **Photos** (`photos.ts`) follow the same idea: shrunk to JPEG, kept on the device, then sent to the private `plant-photos` bucket as household/plant/photo.jpg. Never overwrite one: a new photo gets a new name.
 - **Sign-out** must call `clearDevice()`.
 - `created_at` stays empty until the server has a row. Don't fill it in.
 - Adding a table: add it to `rows.ts`, `household.ts` and `storage.ts`, and raise `VERSION` there.

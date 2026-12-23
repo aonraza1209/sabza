@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it, jest } from '@jest/globals';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { createHmac, randomUUID } from 'node:crypto';
 import { openHousehold, type HouseholdStore } from '../../src/lib/data/household';
+import { openPhotos } from '../../src/lib/data/photos';
 import { deviceStorage } from '../../src/lib/data/storage';
 import type { SaveRefusedError } from '../../src/lib/data/sync';
 
@@ -235,6 +236,25 @@ describe('two devices', () => {
     await eventually(() => expect(waterPlan(phone, ivy).winter_days).toBe(7));
     await allSent(phone);
   });
+});
+
+// The bare local API has no file storage, so this one needs a full Supabase. CI has it.
+(jwtSecret ? it.skip : it)('shares a photo inside the household and with nobody else', async () => {
+  const jpeg = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], { type: 'image/jpeg' });
+  const photosOf = (d: Device, who: User, refused: string[] = []) =>
+    openPhotos({ client: d.client, userId: `${who.id}-${randomUUID()}`, orgId, onRefused: (path) => refused.push(path), retryDelayMs: 50 }); // prettier-ignore
+  const mine = photosOf(phone, user);
+  const path = await mine.add(randomUUID(), jpeg);
+  await eventually(() => expect(mine.unsent()).toBe(0));
+  expect((await photosOf(laptop, user).load(path))?.size).toBe(4);
+
+  const stranger = await newUser();
+  const spy = await new Device(stranger, orgId).open();
+  const refused: string[] = [];
+  const theirs = photosOf(spy, stranger, refused);
+  expect(await theirs.load(path)).toBeNull();
+  await theirs.add(randomUUID(), jpeg);
+  await eventually(() => expect(refused).toHaveLength(1));
 });
 
 it("never shows one household another's plants", async () => {

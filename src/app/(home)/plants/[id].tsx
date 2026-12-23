@@ -1,0 +1,161 @@
+// One plant's details. Logging care and history join in BUILD.md 7c and 7d.
+import { useSelector } from '@legendapp/state/react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useHousehold } from '@/lib/data/HouseholdProvider';
+import { chooseFile, toPhoto } from '@/lib/data/image';
+import type { PlantRow } from '@/lib/data/rows';
+import { PlantForm } from '@/lib/plants/PlantForm';
+import { PlantPhoto } from '@/lib/plants/PlantPhoto';
+import { formatDay, soilCheck } from '@/lib/plants/words';
+import { breakpoint, radius, space } from '@/theme/tokens';
+import { useTheme } from '@/theme/useTheme';
+import { Button } from '@/ui/Button';
+import { Icon } from '@/ui/Icon';
+import { useSay } from '@/ui/Messages';
+import { Page } from '@/ui/Page';
+import { Heading, Text } from '@/ui/Text';
+
+const CONDITION = { good: 'Good', fair: 'Fair', poor: 'Poor' } as const;
+
+export default function PlantScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const store = useHousehold();
+  const plant = useSelector(() => store.plants().find((p) => p.id === id));
+  return (
+    <Page>
+      <View style={{ alignItems: 'flex-start' }}>
+        <Button
+          kind="text"
+          link
+          icon="back"
+          label="All plants"
+          onPress={() => router.navigate('/plants')}
+        />
+      </View>
+      {plant ? (
+        <Details key={plant.id} plant={plant} />
+      ) : (
+        <>
+          <Heading>That plant isn’t here</Heading>
+          <Text>It may have been removed.</Text>
+        </>
+      )}
+    </Page>
+  );
+}
+
+function Details({ plant }: { plant: PlantRow }) {
+  const c = useTheme();
+  const store = useHousehold();
+  const say = useSay();
+  const wide = useWindowDimensions().width >= breakpoint.rail;
+  const water = useSelector(() => store.plansOf(plant.id).find((p) => p.task_type === 'water'));
+  const care = useSelector(() => store.care());
+  const jobs = useSelector(() => store.jobsOf(plant.id));
+  const [editing, setEditing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const today = store.today();
+  const check = soilCheck(care, plant.id, today);
+  const good = plant.condition === 'good';
+
+  const changePhoto = async () => {
+    const file = await chooseFile('image/jpeg,image/png,image/webp');
+    if (!file) return;
+    setBusy(true);
+    const photo = await toPhoto(file);
+    setBusy(false);
+    if (!photo) return say('That photo can’t be opened here. Choose a JPG, PNG or WebP picture.');
+    const before = plant.main_photo_path ?? null;
+    await store.setPhoto(plant.id, photo);
+    say('Photo saved', () => store.updatePlant(plant.id, { main_photo_path: before }));
+  };
+
+  const facts: [string, string][] = [
+    ['Soil check', water ? `Every ${water.winter_days} days in winter, ${water.summer_days} in summer` : 'Not set'], // prettier-ignore
+    ['Water when', plant.dry_to === 'half' ? 'The top half of the soil is dry' : 'The top 2–3 cm is dry'], // prettier-ignore
+    ['Drainage holes', plant.has_drainage == null ? 'Not checked yet' : plant.has_drainage ? 'Yes' : 'No'], // prettier-ignore
+    ['Place', plant.location || 'Not set'],
+    ...(plant.repotted_on
+      ? [['Last repotted', formatDay(plant.repotted_on, today)] as [string, string]]
+      : []),
+  ];
+
+  return (
+    <View style={wide ? styles.beside : { gap: space.lg }}>
+      <View style={[{ gap: space.sm }, wide && styles.picture]}>
+        <PlantPhoto
+          plant={plant}
+          alt={plant.name}
+          ratio={wide ? 4 / 5 : 1.3}
+          corners={wide ? radius.sheet : radius.lg}
+        />
+        <Button
+          kind="standard"
+          label={plant.main_photo_path ? 'Change photo' : 'Add photo'}
+          busy={busy}
+          onPress={() => void changePhoto()}
+        />
+      </View>
+      <View style={[{ gap: space.lg }, wide && { flex: 1, minWidth: 0 }]}>
+        <View style={{ gap: space.xs }}>
+          <Heading>{plant.name}</Heading>
+          {!!(plant.species || plant.pot) && (
+            <Text style={{ color: c.muted }}>
+              {[plant.species, plant.pot].filter(Boolean).join(' · ')}
+            </Text>
+          )}
+          {plant.condition && (
+            <View style={styles.condition}>
+              <Icon name={good ? 'check' : 'warn'} color={good ? c.primary : c.warning} />
+              <Text strong style={{ color: good ? c.primary : c.warning }}>
+                {CONDITION[plant.condition]} condition
+                {plant.condition_on ? `, ${formatDay(plant.condition_on, today)}` : ''}
+              </Text>
+            </View>
+          )}
+          {!!plant.notes && <Text>{plant.notes}</Text>}
+        </View>
+        <View style={[styles.next, { backgroundColor: c.surface }]}>
+          <Heading level={2} style={check?.late ? { color: c.danger } : undefined}>
+            {plant.archived_at ? 'Archived' : (check?.text ?? 'No soil check set')}
+          </Heading>
+        </View>
+        {jobs.length > 0 && (
+          <View style={{ gap: space.sm }}>
+            <Heading level={2}>To do first</Heading>
+            {jobs.map((job) => (
+              <Text key={job.id} style={[styles.job, { borderColor: c.line }]}>
+                {job.label}
+              </Text>
+            ))}
+          </View>
+        )}
+        <View style={{ gap: space.sm }}>
+          <View style={styles.title}>
+            <Heading level={2}>Details</Heading>
+            <Button kind="text" label="Edit" onPress={() => setEditing(true)} />
+          </View>
+          {facts.map(([name, value]) => (
+            <View key={name} style={styles.fact}>
+              <Text style={{ color: c.muted, width: 130 }}>{name}</Text>
+              <Text style={{ flex: 1 }}>{value}</Text>
+            </View>
+          ))}
+        </View>
+      </View>
+      {editing && <PlantForm plant={plant} onClose={() => setEditing(false)} />}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  beside: { flexDirection: 'row', gap: 48, alignItems: 'flex-start' },
+  picture: { width: '36%', maxWidth: 380 },
+  condition: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  next: { borderRadius: radius.md, padding: space.md },
+  title: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  job: { borderTopWidth: 1, paddingTop: space.sm },
+  fact: { flexDirection: 'row', gap: space.md },
+});

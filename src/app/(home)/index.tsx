@@ -1,5 +1,6 @@
 // Placeholder until the Today screen (BUILD.md 7c). Shows that login and saved data work.
 import { useSelector } from '@legendapp/state/react';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,7 +14,7 @@ export default function Home() {
   const { session, signOut } = useSession();
   const store = useHousehold();
   const insets = useSafeAreaInsets();
-  const plants = useSelector(() => store.plants().length);
+  const plants = useSelector(() => store.plants().filter((p) => !p.archived_at).length);
   const [unsent, setUnsent] = useState(0);
   if (session.status !== 'ready') return null;
 
@@ -35,8 +36,16 @@ export default function Home() {
       <Heading style={{ color: brand.onDeep }}>{session.home.name}</Heading>
       <Text style={{ color: brand.onDeepMuted }}>
         You’re logged in as {session.home.email}.{' '}
-        {plants ? `${plants} plants saved.` : 'No plants yet: adding them comes next.'}
+        {plants === 0
+          ? 'Add your plants to start.'
+          : `You have ${plants} ${plants === 1 ? 'plant' : 'plants'}.`}
       </Text>
+      <Button
+        kind="lime"
+        link
+        label={plants ? 'See your plants' : 'Add your plants'}
+        onPress={() => router.navigate('/plants')}
+      />
       {unsent > 0 ? (
         <>
           <Text role="alert" style={{ color: brand.onDeep }}>

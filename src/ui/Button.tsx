@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 import { brand, radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
+import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
 type Kind = 'primary' | 'standard' | 'text' | 'lime' | 'onDeep';
@@ -13,9 +14,17 @@ interface Props {
   busy?: boolean;
   /** Set when pressing it opens another screen, so it is announced as a link. */
   link?: boolean;
+  icon?: IconName;
 }
 
-export function Button({ label, onPress, kind = 'primary', busy = false, link = false }: Props) {
+export function Button({
+  label,
+  onPress,
+  kind = 'primary',
+  busy = false,
+  link = false,
+  icon,
+}: Props) {
   const c = useTheme();
   const [focused, setFocused] = useState(false);
   const look = {
@@ -41,6 +50,7 @@ export function Button({ label, onPress, kind = 'primary', busy = false, link = 
       ]}
     >
       {busy && <ActivityIndicator size="small" color={look.ink} aria-hidden />}
+      {icon && !busy && <Icon name={icon} color={look.ink} />}
       <Text strong style={{ color: look.ink, textAlign: 'center', flexShrink: 1 }}>
         {label}
       </Text>

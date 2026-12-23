@@ -12,10 +12,11 @@ Full plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY. Details: `docs/RUL
 - GitHub checks, Supabase test project and Cloudflare hosting
 - Data layer: offline saving and sync between devices (`docs/DATA.md`)
 - Accounts and the first household (`docs/AUTH.md`)
+- Plants: list, search, add, edit, archive, photos, import from a file
 
 ### Next action
 
-Step 7a, Plants: list, add, edit, photos, import the 11 plants. Aon: Cloudflare build variables and the Supabase settings in `docs/AUTH.md`.
+Step 7b, Care schedule: edit the interval, months and custom tasks for each plant.
 
 ### Remaining steps
 
@@ -39,6 +40,10 @@ See BUILD.md.
 | Own Supabase connector on Legend State `syncedCrud`                     | The ready-made plugin drops offline changes in Safari and resends unchanged fields             | `syncedSupabase`                          |
 | `care_events.logged_at`                                                 | Orders same-day entries made offline                                                           | `created_at`                              |
 | Email and password only                                                 | Google needs extra set-up and can be added later                                               | Email + Google in the plan                |
+| Photos are kept on the device and sent when online                      | Adding and seeing them works offline                                                           | Signed links                              |
+| Old photos stay in storage                                              | Undo works; step 9 must delete them with the account                                           | —                                         |
+| Plants come in through a file, not the code                             | His photos and plants stay out of the repo and the app                                         | Built-in list                             |
+| Icons drawn with plain SVG on the web                                   | `react-native-svg` fails the dependency audit                                                  | —                                         |
 | Implicit email links                                                    | They must work when a phone opens them in another browser                                      | PKCE                                      |
 
 ### Open items / risks
