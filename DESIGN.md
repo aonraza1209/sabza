@@ -42,14 +42,15 @@ Brand colours, same in both themes: deep #113C2B, raised #1B5139, lime #D9EC7A.
 
 ## Screens
 
-| Screen               | Phone                                          | Desktop                          | States                                        |
-| -------------------- | ---------------------------------------------- | -------------------------------- | --------------------------------------------- |
-| Today                | Shelf, filter, tasks, then 7 days              | Tasks beside the 14-day timeline | Loading, nothing due, failed to load, offline |
-| Plants               | Two-column photo grid, search                  | Wider grid                       | No plants, no match, archived                 |
-| Plant                | Photo, condition, actions, jobs, plan, history | Photo beside the details         | Not found, archived                           |
-| Schedule             | 10 days, then other care                       | 21 days, then other care         | No plants                                     |
-| Log                  | Filter by plant, grouped by day                | Same                             | Empty                                         |
-| Log care, Edit plant | Bottom sheet                                   | Dialog                           | Field errors, delete, undo                    |
+| Screen                                                                              | Phone                                          | Desktop                                   | States                                                          |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------- |
+| Today                                                                               | Shelf, filter, tasks, then 7 days              | Tasks beside the 14-day timeline          | Loading, nothing due, failed to load, offline                   |
+| Plants                                                                              | Two-column photo grid, search                  | Wider grid                                | No plants, no match, archived                                   |
+| Plant                                                                               | Photo, condition, actions, jobs, plan, history | Photo beside the details                  | Not found, archived                                             |
+| Schedule                                                                            | 10 days, then other care                       | 21 days, then other care                  | No plants                                                       |
+| Log                                                                                 | Filter by plant, grouped by day                | Same                                      | Empty                                                           |
+| Account: welcome, log in, sign up, check email, reset, new password, name household | Green name band, then one short form           | Green panel with the mark beside the form | Field errors, wrong details, unconfirmed, expired link, offline |
+| Log care, Edit plant                                                                | Bottom sheet                                   | Dialog                                    | Field errors, delete, undo                                      |
 
 ## Anti-patterns
 
@@ -63,4 +64,4 @@ Emoji icons, gradients, progress rings, colour as the only signal, "water now" w
 
 ## Missing designs (create just before each build)
 
-Welcome, log in, sign up, verify, forgot password, accept invitation, settings, household members, email reminders, export, delete account, install on iPhone, privacy policy, offline, app icons.
+Accept invitation, settings, household members, email reminders, export, delete account, install on iPhone, privacy policy, offline, app icons.

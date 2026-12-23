@@ -11,6 +11,11 @@ schemas = ["public"]
 
 [auth]
 enable_signup = true
+site_url = "http://localhost:8081"
+additional_redirect_urls = ["http://localhost:8081/**"]
+minimum_password_length = 10
 
+# The same as the real projects: nobody gets in before confirming their email.
 [auth.email]
-enable_confirmations = false  # local only; real projects turn confirmations ON
+enable_confirmations = true
+max_frequency = "1s" # local only; real projects wait 60 seconds between emails

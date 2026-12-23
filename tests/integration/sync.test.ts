@@ -67,9 +67,16 @@ async function connect(user: User, network: Network): Promise<SupabaseClient> {
 async function newUser(): Promise<User> {
   const user = { id: randomUUID(), email: `${randomUUID()}@test.local`, password: randomUUID() };
   if (jwtSecret) return user;
-  const auth = createClient(url, key, { auth: { persistSession: false } });
-  const { data, error } = await auth.auth.signUp(user);
-  if (error || !data.user) throw error ?? new Error('No user');
+  // Skips the confirmation email. Works only with a local database's own admin key.
+  const admin = createClient(url, process.env.SYNC_TEST_ADMIN_KEY ?? '', {
+    auth: { persistSession: false },
+  });
+  const { data, error } = await admin.auth.admin.createUser({
+    email: user.email,
+    password: user.password,
+    email_confirm: true,
+  });
+  if (error) throw error;
   return { ...user, id: data.user.id };
 }
 

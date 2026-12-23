@@ -17,3 +17,13 @@ End-to-end, at phone and desktop width, each added with its screen:
 **Database tests:** `supabase/tests`. Every new table ships with its isolation test.
 
 **Manual:** log care offline on one device, then sync with a second.
+
+## Real login
+
+`e2e-real/` signs up, opens the real emails and resets a password against a local Supabase. CI runs it. Locally, with Docker:
+
+1. `supabase start`, then `supabase status` for the address and publishable key
+2. Build with those two values set: `npm run build:web`
+3. `npm run e2e:real`
+
+`e2e/auth.spec.ts` covers the same screens and the error cases with a stand-in Supabase, so it runs anywhere.

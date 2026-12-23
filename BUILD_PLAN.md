@@ -11,10 +11,11 @@ Full plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY. Details: `docs/RUL
 - Database schema, access rules and database tests
 - GitHub checks, Supabase test project and Cloudflare hosting
 - Data layer: offline saving and sync between devices (`docs/DATA.md`)
+- Accounts and the first household (`docs/AUTH.md`)
 
 ### Next action
 
-Step 6, Auth: sign up, log in, verify, reset password, create the household. Aon, before testing it online: add the Cloudflare build variables and run `npx supabase db push --remote`.
+Step 7a, Plants: list, add, edit, photos, import the 11 plants. Aon: Cloudflare build variables and the Supabase settings in `docs/AUTH.md`.
 
 ### Remaining steps
 
@@ -37,9 +38,12 @@ See BUILD.md.
 | Host on Cloudflare Workers static assets                                | Cloudflare points new projects there; `wrangler.jsonc` replaces the `_redirects` file          | Cloudflare Pages                          |
 | Own Supabase connector on Legend State `syncedCrud`                     | The ready-made plugin drops offline changes in Safari and resends unchanged fields             | `syncedSupabase`                          |
 | `care_events.logged_at`                                                 | Orders same-day entries made offline                                                           | `created_at`                              |
+| Email and password only                                                 | Google needs extra set-up and can be added later                                               | Email + Google in the plan                |
+| Implicit email links                                                    | They must work when a phone opens them in another browser                                      | PKCE                                      |
 
 ### Open items / risks
 
+- **Before anyone else signs up:** Turnstile, an SMTP provider and leaked-password protection.
 - **Fix app-starter:** its `memberships_insert` policy has the same hole. Check Hisab and any other app made from it.
 - Check that the Supabase plan has room for two more projects.
 - Reference test waits for 2-3 weeks of tracker entries.
