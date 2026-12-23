@@ -27,6 +27,7 @@ const BLANK: PlantFormInput = {
   species: '',
   location: '',
   pot: '',
+  pot_width_cm: '',
   notes: '',
   dry_to: 'top',
   winterDays: '10',
@@ -47,6 +48,7 @@ export function PlantForm({ plant, onClose, onAdded, onUndoAdd }: Props) {
           species: plant.species ?? '',
           location: plant.location ?? '',
           pot: plant.pot ?? '',
+          pot_width_cm: String(plant.pot_width_cm ?? ''),
           notes: plant.notes ?? '',
           dry_to: plant.dry_to ?? 'top',
           winterDays: String(water?.winter_days ?? BLANK.winterDays),
@@ -131,6 +133,13 @@ export function PlantForm({ plant, onClose, onAdded, onUndoAdd }: Props) {
       <Field label="Type" hint="Such as golden pothos" autoComplete="off" {...field('species')} />
       <Field label="Place" hint="Such as living room" autoComplete="off" {...field('location')} />
       <Field label="Pot" autoComplete="off" {...field('pot')} />
+      <Field
+        label="Pot width (cm)"
+        hint="Across the top. Used for how much feed to give."
+        inputMode="numeric"
+        autoComplete="off"
+        {...field('pot_width_cm')}
+      />
       <Pair>
         <Field label="Soil check in winter (days)" inputMode="numeric" {...field('winterDays')} />
         <Field label="Soil check in summer (days)" inputMode="numeric" {...field('summerDays')} />

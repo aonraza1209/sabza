@@ -12,12 +12,12 @@ The offensive companion is `docs/SECURITY_TESTING.md`. CI proves these on every 
 
 ## Per-table access matrix
 
-| Table                                       | member may read | member may write | owner only                  |
-| ------------------------------------------- | --------------- | ---------------- | --------------------------- |
-| orgs                                        | own household   | —                | rename, time zone           |
-| memberships                                 | own household's | —                | add, change, remove members |
-| plants, care_plans, plant_jobs, care_events | own household's | own household's  | —                           |
-| plant-photos (storage)                      | own household's | add only         | —                           |
+| Table                                                    | member may read | member may write | owner only                  |
+| -------------------------------------------------------- | --------------- | ---------------- | --------------------------- |
+| orgs                                                     | own household   | —                | rename, time zone           |
+| memberships                                              | own household's | —                | add, change, remove members |
+| plants, fertilisers, care_plans, plant_jobs, care_events | own household's | own household's  | —                           |
+| plant-photos (storage)                                   | own household's | add only         | —                           |
 
 Households are created only through `create_org()`, which makes the caller the owner. Never add a policy
 that lets users insert their own membership row: anyone could then take over any household.

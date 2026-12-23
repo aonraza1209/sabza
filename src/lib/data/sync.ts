@@ -1,6 +1,6 @@
 // One synced, offline-first collection per table: read and written locally, then sent to Supabase.
 import type { Observable } from '@legendapp/state';
-import { observable } from '@legendapp/state';
+import { observable, syncState } from '@legendapp/state';
 import { createRevertChanges } from '@legendapp/state/sync';
 import { syncedCrud } from '@legendapp/state/sync-plugins/crud';
 import type { ObservablePersistPlugin } from '@legendapp/state/sync';
@@ -17,6 +17,22 @@ export class SaveRefusedError extends Error {
     this.name = 'SaveRefusedError';
   }
 }
+
+/**
+ * Lists are kept on the device as text. The library compares and merges lists item by item, so a
+ * shorter list could be left unsent, or keep its old end.
+ */
+const LIST_COLUMNS = ['active_months'] as const;
+const eachList = <R extends object>(row: R, change: (value: unknown) => unknown): R => {
+  const out = { ...row } as Record<string, unknown>;
+  for (const key of LIST_COLUMNS) if (key in out) out[key] = change(out[key]);
+  return out as R;
+};
+export const packLists = <R extends object>(row: R): R =>
+  eachList(row, (v) => (Array.isArray(v) ? JSON.stringify(v) : v));
+/** Also takes rows saved on the device before lists were packed. */
+export const unpackLists = <R extends object>(row: R): R =>
+  eachList(row, (v) => (typeof v === 'string' ? JSON.parse(v) : v));
 
 interface Result {
   data: unknown;
@@ -58,20 +74,36 @@ export function collection<T extends TableName>(
   type Row = Tables[T];
   const { client, orgId, persistPlugin, onRefused, retryDelayMs = 1000 } = options;
 
+  const waitForParents = async (row: Tables[T]) => {
+    while (parents(row) === 'waiting') await new Promise((r) => setTimeout(r, 50));
+    return parents(row);
+  };
+
+  /** The library names only the last field changed. A refused save has to undo all of them. */
+  const unsentParts = (changes: { path: string[] }[]) => {
+    const pending = syncState(rows).getPendingChanges() ?? {};
+    return Object.entries(pending).flatMap(([key, change]) => {
+      const { p, t, v } = change as { p: unknown; t: string[]; v?: unknown };
+      const path = key.split('/');
+      const ours = path.length > 1 && changes.some((c) => c.path[0] === path[0]);
+      return ours ? [{ path, pathTypes: t, prevAtPath: p, valueAtPath: v }] : [];
+    });
+  };
+
   /** Returns the saved row, throws to retry, or undoes the change if the server said no. */
   const saved = (res: Result, params: any): Row | undefined => {
     const row = (res.data as Row[] | null)?.[0];
-    if (!res.error && row) return row;
+    if (!res.error && row) return packLists(row);
     // A row that access rules hide comes back as "nothing updated", not as an error.
     const error = res.error ?? { message: 'Nothing was saved' };
     if (res.error && isTemporary(res.status)) throw new Error(error.message);
     // Not params.onError: the library throws from it, which would retry a refused save for ever.
-    createRevertChanges(params.value$, params.changes)();
+    createRevertChanges(params.value$, [...params.changes, ...unsentParts(params.changes)])();
     onRefused(new SaveRefusedError(table, error.message));
     return undefined;
   };
 
-  return observable(
+  const rows: Collection<T> = observable(
     syncedCrud<Row, Row>({
       as: 'object',
       mode: 'assign',
@@ -85,7 +117,7 @@ export function collection<T extends TableName>(
       persist: { name: table, plugin: persistPlugin, retrySync: true },
       // Soft-deleted rows are fetched too, so a delete on one device reaches the others.
       list: async ({ lastSync }) => {
-        const rows: Row[] = [];
+        const found: Row[] = [];
         for (let from = 0; ; from += PAGE) {
           let query = client.from(table).select('*').eq('org_id', orgId);
           if (lastSync) query = query.gte('updated_at', new Date(lastSync).toISOString());
@@ -94,39 +126,39 @@ export function collection<T extends TableName>(
             .order('id')
             .range(from, from + PAGE - 1);
           if (res.error) throw new Error(res.error.message);
-          rows.push(...(res.data as Row[]));
-          if (res.data.length < PAGE) return rows;
+          found.push(...(res.data as Row[]).map(packLists));
+          if (res.data.length < PAGE) return found;
         }
       },
       // Upsert, so a retry after a lost reply doesn't fail with "already exists".
       create: async (input, params) => {
-        while (parents(input) === 'waiting') await new Promise((r) => setTimeout(r, 50));
         const res: Result =
-          parents(input) === 'missing'
+          (await waitForParents(input)) === 'missing'
             ? { data: null, error: { message: 'The plant was not saved' }, status: 409 }
             : await client
                 .from(table)
-                .upsert(input as any)
+                .upsert(unpackLists(input) as any)
                 .select();
         return saved(res, params) as Row;
       },
       update: async (input, params) => {
         const { id, ...fields } = input as Row;
-        // The library counts every list as changed. Leave out the ones the person didn't touch,
-        // or saving here could undo another device's change to them.
-        for (const key of Object.keys(fields) as (keyof typeof fields)[]) {
-          const touched = params.changes.some(
-            ({ path }) => path[0] === id && (path.length === 1 || path[1] === key),
-          );
-          if (Array.isArray(fields[key]) && !touched) delete (fields as any)[key];
-        }
-        const res = await client
-          .from(table)
-          .update(fields as any)
-          .eq('id', id)
-          .select();
+        // The library counts every list as changed. One the person changed is packed, so a real
+        // list here is an old copy, and sending it could undo another device's change.
+        for (const key of LIST_COLUMNS)
+          if (Array.isArray((fields as any)[key])) delete (fields as any)[key];
+        // A change can point at a new row too, such as a fertiliser added a moment ago.
+        const res: Result =
+          (await waitForParents(fields as Tables[T])) === 'missing'
+            ? { data: null, error: { message: 'What it points at was not saved' }, status: 409 }
+            : await client
+                .from(table)
+                .update(unpackLists(fields) as any)
+                .eq('id', id)
+                .select();
         return saved(res, params) as Row;
       },
     }) as any,
   ) as unknown as Collection<T>;
+  return rows;
 }
