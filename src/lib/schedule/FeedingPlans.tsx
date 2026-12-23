@@ -127,9 +127,7 @@ function FeedingSheet({ onClose }: { onClose: () => void }) {
           aria-label={plant.name}
           style={{ gap: space.sm, borderTopWidth: 1, borderColor: c.line, paddingTop: space.md }}
         >
-          <Heading level={2} style={{ fontSize: 18 }}>
-            {plant.name}
-          </Heading>
+          <Heading level={2}>{plant.name}</Heading>
           {offer ? (
             <>
               <Text>

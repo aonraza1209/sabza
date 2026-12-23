@@ -216,3 +216,72 @@ test('bring over the tracker’s log, once', async ({ page }) => {
   await button(page, 'Undo').click();
   await expect.poll(() => log().length).toBe(0);
 });
+
+test('the row closes after the drop fills, and Undo brings it back meanwhile', async ({ page }) => {
+  plant('ivy', 'Curly ivy');
+  plant('lily', 'Peace lily');
+  await logIn(page);
+  await expect(title(page, 'Check the soil of 2 plants today')).toBeVisible();
+  const watered = button(page, 'Watered, Curly ivy');
+  await watered.click();
+  // Still there, but it can't be logged twice.
+  await expect(watered).toBeDisabled();
+  await button(page, 'Undo').click();
+  await expect(watered).toBeEnabled();
+  await expect.poll(() => log().length).toBe(0);
+
+  await watered.click();
+  await expect(watered).toBeHidden();
+  await expect(button(page, 'Watered, Peace lily')).toBeEnabled();
+  await expect.poll(() => log().length).toBe(1);
+});
+
+test('nothing moves with reduced motion on', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  plant('ivy', 'Curly ivy');
+  await logIn(page);
+  await button(page, 'Log care').click();
+  await expect(page.getByRole('dialog', { name: 'Log care' })).toBeVisible();
+  const moving = () =>
+    page.evaluate(() => document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).length); // prettier-ignore
+  expect(await moving()).toBe(0);
+  await button(page, 'Close this window').click();
+  await button(page, 'Watered, Curly ivy').click();
+  expect(await moving()).toBe(0);
+  await expect(title(page, 'All your plants are looked after today')).toBeVisible();
+});
+
+for (const colorScheme of ['light', 'dark'] as const)
+  test(`the bars, logo and footer in ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    plant('ivy', 'Curly ivy');
+    await logIn(page);
+    await expect(page.getByRole('banner')).toContainText('Sabza');
+    await expect(page.getByRole('navigation').getByRole('link', { name: /Today/ })).toHaveAttribute('aria-current', 'page'); // prettier-ignore
+    const footer = page.getByRole('contentinfo');
+    await expect(footer).toContainText('© 2026 aonbuilds');
+    const wordmark = footer.getByRole('img', { name: 'aonbuilds' });
+    await wordmark.scrollIntoViewIfNeeded();
+    await expect(wordmark).toBeInViewport();
+    const file = colorScheme === 'dark' ? '/aonbuilds-wordmark-reversed.svg' : '/aonbuilds-wordmark.svg'; // prettier-ignore
+    await expect(footer.locator('img')).toHaveAttribute('src', file);
+    expect((await page.request.get(file)).headers()['content-type']).toContain('image/svg+xml');
+    // At the very end, the footer is clear of the floating bar.
+    await page.getByRole('main').evaluate((el) => {
+      const scroller = el.parentElement!.parentElement!.parentElement!;
+      scroller.scrollTop = scroller.scrollHeight;
+    });
+    const places = (await page.getByRole('navigation').boundingBox())!;
+    const end = (await footer.boundingBox())!;
+    if (places.y > 200) expect(end.y + end.height).toBeLessThanOrEqual(places.y);
+    await accessible(page);
+    await button(page, 'Log care').click();
+    await accessible(page);
+    await button(page, 'Cancel').click();
+    await page.getByRole('navigation').getByRole('link', { name: 'Plants' }).click();
+    await expect(title(page, 'Plants')).toBeVisible();
+    await accessible(page);
+    await page.getByRole('main').getByRole('link', { name: /Curly ivy/ }).click(); // prettier-ignore
+    await expect(title(page, 'Curly ivy')).toBeVisible();
+    await accessible(page);
+  });

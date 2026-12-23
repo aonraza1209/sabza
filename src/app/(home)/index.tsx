@@ -4,9 +4,8 @@ import { useSelector } from '@legendapp/state/react';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LogOut } from '@/lib/auth/LogOut';
-import { LogCareForm } from '@/lib/care/LogCareForm';
+import { keyOf, useLeaving, withLeaving, type Row } from '@/lib/care/leaving';
 import { LongerCheck } from '@/lib/care/LongerCheck';
 import { PlantLink } from '@/lib/care/PlantLink';
 import { Shelf } from '@/lib/care/Shelf';
@@ -18,10 +17,11 @@ import type { PlantRow } from '@/lib/data/rows';
 import { useOnline } from '@/lib/data/useOnline';
 import { useToday } from '@/lib/data/useToday';
 import { PlantPhoto } from '@/lib/plants/PlantPhoto';
-import { brand, breakpoint, radius, space, type } from '@/theme/tokens';
+import { breakpoint, radius, space, type } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 import { Button } from '@/ui/Button';
 import { Choice } from '@/ui/Choice';
+import { Hero } from '@/ui/Hero';
 import { Notice } from '@/ui/Notice';
 import { Page } from '@/ui/Page';
 import { Heading, Text } from '@/ui/Text';
@@ -38,15 +38,20 @@ export default function Today() {
   const waiting = useSelector(() => store.waiting());
   const plants = useSelector(() => store.plants().filter((p) => !p.archived_at));
   const care = useSelector(() => store.care());
-  const [logging, setLogging] = useState(false);
   const [shown, setShown] = useState<Shown>('all');
+  const { gone, leave } = useLeaving();
 
   if (waiting) return <FirstLoad online={online} retry={() => void store.refresh()} />;
 
   const byId = new Map(plants.map((p) => [p.id, p]));
   const { water, other, soon, checks, late } = todaysCare(care, plants.map((p) => p.id)); // prettier-ignore
   const both = water.length > 0 && other.length > 0;
-  const section = (key: Shown) => !both || shown === 'all' || shown === key;
+  // Rows that were just done stay until they have closed.
+  const isWater = (item: CareItem) => item.kind === 'plan' && item.taskType === 'water';
+  const waterRows = withLeaving(water, gone.filter((g) => isWater(g.item))); // prettier-ignore
+  const otherRows = withLeaving(other, gone.filter((g) => !isWater(g.item))); // prettier-ignore
+  const filter = waterRows.length > 0 && otherRows.length > 0;
+  const section = (key: Shown) => !filter || shown === 'all' || shown === key;
   const plans = care.filter((i) => i.kind === 'plan');
   const watch = plants.filter((p) => p.condition === 'fair' || p.condition === 'poor');
   const next = soon[0];
@@ -64,31 +69,34 @@ export default function Today() {
     ...(late ? [`${late} late`] : []),
   ].join(', ');
 
-  const list = (heading: string, items: readonly CareItem[]) =>
-    items.length > 0 && (
+  const list = (heading: string, rows: readonly Row[]) =>
+    rows.length > 0 && (
       <View>
         <Heading level={2} style={{ marginBottom: space.sm }}>
           {heading}
         </Heading>
         <View role="list">
-          {items.map((item) => {
+          {rows.map(({ item, leaving }, at) => {
             const plant = byId.get(item.plantId);
             return (
               plant && (
                 <TaskRow
-                  key={item.kind === 'job' ? item.jobId : item.planId}
+                  key={keyOf(item)}
                   item={item}
                   plant={plant}
                   today={today}
+                  leaving={leaving}
+                  onLeave={(how) => leave({ item, at, how })}
                 />
               )
             );
           })}
         </View>
-        {items.map((item) => {
+        {rows.map(({ item, leaving }) => {
           const plant = byId.get(item.plantId);
           return (
             plant &&
+            !leaving &&
             item.kind === 'plan' && (
               <LongerCheck key={item.planId} item={item} plant={plant} today={today} />
             )
@@ -100,19 +108,16 @@ export default function Today() {
   return (
     <Page
       header={
-        <Header
+        <Hero
           title={title}
           intro={intro}
           action={
-            plants.length ? (
-              <Button kind="lime" icon="plus" label="Log care" onPress={() => setLogging(true)} />
-            ) : (
+            !plants.length &&
               <Button kind="lime" link label="Add your plants" onPress={() => router.navigate('/plants')} /> // prettier-ignore
-            )
           }
         >
           {(side) => <Shelf checks={checks} plants={byId} today={today} side={side} />}
-        </Header>
+        </Hero>
       }
     >
       {!online && (
@@ -121,15 +126,7 @@ export default function Today() {
       {plants.length > 0 && (
         <View style={width >= breakpoint.twoColumn ? styles.two : { gap: space.xl }}>
           <View style={[{ gap: space.lg }, width >= breakpoint.twoColumn && styles.main]}>
-            {!water.length && !other.length && (
-              <NothingDue
-                next={
-                  next &&
-                  `Next is ${byId.get(next.plantId)?.name}: ${next.taskType === 'water' ? 'soil check' : taskName(next).toLowerCase()} ${dueWords(next, today).toLowerCase()}.`
-                }
-              />
-            )}
-            {both && (
+            {filter && (
               <Choice<Shown>
                 label="Show"
                 options={[
@@ -141,8 +138,16 @@ export default function Today() {
                 onChange={setShown}
               />
             )}
-            {section('water') && list(`Watering (${water.length})`, water)}
-            {section('other') && list(`Other jobs (${other.length})`, other)}
+            {section('water') && list(`Watering (${water.length})`, waterRows)}
+            {section('other') && list(`Other jobs (${other.length})`, otherRows)}
+            {!water.length && !other.length && (
+              <NothingDue
+                next={
+                  next &&
+                  `Next is ${byId.get(next.plantId)?.name}: ${next.taskType === 'water' ? 'soil check' : taskName(next).toLowerCase()} ${dueWords(next, today).toLowerCase()}.`
+                }
+              />
+            )}
           </View>
           <View style={[{ gap: space.xl }, width >= breakpoint.twoColumn && styles.side]}>
             <View style={{ gap: space.sm }}>
@@ -161,49 +166,12 @@ export default function Today() {
         </View>
       )}
       <LogOut />
-      {logging && <LogCareForm onClose={() => setLogging(false)} />}
     </Page>
   );
 }
 
 const PHONE_DAYS = 7;
 const WIDE_DAYS = 14;
-
-function Header({
-  title,
-  intro,
-  action,
-  children,
-}: {
-  title: string;
-  intro?: string;
-  action?: React.ReactNode;
-  children?: (side: number) => React.ReactNode;
-}) {
-  const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const wide = width >= breakpoint.rail;
-  const side = wide ? 40 : space.md;
-  return (
-    <View style={{ backgroundColor: brand.deep, paddingTop: insets.top + (wide ? space.xl : 18) }}>
-      <View style={[styles.head, { paddingHorizontal: side }]}>
-        <View style={{ flex: 1, minWidth: 0, gap: space.xs }}>
-          <Heading
-            style={[
-              { color: brand.onDeep },
-              width >= breakpoint.twoColumn && { fontSize: type.titleWide, lineHeight: 50 },
-            ]}
-          >
-            {title}
-          </Heading>
-          {intro && <Text style={{ color: brand.onDeepMuted }}>{intro}</Text>}
-        </View>
-        {action}
-      </View>
-      {children ? children(side) : <View style={{ height: space.lg }} />}
-    </View>
-  );
-}
 
 /** A device that has nothing yet. Fetching goes on by itself; the button only hurries it. */
 function FirstLoad({ online, retry }: { online: boolean; retry: () => void }) {
@@ -215,7 +183,7 @@ function FirstLoad({ online, retry }: { online: boolean; retry: () => void }) {
   }, [slow]);
   const failed = slow || !online;
   return (
-    <Page header={<Header title={failed ? 'Your plants couldn’t load' : 'Loading your plants…'} />}>
+    <Page header={<Hero title={failed ? 'Your plants couldn’t load' : 'Loading your plants…'} />}>
       {failed && (
         <View style={{ gap: space.md, alignItems: 'flex-start' }}>
           <Text role="alert">
@@ -259,11 +227,11 @@ function Watch({ plants }: { plants: readonly PlantRow[] }) {
       {plants.map((plant) => (
         <View key={plant.id} style={[styles.watch, { borderColor: c.line }]}>
           <View style={{ width: 56 }}>
-            <PlantPhoto plant={plant} alt="" ratio={1} corners={14} leaf={26} />
+            <PlantPhoto plant={plant} alt="" ratio={1} corners={radius.md} leaf={26} />
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <PlantLink id={plant.id} name={plant.name} />
-            <Text style={{ color: c.muted, fontSize: 15, lineHeight: 21 }}>
+            <Text style={{ color: c.muted, fontSize: type.body, lineHeight: 22 }}>
               {plant.condition === 'poor' ? 'Poor' : 'Fair'} condition
               {plant.notes ? `. ${plant.notes}` : ''}
             </Text>

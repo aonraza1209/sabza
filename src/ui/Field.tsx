@@ -1,8 +1,9 @@
 import { useId, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { font } from '@/theme/fonts';
-import { minTapTarget, radius, space, type } from '@/theme/tokens';
+import { brand, minTapTarget, radius, space, type } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
+import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
 interface Props extends Omit<TextInputProps, 'style'> {
@@ -11,9 +12,20 @@ interface Props extends Omit<TextInputProps, 'style'> {
   hint?: string;
   /** Hides what is typed, with a Show button. */
   secret?: boolean;
+  icon?: IconName;
+  /** Set when it sits on the green band. */
+  onDeep?: boolean;
 }
 
-export function Field({ label, error, hint, secret = false, ...input }: Props) {
+export function Field({
+  label,
+  error,
+  hint,
+  secret = false,
+  icon,
+  onDeep = false,
+  ...input
+}: Props) {
   const c = useTheme();
   const id = useId();
   const [shown, setShown] = useState(false);
@@ -21,16 +33,25 @@ export function Field({ label, error, hint, secret = false, ...input }: Props) {
   const note = error ?? hint;
   return (
     <View style={{ gap: space.xs }}>
-      <Text strong nativeID={`${id}-label`}>
+      <Text strong nativeID={`${id}-label`} style={onDeep && { color: brand.onDeep }}>
         {label}
       </Text>
       <View
         style={[
           styles.box,
           { borderColor: error ? c.danger : focused ? c.primary : c.field, backgroundColor: c.bg },
-          focused && { outlineColor: c.primary, outlineStyle: 'solid', outlineWidth: 2 },
+          focused && {
+            outlineColor: onDeep ? brand.lime : c.primary,
+            outlineStyle: 'solid',
+            outlineWidth: 2,
+          },
         ]}
       >
+        {icon && (
+          <View style={{ paddingLeft: 12, marginRight: -space.xs }}>
+            <Icon name={icon} color={c.muted} />
+          </View>
+        )}
         <TextInput
           {...input}
           aria-label={label}
@@ -78,8 +99,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 48,
-    borderWidth: 1.5,
-    borderRadius: radius.md,
+    borderWidth: 1,
+    borderRadius: radius.sm,
   },
   // 16 px or more, or iPhones zoom in on focus.
   input: {

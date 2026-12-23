@@ -43,7 +43,10 @@ export function Months({
                 onBlur={() => setFocused(0)}
                 style={[
                   styles.month,
-                  { borderColor: on ? c.primary : c.field, backgroundColor: on ? c.primary : c.bg },
+                  {
+                    borderColor: on ? c.primary : c.field,
+                    backgroundColor: on ? c.primary : 'transparent',
+                  },
                   focused === month && {
                     outlineColor: c.text,
                     outlineStyle: 'solid',
@@ -76,7 +79,7 @@ const styles = StyleSheet.create({
     minHeight: minTapTarget,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.md,
-    borderWidth: 1.5,
+    borderRadius: radius.sm,
+    borderWidth: 1,
   },
 });

@@ -13,7 +13,8 @@ import { PlantForm } from '@/lib/plants/PlantForm';
 import { PlantPhoto } from '@/lib/plants/PlantPhoto';
 import { formatDay, soilCheck } from '@/lib/plants/words';
 import { CareSchedule } from '@/lib/schedule/CareSchedule';
-import { breakpoint, radius, space } from '@/theme/tokens';
+import { breakpoint, motion, radius, space } from '@/theme/tokens';
+import { useStill } from '@/theme/useMotion';
 import { useTheme } from '@/theme/useTheme';
 import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
@@ -29,7 +30,7 @@ export default function PlantScreen() {
   const plant = useSelector(() => store.plants().find((p) => p.id === id));
   return (
     <Page>
-      <View style={{ alignItems: 'flex-start' }}>
+      <View style={{ alignItems: 'flex-start', marginLeft: -space.md }}>
         <Button
           kind="text"
           link
@@ -54,17 +55,26 @@ function Details({ plant }: { plant: PlantRow }) {
   const c = useTheme();
   const store = useHousehold();
   const say = useSay();
-  const wide = useWindowDimensions().width >= breakpoint.rail;
+  const wide = useWindowDimensions().width >= breakpoint.wide;
   const water = useSelector(() => store.plansOf(plant.id).find((p) => p.task_type === 'water'));
   const care = useSelector(() => store.care());
   const jobs = useSelector(() => store.jobsOf(plant.id));
   const [editing, setEditing] = useState(false);
   const [logging, setLogging] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [watered, setWatered] = useState(false);
+  const still = useStill();
   const logCare = useLogCare();
   const today = useToday();
   const check = soilCheck(care, plant.id, today);
   const good = plant.condition === 'good';
+
+  const giveWater = (planId: string) => {
+    logCare({ plantId: plant.id, planId });
+    if (still) return;
+    setWatered(true); // The drop fills, then empties again.
+    setTimeout(() => setWatered(false), motion.fill + motion.close);
+  };
 
   const changePhoto = async () => {
     const file = await chooseFile('image/jpeg,image/png,image/webp');
@@ -91,12 +101,7 @@ function Details({ plant }: { plant: PlantRow }) {
   return (
     <View style={wide ? styles.beside : { gap: space.lg }}>
       <View style={[{ gap: space.sm }, wide && styles.picture]}>
-        <PlantPhoto
-          plant={plant}
-          alt={plant.name}
-          ratio={wide ? 4 / 5 : 1.3}
-          corners={wide ? radius.sheet : radius.lg}
-        />
+        <PlantPhoto plant={plant} alt={plant.name} ratio={wide ? 4 / 5 : 1.3} corners={radius.lg} />
         <Button
           kind="standard"
           label={plant.main_photo_path ? 'Change photo' : 'Add photo'}
@@ -134,7 +139,8 @@ function Details({ plant }: { plant: PlantRow }) {
                   <Button
                     icon="drop"
                     label="Watered"
-                    onPress={() => logCare({ plantId: plant.id, planId: water.id })}
+                    done={watered}
+                    onPress={() => giveWater(water.id)}
                   />
                   <Button
                     kind="standard"

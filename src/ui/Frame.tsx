@@ -1,11 +1,16 @@
-// The signed-in frame: a side rail on wide screens, a bottom bar on phones.
+// The signed-in frame: a glass top bar, and on phones a floating glass bar with the places.
 import { Link, usePathname, type Href } from 'expo-router';
 import { useState, type PropsWithChildren } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { brand, breakpoint, radius, space } from '@/theme/tokens';
+import { sideOf } from '@/theme/layout';
+import { bar, brand, breakpoint, minTapTarget, motion, radius, space } from '@/theme/tokens';
+import { eased, useStill } from '@/theme/useMotion';
 import { useTheme } from '@/theme/useTheme';
+import { Button } from './Button';
+import { Glass } from './Glass';
 import { Icon, type IconName } from './Icon';
+import { Logo } from './Logo';
 import { Text } from './Text';
 
 // Schedule (7e) and Log (7d) join as they are built.
@@ -14,17 +19,23 @@ const PLACES: { href: Href; label: string; icon: IconName; here: (path: string) 
   { href: '/plants', label: 'Plants', icon: 'leaf', here: (path) => path.startsWith('/plants') },
 ];
 
-/** `due` is the number of things to do today. */
-export function Frame({ due, children }: PropsWithChildren<{ due: number }>) {
+/** `due` is the number of things to do today. Without `onLog` there is nothing to log care for. */
+export function Frame({
+  due,
+  onLog,
+  children,
+}: PropsWithChildren<{ due: number; onLog?: (() => void) | undefined }>) {
   const c = useTheme();
+  const still = useStill();
   const insets = useSafeAreaInsets();
   const path = usePathname();
-  const rail = useWindowDimensions().width >= breakpoint.rail;
+  const { width } = useWindowDimensions();
+  const wide = width >= breakpoint.wide;
   const [focused, setFocused] = useState('');
   const places = PLACES.map(({ href, label, icon, here }) => {
     const current = here(path);
     const count = href === '/' ? due : 0;
-    const ink = current ? brand.onLime : brand.onDeepMuted;
+    const ink = current ? brand.onLime : c.text;
     return (
       <Link key={label} href={href} asChild>
         <Pressable
@@ -33,17 +44,23 @@ export function Frame({ due, children }: PropsWithChildren<{ due: number }>) {
           onBlur={() => setFocused('')}
           style={StyleSheet.flatten([
             styles.place,
-            rail ? styles.railPlace : styles.barPlace,
+            !wide && styles.barPlace,
+            !still && eased('background-color', motion.lift),
             current && { backgroundColor: brand.lime },
-            focused === label && styles.focused,
+            focused === label && {
+              outlineColor: c.primary,
+              outlineStyle: 'solid' as const,
+              outlineWidth: 3,
+              outlineOffset: 2,
+            },
           ])}
         >
           <Icon name={icon} color={ink} />
-          <Text strong style={{ color: ink, ...(rail ? {} : { fontSize: 13, lineHeight: 16 }) }}>
+          <Text strong={current} style={{ color: ink }}>
             {label}
           </Text>
           {count > 0 && (
-            <Text strong style={[{ color: ink }, rail ? styles.railCount : styles.barCount]}>
+            <Text strong style={{ color: ink }}>
               {count}
             </Text>
           )}
@@ -51,27 +68,31 @@ export function Frame({ due, children }: PropsWithChildren<{ due: number }>) {
       </Link>
     );
   });
+  const top = {
+    height: insets.top + bar.height,
+    paddingTop: insets.top,
+    paddingHorizontal: sideOf(width),
+  };
   return (
-    <View
-      style={{ flex: 1, flexDirection: rail ? 'row' : 'column-reverse', backgroundColor: c.bg }}
-    >
-      {rail ? (
-        <View role="navigation" aria-label="Main" style={styles.rail}>
-          <View style={styles.name}>
-            <Icon name="leaf" color={brand.lime} size={26} />
-            <Text strong style={{ color: brand.onDeep, fontSize: 23, lineHeight: 28 }}>
-              Sabza
-            </Text>
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <Glass role="banner" style={[styles.top, top]}>
+        <Logo />
+        {wide && (
+          <View role="navigation" aria-label="Main" style={styles.places}>
+            {places}
           </View>
-          {places}
-        </View>
-      ) : (
-        <View
-          role="navigation"
-          aria-label="Main"
-          style={[styles.bar, { paddingBottom: insets.bottom + 6 }]}
-        >
-          {places}
+        )}
+        {onLog && (
+          <View style={{ marginLeft: 'auto' }}>
+            <Button icon="plus" label="Log care" onPress={onLog} />
+          </View>
+        )}
+      </Glass>
+      {!wide && (
+        <View style={[styles.floating, { bottom: insets.bottom + bar.gap }]}>
+          <Glass role="navigation" aria-label="Main" style={styles.bottom}>
+            {places}
+          </Glass>
         </View>
       )}
       <View style={{ flex: 1, minWidth: 0 }}>{children}</View>
@@ -80,32 +101,45 @@ export function Frame({ due, children }: PropsWithChildren<{ due: number }>) {
 }
 
 const styles = StyleSheet.create({
-  rail: {
-    width: 216,
-    backgroundColor: brand.deep,
-    paddingVertical: space.lg,
-    paddingHorizontal: 14,
-    gap: 6,
-  },
-  bar: {
-    flexDirection: 'row',
-    backgroundColor: brand.deep,
-    paddingTop: 6,
-    paddingHorizontal: space.sm,
-    gap: space.xs,
-  },
-  name: { flexDirection: 'row', alignItems: 'center', gap: 9, padding: 12, paddingTop: 0 },
-  place: { borderRadius: radius.md, alignItems: 'center' },
-  railPlace: { flexDirection: 'row', gap: 12, minHeight: 46, paddingHorizontal: 12 },
-  barPlace: { flex: 1, gap: 2, minHeight: 52, justifyContent: 'center' },
-  railCount: { marginLeft: 'auto' },
-  barCount: {
+  top: {
     position: 'absolute',
-    top: 4,
-    left: '50%',
-    marginLeft: 14,
-    fontSize: 13,
-    lineHeight: 16,
+    zIndex: 1,
+    top: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.lg,
+    borderTopWidth: 0,
+    borderLeftWidth: 0,
+    borderRightWidth: 0,
   },
-  focused: { outlineColor: brand.lime, outlineStyle: 'solid', outlineWidth: 3, outlineOffset: 2 },
+  places: { flexDirection: 'row', gap: space.xs },
+  floating: {
+    position: 'absolute',
+    zIndex: 1,
+    left: bar.gap,
+    right: bar.gap,
+    alignItems: 'center',
+    pointerEvents: 'box-none',
+  },
+  bottom: {
+    width: '100%',
+    maxWidth: 480,
+    height: bar.height,
+    flexDirection: 'row',
+    gap: space.xs,
+    padding: 7,
+    borderRadius: radius.full,
+  },
+  place: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.sm,
+    minHeight: minTapTarget,
+    paddingHorizontal: space.md,
+    borderRadius: radius.full,
+  },
+  barPlace: { flex: 1, minHeight: 48 },
 });

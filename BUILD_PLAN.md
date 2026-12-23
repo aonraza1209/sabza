@@ -15,10 +15,11 @@ Full plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY. Details: `docs/RUL
 - Plants: list, search, add, edit, archive, photos, import from a file
 - Today: care due, one-tap logging with Undo, Log care, the days ahead, and the tracker's log by paste
 - Care schedule editor, and a fertiliser plan for each plant with amounts
+- The Frosted look, with a placeholder logo (`src/ui/Logo.tsx`) and the aonbuilds footer
 
 ### Next action
 
-Step 7f, Brand refresh: mock-ups for Aon to approve before any code (`BACKLOG.md`, item 2).
+Step 7g, Light needs (`BACKLOG.md`, item 3).
 
 ### Remaining steps
 

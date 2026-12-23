@@ -16,7 +16,7 @@ Details of 7b and 7f to 7i, and the order to build them: `BACKLOG.md`.
 - [x] 7c Today and Log care, and bring over the tracker's log
 - [ ] 7d Plant page and Log
 - [ ] 7e Schedule
-- [ ] 7f Brand refresh: aonbuilds, in green (backlog 2)
+- [x] 7f Brand refresh: aonbuilds, in green (backlog 2)
 - [ ] 7g Light needs (backlog 3)
 - [ ] 7h Ask about a plant, with a photo (backlog 4)
 - [ ] 7i Add a plant from a photo (backlog 5)

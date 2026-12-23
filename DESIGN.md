@@ -1,6 +1,6 @@
 # Sabza design — FROZEN 2026-12-23
 
-The look changed on 2026-12-23: Aon picked mock-up A, "Frosted" ([mock-ups](https://claude.ai/artifact/RF7ZkHpcAT9DyJzdQYa4Wp)). The app still has the old look until BUILD.md 7f is built.
+The look changed on 2026-12-23: Aon picked mock-up A, "Frosted" ([mock-ups](https://claude.ai/artifact/RF7ZkHpcAT9DyJzdQYa4Wp)).
 
 Source of truth for the look: this file, then the mock-ups. For behaviour, and for screens the mock-ups don't show: `design/tracker/index.html`, the working tracker. Its plant data and photos live online, not in this repo. Changes after this date go through the decision log in BUILD_PLAN.md.
 
