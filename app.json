@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Sabza",
+    "slug": "sabza",
+    "scheme": "sabza",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "plugins": ["expo-router"],
+    "experiments": { "typedRoutes": true },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    },
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.aonbuilds.sabza" },
+    "android": {
+      "package": "com.aonbuilds.sabza",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    }
+  }
+}

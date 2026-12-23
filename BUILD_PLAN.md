@@ -1,0 +1,52 @@
+# Sabza — Build Plan
+
+Full plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY. Details: `docs/RULES.md`, `docs/SCHEMA.md`, `docs/security.md`, `docs/TEST_PLAN.md`.
+
+## Project status (updated 2026-12-23)
+
+### Done
+
+- Project set up from app-starter, design tokens in place, placeholder Home
+- Care rules in `packages/core`, with tests
+- Database schema, access rules and database tests
+
+### Next action
+
+Step 2, Accounts (Aon): private GitHub repo, Supabase test and production projects, Cloudflare Pages, MFA.
+
+### Remaining steps
+
+See BUILD.md.
+
+### Decisions
+
+| Decision                                                           | Reason                                                           | Replaces                                  |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------- | ----------------------------------------- |
+| Build from app-starter; use Monstera only as a reference           | Keeps one stack with Hisab and the app store route               | Forking Monstera                          |
+| Keep the starter's `orgs` / `org_id` names for the household       | The starter's guards and tests rely on them                      | `households` / `household_id` in the plan |
+| `plant_jobs` table for one-off jobs                                | The tracker needs them, and they have no interval                | Not in the plan                           |
+| `boost_days` / `boost_until` on care plans                         | Weekly pest checks for a month                                   | `paused_until` in the plan                |
+| Repot pause for fertiliser is calculated                           | A stored pause could disagree with the log                       | `paused_until` in the plan                |
+| Remove money and paid-plan code                                    | The app has neither                                              | Starter defaults                          |
+| Only an owner can add members; `create_org()` adds the first owner | The starter let anyone make themselves an owner of any household | Starter policy                            |
+| Email reminders before phone push                                  | Works on every device                                            | —                                         |
+| App name is Sabza; the folder stays `C:\Projects\plant-care`       | "Greenery" in Urdu and Persian; chosen before the first commit   | Plant Care                                |
+
+### Open items / risks
+
+- **Fix app-starter:** its `memberships_insert` policy has the same hole. Check Hisab and any other app made from it.
+- Check that the Supabase plan has room for two more projects.
+- Reference test waits for 2-3 weeks of tracker entries.
+- App icons are placeholders.
+
+### Working files & links
+
+Tracker: https://claude.ai/artifact/4ZGFqWGG4HZLA5uQpjfwvm. Production, preview and Supabase links: not created yet.
+
+### How to start a session
+
+> Read CLAUDE.md and BUILD_PLAN.md → Project status. Plan mode. Task: <ONE step>. Only read: <files>. Branch: <type/name>.
+
+### Placeholders (not scheduled)
+
+Phone push, photo identification, stock list, sensors, app stores.

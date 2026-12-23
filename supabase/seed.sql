@@ -1,0 +1,2 @@
+-- Local dev seed only. Never real user data. CI resets the db before tests, so this is dev convenience.
+-- (Tests create their own fixtures; this is just so `supabase start` shows something.)

@@ -1,0 +1,342 @@
+[
+  {
+    "name": "Curly ivy",
+    "short": "Curly ivy",
+    "species": "English ivy",
+    "pot": "Mosaic pot, small curled leaves",
+    "winter": 7,
+    "summer": 5,
+    "deep": false,
+    "health": "Good",
+    "checked": "2026-12-23",
+    "about": "Dense, with fresh growth.",
+    "order": 1,
+    "added": "2026-12-23",
+    "place": "",
+    "drain": "",
+    "notes": "",
+    "jobs": [
+      {
+        "id": "j1",
+        "text": "Check under the leaves for spider mites"
+      }
+    ],
+    "start": {
+      "feed": "2027-03-01",
+      "clean": "2027-01-15",
+      "pest": "2027-01-06",
+      "prune": "2027-01-23",
+      "repot": "2027-12-22"
+    }
+  },
+  {
+    "name": "Trailing ivy",
+    "short": "Trailing ivy",
+    "species": "English ivy",
+    "pot": "Mosaic pot, large flat leaves",
+    "winter": 7,
+    "summer": 5,
+    "deep": false,
+    "health": "Good",
+    "checked": "2026-12-23",
+    "about": "Long, healthy trails. A few roots are exposed.",
+    "order": 2,
+    "added": "2026-12-23",
+    "place": "",
+    "drain": "",
+    "notes": "",
+    "jobs": [
+      {
+        "id": "j1",
+        "text": "Cover the exposed roots with soil"
+      }
+    ],
+    "start": {
+      "feed": "2027-03-01",
+      "clean": "2027-01-15",
+      "pest": "2027-01-06",
+      "prune": "2027-01-23",
+      "repot": "2027-12-22"
+    }
+  },
+  {
+    "name": "Money tree",
+    "short": "Money tree",
+    "species": "Money tree (Pachira)",
+    "pot": "White pot",
+    "winter": 14,
+    "summer": 10,
+    "deep": true,
+    "health": "Good",
+    "checked": "2026-12-23",
+    "about": "One dry tan patch on a leaf, probably old damage.",
+    "order": 3,
+    "added": "2026-12-23",
+    "place": "",
+    "drain": "",
+    "notes": "",
+    "jobs": [
+      {
+        "id": "j1",
+        "text": "Check that the green tie on the trunks isn't tight"
+      }
+    ],
+    "start": {
+      "feed": "2027-03-01",
+      "clean": "2027-01-15",
+      "pest": "2027-01-06",
+      "prune": "2027-01-23",
+      "repot": "2027-12-22"
+    }
+  },
+  {
+    "name": "Striped-pot peace lily",
+    "short": "Peace lily, stripes",
+    "species": "Peace lily",
+    "pot": "White pot with coloured stripes",
+    "winter": 7,
+    "summer": 5,
+    "deep": false,
+    "health": "Good",
+    "checked": "2026-12-23",
+    "about": "Glossy leaves. The flowers are finished.",
+    "order": 4,
+    "added": "2026-12-23",
+    "place": "",
+    "drain": "",
+    "notes": "",
+    "jobs": [
+      {
+        "id": "j1",
+        "text": "Cut the brown flower stalks at the base"
+      }
+    ],
+    "start": {
+      "feed": "2027-03-01",
+      "clean": "2027-01-15",
+      "pest": "2027-01-06",
+      "prune": "2027-01-23",
+      "repot": "2027-12-22"
+    }
+  },
+  {
+    "name": "Diamond-pot pothos",
+    "short": "Pothos, diamond",
+    "species": "Golden pothos",
+    "pot": "White diamond-pattern pot",
+    "winter": 10,
+    "summer": 7,
+    "deep": false,
+    "health": "Fair",
+    "checked": "2026-12-23",
+    "about": "Sparse growth, and one leaf has a large dead patch.",
+    "order": 5,
+    "added": "2026-12-23",
+    "place": "",
+    "drain": "",
+    "notes": "",
+    "jobs": [
+      {
+        "id": "j1",
+        "text": "Remove the leaf with the dead patch"
+      }
+    ],
+    "start": {
+      "feed": "2027-03-01",
+      "clean": "2027-01-15",
+      "pest": "2027-01-06",
+      "prune": "2027-01-23",
+      "repot": "2027-12-22"
+    }
+  },
+  {
+    "name": "Green-bowl pothos",
+    "short": "Pothos, bowl",
+    "species": "Golden pothos",
+    "pot": "Large green bowl",
+    "winter": 14,
+    "summer": 10,
+    "deep": true,
+    "health": "Fair",
+    "checked": "2026-12-23",
+    "about": "The weakest plant. Few stems in a large bowl, so the soil stays wet for longer.",
+    "order": 6,
+    "added": "2026-12-23",
+    "place": "",
+    "drain": "",
+    "notes": "",
+    "jobs": [
+      {
+        "id": "j1",
+        "text": "Remove the yellow leaf"
+      },
+      {
+        "id": "j2",
+        "text": "Decide whether to move it to a smaller pot"
+      }
+    ],
+    "start": {
+      "feed": "2027-03-01",
+      "clean": "2027-01-15",
+      "pest": "2027-01-06",
+      "prune": "2027-01-23",
+      "repot": "2027-12-22"
+    }
+  },
+  {
+    "name": "Black-stripe pothos",
+    "short": "Pothos, stripe",
+    "species": "Golden pothos",
+    "pot": "White pot with black stripes and flowers",
+    "winter": 10,
+    "summer": 7,
+    "deep": false,
+    "health": "Good",
+    "checked": "2026-12-23",
+    "about": "Some brown tips. The white specks look like water marks.",
+    "order": 7,
+    "added": "2026-12-23",
+    "place": "",
+    "drain": "",
+    "notes": "",
+    "jobs": [
+      {
+        "id": "j1",
+        "text": "Wipe off the white specks and check for pests"
+      }
+    ],
+    "start": {
+      "feed": "2027-03-01",
+      "clean": "2027-01-15",
+      "pest": "2026-12-30",
+      "prune": "2027-01-23",
+      "repot": "2027-12-22"
+    },
+    "pestWeeklyUntil": "2027-01-23"
+  },
+  {
+    "name": "Trellis pothos",
+    "short": "Pothos, trellis",
+    "species": "Golden pothos",
+    "pot": "White pot with black trellis",
+    "winter": 10,
+    "summer": 7,
+    "deep": false,
+    "health": "Good",
+    "checked": "2026-12-23",
+    "about": "Large, clean leaves.",
+    "order": 8,
+    "added": "2026-12-23",
+    "place": "",
+    "drain": "",
+    "notes": "",
+    "jobs": [
+      {
+        "id": "j1",
+        "text": "Tie the vines loosely to the trellis"
+      }
+    ],
+    "start": {
+      "feed": "2027-03-01",
+      "clean": "2027-01-15",
+      "pest": "2027-01-06",
+      "prune": "2027-01-23",
+      "repot": "2027-12-22"
+    }
+  },
+  {
+    "name": "Ringed-pot peace lily",
+    "short": "Peace lily, rings",
+    "species": "Peace lily",
+    "pot": "White pot with black rings",
+    "winter": 7,
+    "summer": 5,
+    "deep": false,
+    "health": "Fair",
+    "checked": "2026-12-23",
+    "about": "Many brown tips, dead leaves in the centre, and crowded.",
+    "order": 9,
+    "added": "2026-12-23",
+    "place": "",
+    "drain": "",
+    "notes": "",
+    "jobs": [
+      {
+        "id": "j1",
+        "text": "Clear the dead leaves from the centre"
+      },
+      {
+        "id": "j2",
+        "text": "Try filtered water"
+      }
+    ],
+    "start": {
+      "feed": "2027-03-01",
+      "clean": "2027-01-15",
+      "pest": "2027-01-06",
+      "prune": "2027-01-23",
+      "repot": "2027-03-01"
+    }
+  },
+  {
+    "name": "Climbing pothos",
+    "short": "Pothos, pole",
+    "species": "Golden pothos",
+    "pot": "Tall pot with coir pole",
+    "winter": 10,
+    "summer": 7,
+    "deep": false,
+    "health": "Good",
+    "checked": "2026-12-23",
+    "about": "The fullest plant. A few dead leaves at the base.",
+    "order": 10,
+    "added": "2026-12-23",
+    "place": "",
+    "drain": "",
+    "notes": "",
+    "jobs": [
+      {
+        "id": "j1",
+        "text": "Remove the dead leaves at the base"
+      }
+    ],
+    "start": {
+      "feed": "2027-03-01",
+      "clean": "2027-01-15",
+      "pest": "2027-01-06",
+      "prune": "2027-01-23",
+      "repot": "2027-12-22"
+    }
+  },
+  {
+    "name": "Rubber plant",
+    "short": "Rubber plant",
+    "species": "Rubber plant (Ficus elastica)",
+    "pot": "Black pot",
+    "winter": 14,
+    "summer": 10,
+    "deep": true,
+    "health": "Good",
+    "checked": "2026-12-23",
+    "about": "New leaves on all three stems. The smallest new leaves are crinkled.",
+    "order": 11,
+    "added": "2026-12-23",
+    "place": "",
+    "drain": "",
+    "notes": "",
+    "jobs": [
+      {
+        "id": "j1",
+        "text": "Wipe the dust off the leaves"
+      }
+    ],
+    "start": {
+      "feed": "2027-03-01",
+      "clean": "2027-01-15",
+      "pest": "2026-12-30",
+      "prune": "2027-01-23",
+      "repot": "2027-12-22"
+    },
+    "pestWeeklyUntil": "2027-01-23"
+  }
+]

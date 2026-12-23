@@ -1,0 +1,27 @@
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+*.tsbuildinfo
+playwright-report/
+test-results/
+strix_runs/
+supabase/.temp/
+supabase/.branches/
+
+# Secrets and personal data: never commit
+.env
+.env.*
+!.env.example
+Credentials*.txt
+*credentials*
+*.pem
+*.p8
+*.p12
+*.key
+*.jks
+*.mobileprovision
+*.xlsx
+*.csv
+*.zip

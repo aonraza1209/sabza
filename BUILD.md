@@ -1,0 +1,29 @@
+# Build progress
+
+- [x] 0 Template scaffolded (Expo web, CI, security workflows)
+- [x] 1 Set-up: name, tokens, PRODUCT.md, DESIGN.md frozen, care rules with tests
+- [ ] 2 Accounts (GitHub, Supabase test + prod + region, Cloudflare Pages + domain, Turnstile, MFA everywhere)
+- [x] 3 Schema, rules and test plan in docs/
+- [x] 4 Database: tables, access rules, isolation tests
+- [ ] 4b Reference test from the tracker's log (after 2-3 weeks of entries)
+- [ ] 5 Data layer + two-device sync test
+- [ ] 6 Auth (+ Turnstile, E2E sign up / log in)
+- [ ] 7a Plants list, add and edit plant, photos, import the 11 plants
+- [ ] 7b Care schedule
+- [ ] 7c Today and Log care
+- [ ] 7d Plant page and Log
+- [ ] 7e Schedule
+- [ ] 8 Settings and household members
+- [ ] 9 Invitations / export / delete account / privacy policy
+- [ ] 10 PWA (manifest, icons, service worker, install screen)
+- [ ] 11 Daily email
+- [ ] 12 Pre-ship design pass
+- [ ] 13 Release gate (full E2E, Gemini audit, Strix, security checklist)
+- [ ] 14 Ship: production deploy → device tests → v0.1.0
+- [ ] Later: phone push, app stores
+
+## Commands
+
+- `npm run lint | typecheck | format:check | test | build:web | e2e`
+- Database (needs Docker): `npm run db:start | db:reset | db:test | db:lint | db:types`
+- E2E: `npm run build:web`, then `npm run e2e`. Against a preview, set `E2E_BASE_URL`.
