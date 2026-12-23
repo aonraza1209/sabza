@@ -7,7 +7,8 @@
 - [x] 4 Database: tables, access rules, isolation tests
 - [ ] 4b Reference test from the tracker's log (after 2-3 weeks of entries)
 - [x] 5 Data layer + two-device sync test
-- [ ] 6 Auth (+ Turnstile, E2E sign up / log in)
+- [x] 6 Auth: sign up, confirm, log in, reset password, create household (E2E, also against real Supabase)
+- [ ] 6b Before anyone else signs up: Turnstile, own email sender, leaked-password protection
 - [ ] 7a Plants list, add and edit plant, photos, import the 11 plants
 - [ ] 7b Care schedule
 - [ ] 7c Today and Log care

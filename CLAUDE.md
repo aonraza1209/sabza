@@ -26,6 +26,7 @@ Supabase Auth · Legend State sync · packages/core (Zod + pure logic).
 - Due dates are calculated by `nextCare` in packages/core from the log. Never store or hand-type one. Dates are 'YYYY-MM-DD' strings in the household's time zone.
 - Every org-owned table: id (uuid), org_id, created_at, updated_at, deleted_at, created_by (text). Soft delete only. RLS on every table.
 - Screens read and change data only through `openHousehold` (docs/DATA.md).
+- Accounts: docs/AUTH.md. Screens use `useSession` and `<Only when>`.
 - user ids are text (portable between Supabase Auth and Clerk).
 - Named constants for thresholds; business logic in packages/core with Jest tests.
 - Every feature ships with its tests (Jest / pgTAP / Playwright). Never skip or delete a test to pass CI.
