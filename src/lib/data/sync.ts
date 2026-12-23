@@ -79,26 +79,40 @@ export function collection<T extends TableName>(
     return parents(row);
   };
 
-  /** The library names only the last field changed. A refused save has to undo all of them. */
-  const unsentParts = (changes: { path: string[] }[]) => {
+  /**
+   * The library names only the last field changed in a row, but one save can hold several. Without
+   * the others, a refused save is only partly undone, and a saved one still looks unsent.
+   */
+  const sentParts = (id: string, sent: Partial<Row>) => {
     const pending = syncState(rows).getPendingChanges() ?? {};
-    return Object.entries(pending).flatMap(([key, change]) => {
-      const { p, t, v } = change as { p: unknown; t: string[]; v?: unknown };
-      const path = key.split('/');
-      const ours = path.length > 1 && changes.some((c) => c.path[0] === path[0]);
-      return ours ? [{ path, pathTypes: t, prevAtPath: p, valueAtPath: v }] : [];
+    return Object.entries(sent).flatMap(([field, valueAtPath]) => {
+      const pathStr = `${id}/${field}`;
+      const waiting = pending[pathStr] as { p: unknown; t: string[] } | undefined;
+      if (!waiting) return [];
+      return [{ path: [id, field], pathStr, pathTypes: waiting.t, prevAtPath: waiting.p, valueAtPath }]; // prettier-ignore
     });
   };
 
   /** Returns the saved row, throws to retry, or undoes the change if the server said no. */
-  const saved = (res: Result, params: any): Row | undefined => {
+  const saved = (
+    res: Result,
+    params: any,
+    parts: ReturnType<typeof sentParts> = [],
+  ): Row | undefined => {
     const row = (res.data as Row[] | null)?.[0];
-    if (!res.error && row) return packLists(row);
+    const settle = () => {
+      if (parts.length) params.update({ value: {}, mode: 'merge', changes: parts });
+    };
+    if (!res.error && row) {
+      settle();
+      return packLists(row);
+    }
     // A row that access rules hide comes back as "nothing updated", not as an error.
     const error = res.error ?? { message: 'Nothing was saved' };
     if (res.error && isTemporary(res.status)) throw new Error(error.message);
     // Not params.onError: the library throws from it, which would retry a refused save for ever.
-    createRevertChanges(params.value$, [...params.changes, ...unsentParts(params.changes)])();
+    createRevertChanges(params.value$, [...params.changes, ...parts])();
+    settle();
     onRefused(new SaveRefusedError(table, error.message));
     return undefined;
   };
@@ -156,7 +170,7 @@ export function collection<T extends TableName>(
                 .update(unpackLists(fields) as any)
                 .eq('id', id)
                 .select();
-        return saved(res, params) as Row;
+        return saved(res, params, sentParts(id, fields as Partial<Row>)) as Row;
       },
     }) as any,
   ) as unknown as Collection<T>;
