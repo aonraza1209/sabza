@@ -2,7 +2,7 @@
 
 - [x] 0 Template scaffolded (Expo web, CI, security workflows)
 - [x] 1 Set-up: name, tokens, PRODUCT.md, DESIGN.md frozen, care rules with tests
-- [ ] 2 Accounts (GitHub, Supabase test + prod + region, Cloudflare Pages + domain, Turnstile, MFA everywhere)
+- [ ] 2 Accounts (GitHub, Supabase test + prod + region, Cloudflare Workers + domain, Turnstile, MFA everywhere)
 - [x] 3 Schema, rules and test plan in docs/
 - [x] 4 Database: tables, access rules, isolation tests
 - [ ] 4b Reference test from the tracker's log (after 2-3 weeks of entries)

@@ -32,6 +32,7 @@ See BUILD.md.
 | Email reminders before phone push                                       | Works on every device                                                                          | —                                         |
 | App name is Sabza; the folder stays `C:\Projects\plant-care`            | "Greenery" in Urdu and Persian; chosen before the first commit                                 | Plant Care                                |
 | CI: Postgres 17, pinned tool versions, `overrides` for plist and parse5 | Starter settings were out of date; the overrides clear known security holes until Expo updates | Starter CI settings                       |
+| Host on Cloudflare Workers static assets                                | Cloudflare points new projects there; `wrangler.jsonc` replaces the `_redirects` file          | Cloudflare Pages                          |
 
 ### Open items / risks
 

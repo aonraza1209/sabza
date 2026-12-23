@@ -1,0 +1,13 @@
+// Cloudflare Workers hosting. Serves the static web build; there is no server code.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sabza",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Every path opens the app, which shows its own "not found" screen.
+    "not_found_handling": "single-page-application",
+  },
+  // Each branch gets its own preview link. Empty: previews use the settings above.
+  "previews": {},
+}
