@@ -21,6 +21,8 @@ interface Props {
   about?: string;
   /** Just pressed and done: the drop fills, and it can't be pressed again. */
   done?: boolean;
+  /** Set inside the floating bar, to follow its shape. */
+  round?: boolean;
 }
 
 export function Button({
@@ -32,6 +34,7 @@ export function Button({
   icon,
   about,
   done = false,
+  round = false,
 }: Props) {
   const c = useTheme();
   const still = useStill();
@@ -54,6 +57,7 @@ export function Button({
       onBlur={() => setFocused(false)}
       style={({ pressed }) => [
         styles.button,
+        round && { borderRadius: radius.full },
         { backgroundColor: look.back, borderColor: look.edge, opacity: pressed ? 0.85 : 1 },
         !still && eased('transform', 200),
         pressed && !still && { transform: [{ scale: 0.97 }] },

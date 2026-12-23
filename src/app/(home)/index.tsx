@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { LogOut } from '@/lib/auth/LogOut';
 import { keyOf, useLeaving, withLeaving, type Row } from '@/lib/care/leaving';
+import { PhotoBoard } from '@/lib/care/PhotoBoard';
 import { LongerCheck } from '@/lib/care/LongerCheck';
 import { PlantLink } from '@/lib/care/PlantLink';
 import { Shelf } from '@/lib/care/Shelf';
@@ -55,11 +56,15 @@ export default function Today() {
   const plans = care.filter((i) => i.kind === 'plan');
   const watch = plants.filter((p) => p.condition === 'fair' || p.condition === 'poor');
   const next = soon[0];
+  // Phones get the photo board, which fits one screen. Wider screens have room for the lists.
+  const board = width < breakpoint.wide;
 
   const title = !plants.length
     ? 'Add your plants to start'
     : water.length
-      ? `Check the soil of ${plural(water.length, 'plant')} today`
+      ? board
+        ? `${plural(water.length, 'plant')} to check`
+        : `Check the soil of ${plural(water.length, 'plant')} today`
       : other.length
         ? `${plural(other.length, 'job')} to do today`
         : 'All your plants are looked after today';
@@ -105,6 +110,15 @@ export default function Today() {
       </View>
     );
 
+  const nothing = (
+    <NothingDue
+      next={
+        next &&
+        `Next is ${byId.get(next.plantId)?.name}: ${next.taskType === 'water' ? 'soil check' : taskName(next).toLowerCase()} ${dueWords(next, today).toLowerCase()}.`
+      }
+    />
+  );
+
   return (
     <Page
       header={
@@ -116,14 +130,20 @@ export default function Today() {
               <Button kind="lime" link label="Add your plants" onPress={() => router.navigate('/plants')} /> // prettier-ignore
           }
         >
-          {(side) => <Shelf checks={checks} plants={byId} today={today} side={side} />}
+          {(side) => !board && <Shelf checks={checks} plants={byId} today={today} side={side} />}
         </Hero>
       }
     >
       {!online && (
         <Notice>You’re offline. What you log is kept on this device and sent later.</Notice>
       )}
-      {plants.length > 0 && (
+      {plants.length > 0 && board && (
+        <>
+          {!water.length && !other.length && nothing}
+          <PhotoBoard key={today} water={water} other={other} plants={byId} today={today} />
+        </>
+      )}
+      {plants.length > 0 && !board && (
         <View style={width >= breakpoint.twoColumn ? styles.two : { gap: space.xl }}>
           <View style={[{ gap: space.lg }, width >= breakpoint.twoColumn && styles.main]}>
             {filter && (
@@ -140,26 +160,12 @@ export default function Today() {
             )}
             {section('water') && list(`Watering (${water.length})`, waterRows)}
             {section('other') && list(`Other jobs (${other.length})`, otherRows)}
-            {!water.length && !other.length && (
-              <NothingDue
-                next={
-                  next &&
-                  `Next is ${byId.get(next.plantId)?.name}: ${next.taskType === 'water' ? 'soil check' : taskName(next).toLowerCase()} ${dueWords(next, today).toLowerCase()}.`
-                }
-              />
-            )}
+            {!water.length && !other.length && nothing}
           </View>
           <View style={[{ gap: space.xl }, width >= breakpoint.twoColumn && styles.side]}>
             <View style={{ gap: space.sm }}>
-              <Heading level={2}>
-                Next {width <= breakpoint.phone ? PHONE_DAYS : WIDE_DAYS} days
-              </Heading>
-              <Timeline
-                plants={plants}
-                items={plans}
-                today={today}
-                days={width <= breakpoint.phone ? PHONE_DAYS : WIDE_DAYS}
-              />
+              <Heading level={2}>Next {DAYS} days</Heading>
+              <Timeline plants={plants} items={plans} today={today} days={DAYS} />
             </View>
             {watch.length > 0 && <Watch plants={watch} />}
           </View>
@@ -170,8 +176,7 @@ export default function Today() {
   );
 }
 
-const PHONE_DAYS = 7;
-const WIDE_DAYS = 14;
+const DAYS = 14;
 
 /** A device that has nothing yet. Fetching goes on by itself; the button only hurries it. */
 function FirstLoad({ online, retry }: { online: boolean; retry: () => void }) {
@@ -243,7 +248,6 @@ function Watch({ plants }: { plants: readonly PlantRow[] }) {
 }
 
 const styles = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   two: { flexDirection: 'row', gap: 48, alignItems: 'flex-start' },
   main: { flex: 1.25, minWidth: 0 },
   side: { flex: 1, minWidth: 0 },

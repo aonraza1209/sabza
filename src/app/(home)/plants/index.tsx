@@ -7,20 +7,25 @@ import { useHousehold } from '@/lib/data/HouseholdProvider';
 import type { PlantRow } from '@/lib/data/rows';
 import { ImportPlants } from '@/lib/plants/ImportPlants';
 import { PlantForm } from '@/lib/plants/PlantForm';
+import { PhotoGrid, PhotoTile, tileLine } from '@/lib/plants/PhotoTile';
 import { PlantPhoto } from '@/lib/plants/PlantPhoto';
 import { soilCheck } from '@/lib/plants/words';
 import { FeedingPlans } from '@/lib/schedule/FeedingPlans';
-import { sideOf } from '@/theme/layout';
-import { radius, space, type } from '@/theme/tokens';
+import { photosAcross, sideOf } from '@/theme/layout';
+import { breakpoint, radius, space, type } from '@/theme/tokens';
 import { useMotion } from '@/theme/useMotion';
 import { useTheme } from '@/theme/useTheme';
 import { Button } from '@/ui/Button';
 import { Field } from '@/ui/Field';
 import { Hero } from '@/ui/Hero';
+import { Icon } from '@/ui/Icon';
 import { Page } from '@/ui/Page';
 import { Heading, Text } from '@/ui/Text';
 
 const CARD_WIDTH = 210;
+/** Always the small photos, however few plants there are. */
+const SMALL_PHOTOS = 5;
+const SMALL_RATIO = 1.55;
 
 export default function Plants() {
   const c = useTheme();
@@ -42,6 +47,18 @@ export default function Plants() {
   );
   const room = width - 2 * sideOf(width);
   const columns = Math.max(2, Math.floor(room / CARD_WIDTH));
+  const compact = width < breakpoint.wide && plants.length > 0;
+  const find = {
+    onDeep: true,
+    icon: 'search',
+    label: 'Search name, type or place',
+    autoComplete: 'off',
+    inputMode: 'search',
+    value: search,
+    onChangeText: setSearch,
+  } as const;
+  const checkOf = (plant: PlantRow) =>
+    plant.archived_at ? null : soilCheck(care, plant.id, store.today());
 
   return (
     <Page
@@ -49,21 +66,20 @@ export default function Plants() {
         <Hero
           title="Plants"
           action={
-            <Button kind="lime" icon="plus" label="Add plant" onPress={() => setAdding(true)} />
+            compact ? (
+              <View style={{ flex: 1.6, minWidth: 0 }}>
+                <Field hideLabel placeholder="Search" {...find} />
+              </View>
+            ) : (
+              <Button kind="lime" icon="plus" label="Add plant" onPress={() => setAdding(true)} />
+            )
           }
         >
           {(side) =>
-            plants.length > 0 && (
+            plants.length > 0 &&
+            !compact && (
               <View style={{ marginHorizontal: side, marginTop: space.md, maxWidth: 460 }}>
-                <Field
-                  onDeep
-                  icon="search"
-                  label="Search name, type or place"
-                  autoComplete="off"
-                  inputMode="search"
-                  value={search}
-                  onChangeText={setSearch}
-                />
+                <Field {...find} />
               </View>
             )
           }
@@ -79,7 +95,14 @@ export default function Plants() {
           />
         </View>
       )}
-      {shown.length > 0 ? (
+      {compact && shown.length > 0 ? (
+        <PhotoGrid
+          plants={shown}
+          across={photosAcross(width, shown.length + SMALL_PHOTOS)}
+          tile={(plant) => <SmallCard plant={plant} check={checkOf(plant)} />}
+          after={!wanted && !inArchive && <AddTile onPress={() => setAdding(true)} />}
+        />
+      ) : shown.length > 0 ? (
         <View role="list" style={styles.grid}>
           {shown.map((plant) => (
             <View
@@ -87,10 +110,7 @@ export default function Plants() {
               role="listitem"
               style={[styles.cell, { width: `${100 / columns}%` }]}
             >
-              <Card
-                plant={plant}
-                check={plant.archived_at ? null : soilCheck(care, plant.id, store.today())}
-              />
+              <Card plant={plant} check={checkOf(plant)} />
             </View>
           ))}
         </View>
@@ -121,6 +141,59 @@ export default function Plants() {
         />
       )}
     </Page>
+  );
+}
+
+/** On phones: a small photo, the name and the next soil check, so every plant fits one screen. */
+function SmallCard({
+  plant,
+  check,
+}: {
+  plant: PlantRow;
+  check: { text: string; late: boolean } | null;
+}) {
+  const c = useTheme();
+  const poorly = !plant.archived_at && (plant.condition === 'fair' || plant.condition === 'poor');
+  return (
+    <Link href={`/plants/${plant.id}`} asChild>
+      <PhotoTile
+        plant={plant}
+        ratio={SMALL_RATIO}
+        mark={poorly ? { icon: 'warn', word: plant.condition === 'fair' ? 'Fair' : 'Poor' } : null}
+      >
+        <Text strong={check?.late} style={[tileLine, { color: check?.late ? c.danger : c.muted }]}>
+          {plant.archived_at ? 'Archived' : check?.text}
+        </Text>
+      </PhotoTile>
+    </Link>
+  );
+}
+
+function AddTile({ onPress }: { onPress: () => void }) {
+  const c = useTheme();
+  const [focused, setFocused] = useState(false);
+  return (
+    <Pressable
+      role="button"
+      onPress={onPress}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      style={[
+        styles.add,
+        { borderColor: c.field },
+        focused && {
+          outlineColor: c.primary,
+          outlineStyle: 'solid',
+          outlineWidth: 3,
+          outlineOffset: 2,
+        },
+      ]}
+    >
+      <Icon name="plus" color={c.primary} />
+      <Text strong style={[tileLine, { color: c.primary }]}>
+        Add plant
+      </Text>
+    </Pressable>
   );
 }
 
@@ -171,6 +244,15 @@ function Card({
 
 const GAP = space.md;
 const styles = StyleSheet.create({
+  add: {
+    aspectRatio: SMALL_RATIO,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.xs,
+  },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -GAP / 2, rowGap: space.lg },
   cell: { paddingHorizontal: GAP / 2 },
   imports: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },

@@ -1,12 +1,10 @@
 // One thing to do today: photo, name, a line of guidance, and what to press when it's done.
 import type { CareItem } from '@core';
-import { useSelector } from '@legendapp/state/react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useHousehold } from '@/lib/data/HouseholdProvider';
 import type { LogCare } from '@/lib/data/household';
 import type { PlantRow } from '@/lib/data/rows';
 import { PlantPhoto } from '@/lib/plants/PlantPhoto';
-import { feedOf, feedWords } from '@/lib/schedule/words';
+import { useFeed } from '@/lib/schedule/useFeed';
 import { breakpoint, motion, radius, space, type } from '@/theme/tokens';
 import { css, eased, useStill } from '@/theme/useMotion';
 import { useTheme } from '@/theme/useTheme';
@@ -32,7 +30,6 @@ export function TaskRow({
   onLeave: (how: Leaving) => void;
 }) {
   const c = useTheme();
-  const store = useHousehold();
   const still = useStill();
   const log = useLogCare();
   const logCare = (care: LogCare, how: Leaving = 'closing') => {
@@ -40,11 +37,7 @@ export function TaskRow({
     log(care);
   };
   const done = !!leaving;
-  const feed = useSelector(() => {
-    if (item.kind !== 'plan' || item.taskType !== 'fertilise') return '';
-    const row = store.plansOf(plant.id).find((p) => p.id === item.planId);
-    return row ? feedWords(feedOf(row, store.fertilisers()), plant) : '';
-  });
+  const feed = useFeed(item, plant);
   const phone = useWindowDimensions().width <= breakpoint.phone;
   const plan = item.kind === 'plan' ? { plantId: plant.id, planId: item.planId } : null;
   const water = item.kind === 'plan' && item.taskType === 'water';

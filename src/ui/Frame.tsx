@@ -1,6 +1,13 @@
 // The signed-in frame: a glass top bar, and on phones a floating glass bar with the places.
 import { Link, usePathname, type Href } from 'expo-router';
-import { useState, type PropsWithChildren } from 'react';
+import {
+  createContext,
+  use,
+  useEffect,
+  useState,
+  type PropsWithChildren,
+  type ReactNode,
+} from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { sideOf } from '@/theme/layout';
@@ -13,11 +20,38 @@ import { Icon, type IconName } from './Icon';
 import { Logo } from './Logo';
 import { Text } from './Text';
 
-// Schedule (7e) and Log (7d) join as they are built.
+// Log (7d) joins when it is built.
 const PLACES: { href: Href; label: string; icon: IconName; here: (path: string) => boolean }[] = [
   { href: '/', label: 'Today', icon: 'check', here: (path) => path === '/' },
+  {
+    href: '/schedule',
+    label: 'Schedule',
+    icon: 'calendar',
+    here: (path) => path === '/schedule',
+  },
   { href: '/plants', label: 'Plants', icon: 'leaf', here: (path) => path.startsWith('/plants') },
 ];
+
+/** Below this width the bar has room for the words only. */
+const ICONS_FROM = 360;
+
+const ActionsContext = createContext<(actions: ReactNode) => void>(() => undefined);
+
+/** While it is on screen, takes the place of the floating bar on phones. For acting on a selection. */
+export function BarActions({ label, children }: PropsWithChildren<{ label: string }>) {
+  const show = use(ActionsContext);
+  useEffect(
+    () =>
+      show(
+        <View role="group" aria-label={label} style={styles.actions}>
+          {children}
+        </View>,
+      ),
+    [show, label, children],
+  );
+  useEffect(() => () => show(null), [show]);
+  return null;
+}
 
 /** `due` is the number of things to do today. Without `onLog` there is nothing to log care for. */
 export function Frame({
@@ -32,6 +66,7 @@ export function Frame({
   const { width } = useWindowDimensions();
   const wide = width >= breakpoint.wide;
   const [focused, setFocused] = useState('');
+  const [actions, setActions] = useState<ReactNode>(null);
   const places = PLACES.map(({ href, label, icon, here }) => {
     const current = here(path);
     const count = href === '/' ? due : 0;
@@ -55,7 +90,7 @@ export function Frame({
             },
           ])}
         >
-          <Icon name={icon} color={ink} />
+          {width >= ICONS_FROM && <Icon name={icon} color={ink} />}
           <Text strong={current} style={{ color: ink }}>
             {label}
           </Text>
@@ -90,12 +125,18 @@ export function Frame({
       </Glass>
       {!wide && (
         <View style={[styles.floating, { bottom: insets.bottom + bar.gap }]}>
-          <Glass role="navigation" aria-label="Main" style={styles.bottom}>
-            {places}
-          </Glass>
+          {actions ? (
+            <Glass style={styles.bottom}>{actions}</Glass>
+          ) : (
+            <Glass role="navigation" aria-label="Main" style={styles.bottom}>
+              {places}
+            </Glass>
+          )}
         </View>
       )}
-      <View style={{ flex: 1, minWidth: 0 }}>{children}</View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <ActionsContext value={setActions}>{children}</ActionsContext>
+      </View>
     </View>
   );
 }
@@ -141,5 +182,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     borderRadius: radius.full,
   },
-  barPlace: { flex: 1, minHeight: 48 },
+  barPlace: { flexGrow: 1, minHeight: 48, gap: 6, paddingHorizontal: space.xs },
+  actions: { flex: 1, flexDirection: 'row', gap: space.xs },
 });

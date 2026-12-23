@@ -21,3 +21,28 @@ export async function fits(page: Page) {
   const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(extra).toBeLessThanOrEqual(0);
 }
+
+/** Below this width the app uses its phone screens. */
+export const onPhone = (page: Page) => page.viewportSize()!.width < 860;
+/** Today's title while soil checks are due. */
+export const toCheck = (page: Page, plants: number) => {
+  const words = `${plants} plant${plants === 1 ? '' : 's'}`;
+  return title(page, onPhone(page) ? `${words} to check` : `Check the soil of ${words} today`);
+};
+/** A plant's photo on the phone's Today screen. */
+export const tile = (page: Page, name: string) =>
+  page.getByRole('main').getByRole('button', { name: new RegExp(`${name}(?!,)`) });
+/** Logs a soil check from Today: photo then bar on phones, the row's button on desktop. */
+export async function check(page: Page, name: string, how: 'Watered' | 'Still wet' = 'Watered') {
+  if (!onPhone(page)) return button(page, `${how}, ${name}`).click();
+  await tile(page, name).click();
+  await button(page, how === 'Watered' ? 'Watered 1' : 'Still wet, 1 plant').click();
+}
+/** Opens a part of the plant's page. On desktop they are all on screen. */
+export async function part(page: Page, name: 'Jobs' | 'Schedule' | 'Details') {
+  if (onPhone(page))
+    await page
+      .getByRole('group', { name: 'Show' })
+      .getByRole('button', { name: new RegExp(`^${name}`) })
+      .click();
+}

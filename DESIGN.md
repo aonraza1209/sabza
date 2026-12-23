@@ -2,7 +2,7 @@
 
 The look changed on 2026-12-23: Aon picked mock-up A, "Frosted" ([mock-ups](https://claude.ai/artifact/RF7ZkHpcAT9DyJzdQYa4Wp)).
 
-Source of truth for the look: this file, then the mock-ups. For behaviour, and for screens the mock-ups don't show: `design/tracker/index.html`, the working tracker. Its plant data and photos live online, not in this repo. Changes after this date go through the decision log in BUILD_PLAN.md.
+Source of truth for the look: this file, then the mock-ups. On phones, Today, Plants, Plant and Schedule follow the "Photo board" mock-up, which Aon picked the same day to avoid long scrolling ([mock-ups](https://claude.ai/artifact/XvBVuTeictTsAyBXqwJpdn), row A). For behaviour, and for screens the mock-ups don't show: `design/tracker/index.html`, the working tracker. Its plant data and photos live online, not in this repo. Changes after this date go through the decision log in BUILD_PLAN.md.
 
 ## Brand
 
@@ -40,7 +40,10 @@ Brand colours, same in both themes: deep #113C2B, raised #1B5139, lime #D9EC7A.
 ## Components
 
 - **Top bar:** glass, fixed. Logo and Log care; on desktop also the places. Replaces the side rail.
-- **Bottom bar (phones):** a floating glass pill with the places. The current one is lime with bold text.
+- **Bottom bar (phones):** a floating glass pill with the places. The current one is lime with bold text. While plants are selected, its place is taken by "Watered 3", "Still wet" and "Clear". Under 360 px it shows words without icons.
+- **Photo tile (phones):** photo, name, one or two lines. The whole tile is the button. Three across; two when there are four plants or fewer. Selected: green ring and a lime "Selected" mark. Logged: faded photo with "Watered" or "Still wet", in the same place until the day ends.
+- **Segments (phones):** switch between parts of a screen that would otherwise be stacked. Only the current part is filled.
+- **Short screens (phones):** with a dozen plants, what a screen is for fits above the bottom bar on a 390 × 844 phone, without scrolling. Rarely used buttons, log out and the footer may sit below.
 - **Buttons:** primary (filled), standard (outlined), text. At least 44 px high, 48 px on phones.
 - **Task row:** photo, name, one line of guidance, actions. On phones the actions fill the row underneath.
 - **Shelf card:** photo, name, next soil check. Late checks turn pink.
@@ -51,15 +54,15 @@ Brand colours, same in both themes: deep #113C2B, raised #1B5139, lime #D9EC7A.
 
 ## Screens
 
-| Screen                                                                              | Phone                                          | Desktop                                   | States                                                          |
-| ----------------------------------------------------------------------------------- | ---------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------- |
-| Today                                                                               | Shelf, filter, tasks, then 7 days              | Tasks beside the 14-day timeline          | Loading, nothing due, failed to load, offline                   |
-| Plants                                                                              | Two-column photo grid, search                  | Wider grid                                | No plants, no match, archived                                   |
-| Plant                                                                               | Photo, condition, actions, jobs, plan, history | Photo beside the details                  | Not found, archived                                             |
-| Schedule                                                                            | 10 days, then other care                       | 21 days, then other care                  | No plants                                                       |
-| Log                                                                                 | Filter by plant, grouped by day                | Same                                      | Empty                                                           |
-| Account: welcome, log in, sign up, check email, reset, new password, name household | Green name band, then one short form           | Green panel with the mark beside the form | Field errors, wrong details, unconfirmed, expired link, offline |
-| Log care, Edit plant                                                                | Bottom sheet                                   | Dialog                                    | Field errors, delete, undo                                      |
+| Screen                                                                              | Phone                                                        | Desktop                                   | States                                                          |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------- | --------------------------------------------------------------- |
+| Today                                                                               | Photo board: tap plants, log together; other jobs in a sheet | Tasks beside the 14-day timeline          | Loading, nothing due, failed to load, offline                   |
+| Plants                                                                              | Three-column photos, search, fair or poor marked             | Wider grid                                | No plants, no match, archived                                   |
+| Plant                                                                               | Small photo, soil check, then Jobs, Schedule or Details      | Photo beside the details                  | Not found, archived                                             |
+| Schedule                                                                            | 7 days, then other care                                      | 21 days, then other care                  | No plants                                                       |
+| Log                                                                                 | Filter by plant, grouped by day                              | Same                                      | Empty                                                           |
+| Account: welcome, log in, sign up, check email, reset, new password, name household | Green name band, then one short form                         | Green panel with the mark beside the form | Field errors, wrong details, unconfirmed, expired link, offline |
+| Log care, Edit plant                                                                | Bottom sheet                                                 | Dialog                                    | Field errors, delete, undo                                      |
 
 ## Anti-patterns
 

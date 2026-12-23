@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { FakeSupabase } from './support/fakeSupabase';
-import { accessible, button, fits, title } from './support/page';
+import { accessible, button, fits, part, title } from './support/page';
 
 const EMAIL = 'aon@example.com';
 const PASSWORD = 'pothos-ivy-lily';
@@ -73,16 +73,21 @@ test('add a plant with its schedule, change it, archive it', async ({ page }) =>
   await fits(page);
   await expect.poll(() => fake.tables.care_plans?.size).toBe(6);
 
+  await part(page, 'Details');
   await button(page, 'Edit').click();
   await page.getByLabel('Place').fill('Kitchen');
   await page.getByLabel('Soil check in summer (days)').fill('4');
   await button(page, 'Save').click();
   await expect(page.getByText('Kitchen')).toBeVisible();
+  await part(page, 'Schedule');
   await expect(page.getByText(/4 in summer/)).toBeVisible();
   await button(page, 'Undo').click();
-  await expect(page.getByText('Kitchen')).toBeHidden();
   await expect(page.getByText(/7 in summer/)).toBeVisible();
+  await part(page, 'Details');
+  await expect(page.getByText('Not set')).toBeVisible();
+  await expect(page.getByText('Kitchen')).toBeHidden();
 
+  await part(page, 'Details');
   await button(page, 'Edit').click();
   await button(page, 'Archive plant').click();
   await expect(page.getByRole('heading', { name: 'Archived' })).toBeVisible();
@@ -110,6 +115,7 @@ test('a photo is shrunk, saved, and still there offline', async ({ page }) => {
   await button(page, 'Save').click();
   await expect(title(page, 'Money tree')).toBeVisible();
 
+  await part(page, 'Details');
   await pick(page, 'Add photo', { name: 'a.heic', type: 'image/heic', body: Buffer.from('no') });
   await expect(page.getByText('That photo can’t be opened here.')).toBeVisible();
 
@@ -163,6 +169,7 @@ test('import plants once, with their schedule, jobs and photo', async ({ page })
   await expect(page.getByRole('listitem')).toHaveCount(1);
   await page.getByRole('link', { name: /Peace lily/ }).click();
   await expect(page.getByText('Cut the brown stalks')).toBeVisible();
+  await part(page, 'Schedule');
   await expect(page.getByText(/Every 6 days in winter, 5 in summer/)).toBeVisible();
 });
 

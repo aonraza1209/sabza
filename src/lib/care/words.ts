@@ -40,6 +40,16 @@ export function dueWords(item: Extract<CareItem, { kind: 'plan' }>, today: IsoDa
 export const waterRule = (plant: Pick<PlantRow, 'dry_to'>) =>
   `Water only if the top ${plant.dry_to === 'half' ? 'half of the soil' : '2–3 cm'} is dry`;
 
+/** The question under a photo on the board: the person looks before watering. */
+export const dryQuestion = (plant: Pick<PlantRow, 'dry_to'>) =>
+  `Top ${plant.dry_to === 'half' ? 'half' : '2–3 cm'} dry?`;
+
+/** The message after logging one soil check for several plants. */
+export const checkedWords = (plants: number, outcome: 'done' | 'still_wet') =>
+  outcome === 'done'
+    ? `${plural(plants, 'plant')} watered`
+    : `${plural(plants, 'plant')}: check again in ${RECHECK_DAYS} days`;
+
 /** The line under a plant's name in the list of care due. `feed` says what to mix. */
 export function guidance(item: CareItem, plant: PlantRow, today: IsoDate, feed = ''): string {
   if (item.kind === 'job') return item.label;

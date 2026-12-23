@@ -13,6 +13,8 @@ interface Props extends Omit<TextInputProps, 'style'> {
   /** Hides what is typed, with a Show button. */
   secret?: boolean;
   icon?: IconName;
+  /** Shows the label only to screen readers. Give it a placeholder. */
+  hideLabel?: boolean;
   /** Set when it sits on the green band. */
   onDeep?: boolean;
 }
@@ -24,6 +26,7 @@ export function Field({
   secret = false,
   icon,
   onDeep = false,
+  hideLabel = false,
   ...input
 }: Props) {
   const c = useTheme();
@@ -33,9 +36,11 @@ export function Field({
   const note = error ?? hint;
   return (
     <View style={{ gap: space.xs }}>
-      <Text strong nativeID={`${id}-label`} style={onDeep && { color: brand.onDeep }}>
-        {label}
-      </Text>
+      {!hideLabel && (
+        <Text strong nativeID={`${id}-label`} style={onDeep && { color: brand.onDeep }}>
+          {label}
+        </Text>
+      )}
       <View
         style={[
           styles.box,
@@ -55,7 +60,7 @@ export function Field({
         <TextInput
           {...input}
           aria-label={label}
-          aria-labelledby={`${id}-label`}
+          {...(hideLabel ? {} : { 'aria-labelledby': `${id}-label` })}
           {...(note ? { 'aria-describedby': `${id}-note` } : {})}
           {...{ 'aria-invalid': !!error }}
           secureTextEntry={secret && !shown}
