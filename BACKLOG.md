@@ -21,7 +21,9 @@ What Aon asked for on 2026-12-23, in the order given. Tick steps in BUILD.md; ke
 **Build**
 
 - Care schedule editor: interval, months and custom tasks for each plant.
-- New feeding fields: fertiliser, strength, and a short tip. Today and Log care show them, for example "Balanced liquid feed, quarter strength, on damp soil".
+- New feeding fields: fertiliser, strength, how much mixed feed to give, and a short tip.
+- Type in the label's dose once for each fertiliser, in ml (or grams) per litre. Sabza works out the rest, and Today and Log care show it: "Mix 1.25 ml into 1 litre of water. Give about 300 ml, on damp soil."
+- Pot width for each plant, which gives the starting amount of mixed feed. It can be edited.
 - Starting plans by plant type, from the table below. Existing plants are offered the new plan; it never replaces one without asking.
 - The six-week wait after repotting stays (docs/RULES.md, rule 5).
 
@@ -35,6 +37,25 @@ What Aon asked for on 2026-12-23, in the order given. Tick steps in BUILD.md; ke
 | Money tree    | Half label    | Every 30 days | March to August       | [Almanac][money]: half strength, monthly     |
 | Rubber plant  | Half label    | Every 30 days | March to August       | [Clemson][rubber]: every two weeks           |
 
+**How much to mix.** Fertiliser per litre of water = the label's houseplant dose per litre × the strength. Labels differ, so the label's figure always comes first.
+
+| Label's dose for 1 litre | Half strength | Quarter strength (peace lily) |
+| ------------------------ | ------------- | ----------------------------- |
+| 2 ml                     | 1 ml          | 0.5 ml                        |
+| 5 ml                     | 2.5 ml        | 1.25 ml                       |
+| 10 ml                    | 5 ml          | 2.5 ml                        |
+
+**How much mixed feed to give.** Pour slowly, stop when it starts to run out of the bottom, and empty the saucer.
+
+| Pot width | Mixed feed, about |
+| --------- | ----------------- |
+| 12 cm     | 150 ml            |
+| 15 cm     | 300 ml            |
+| 20 cm     | 650 ml            |
+| 25 cm     | 1.2 litres        |
+
+These amounts are our estimate, about 15% of the pot's volume. A pot without a drainage hole gets half, because the extra can't run out.
+
 Our own choices, not the sources':
 
 - Half strength for ivy, pothos and the rubber plant. Their pages give no reduced strength; half is a cautious start.
@@ -45,7 +66,7 @@ Our own choices, not the sources':
 
 **Rules for every type:** feed only damp soil. Don't feed in winter. Wait for new growth before feeding a weak plant. Stop if a white crust or brown tips appear, because both can mean too much feed ([Clemson][general], [UConn][uconn]).
 
-**Done when:** each plant shows its own next feeding date, product and strength, and the rules above have tests.
+**Done when:** each plant shows its own next feeding date, product, the fertiliser to mix per litre and the amount to give, and the rules above have tests.
 
 ## 2. Brand refresh (7f)
 
@@ -113,7 +134,7 @@ Our own choices, not the sources':
   - a description of the plant, including whether it is harmful to pets or children
   - watering: interval for summer and winter, and how dry the soil should get
   - soil mix, and when to repot
-  - fertiliser: product, strength, interval and months
+  - fertiliser: product, strength, amount, interval and months
   - pruning: when and how
   - light
 - Aon checks and edits the draft. Nothing is saved until Aon approves it.
