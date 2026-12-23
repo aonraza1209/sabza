@@ -3,6 +3,8 @@ import { expect, type Page } from '@playwright/test';
 
 export const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 export const title = (page: Page, name: string) => page.getByRole('heading', { level: 1, name });
+/** The household's name, on Today. */
+export const home = (page: Page, name: string) => page.getByRole('heading', { level: 2, name });
 
 export async function accessible(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze();

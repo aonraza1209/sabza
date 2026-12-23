@@ -66,7 +66,7 @@ function newestFirst(events: readonly CareEvent[]): CareEvent[] {
 }
 
 /** Move a date to the first day of the next active month, if its own month isn't active. */
-function intoActiveMonth(date: IsoDate, months: readonly number[]): IsoDate {
+export function intoActiveMonth(date: IsoDate, months: readonly number[]): IsoDate {
   if (months.length === 0 || months.includes(monthOf(date))) return date;
   let year = Number(date.slice(0, 4));
   let month = monthOf(date);

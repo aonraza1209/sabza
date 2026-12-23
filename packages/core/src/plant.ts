@@ -16,7 +16,8 @@ const isDate = (value: string) => {
     return false;
   }
 };
-const date = z.string().refine(isDate, 'Choose a date.');
+export const calendarDate = z.string().refine(isDate, 'Choose a date.');
+const date = calendarDate;
 const soilDays = z
   .string()
   .trim()

@@ -2,23 +2,58 @@
 
 ## State
 
-Set up from app-starter: care rules, database schema, access rules, frozen design and docs. No accounts, no git repository and no real screens yet. The online tracker is in daily use as the trial log.
+Sabza is a plant care app for Aon's household: what needs care today, and a log of what was done. It is live as a test version. You can sign up, log in, reset a password, name a household, and list, add, edit, archive and import plants with photos. Aon has logged in and imported his 11 plants.
+
+**Today and Log care are built (7c).** The online tracker stays in use until Aon has brought its log over: tracker > Log > Copy as CSV, then Sabza > Plants > Import tracker log.
+
+**Next: the care schedule editor (BUILD.md 7b).**
 
 ## Done, in order
 
-Brief and build plan, repo comparison (Monstera reviewed as a reference, not forked), working tracker with phone layout, this project.
+1. Identified 11 plants from Aon's photos and made the online tracker
+2. Build plan, comparison with existing apps (Monstera as a reference only), frozen design
+3. Project set-up, automatic checks, database with access rules
+4. Data layer: works offline and syncs between devices
+5. Accounts, with email and password (PR #18)
+6. Plants, photos and import (PR #19)
+7. Today, Log care and the tracker's log
 
 ## Where things live
 
-- Build plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY
-- Tracker: https://claude.ai/artifact/4ZGFqWGG4HZLA5uQpjfwvm
-- Decisions and next step: BUILD_PLAN.md
+| What              | Where                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Live test site    | https://sabza.aonraza235.workers.dev                                                                               |
+| Code              | https://github.com/aonraza1209/sabza, on Aon's PC in `C:\Projects\plant-care`                                      |
+| Database, logins  | Supabase project `sabza-test` (`aafxksjolmfxyxzhxybn`). No production project yet                                  |
+| Hosting           | Cloudflare Workers, `sabza`. Publishes when a pull request is merged                                               |
+| Tracker           | https://claude.ai/artifact/4ZGFqWGG4HZLA5uQpjfwvm. Its database holds `plants` and `events` (never overwrite them) |
+| Build plan        | https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY                                                                  |
+| Decisions, status | `BUILD_PLAN.md` and `BUILD.md`                                                                                     |
+
+## How we work
+
+- Claude builds one step on its own branch and opens a pull request. Aon is the only one who merges.
+- After a merge that changes the database, Aon runs `git checkout main`, `git pull`, `npm ci` and `npx supabase db push --remote` in PowerShell.
+- Explain things in plain language, with exact steps to click or type.
+- Never put passwords or secret keys in chat or in the code.
+
+## Remaining steps
+
+1. 7b Care schedule, 7d Plant page and Log, 7e Schedule
+2. 8 Settings and household members, 9 invitations, export, delete account, privacy policy
+3. 10 Install on phones, 11 daily email
+4. 12-14 Design pass, release checks, production
 
 ## Watch
 
-- app-starter still has the membership hole fixed here (BUILD_PLAN.md, risks). Check other apps made from it.
-- The pgTAP tests ran on plain Postgres 16, not yet on Supabase itself.
+- **Before anyone else signs up (6b):** bot protection (Turnstile), an email sender and leaked-password protection. For now Supabase only emails members of Aon's Supabase team, two an hour.
+- **app-starter still has a serious hole:** any signed-in user can make themselves an owner of any household or organisation. It is fixed in Sabza only. Hisab is live and hasn't been checked. Aon has been offered a read-only check and hasn't answered.
+- Aon wants the address `sabza.aonbuilds.com` later. Add it in Cloudflare, then in Supabase's redirect URLs.
+- Not tested yet: a real iPhone.
+- The reference test (4b) waits for 2-3 weeks of tracker entries.
+- Replaced photos stay in storage. Step 9 must delete them with the account.
+- Dependabot's "Bump" pull requests can wait.
 
 ## How to resume
 
-> The Sabza folder is connected (C:\Projects\plant-care). Read docs/CHAT_HANDOFF.md, CLAUDE.md, DESIGN.md and the Project status in BUILD_PLAN.md, tell me in a few lines where we are, then do the next step.
+> Read docs/CHAT_HANDOFF.md, CLAUDE.md, DESIGN.md and the Project status in BUILD_PLAN.md in github.com/aonraza1209/sabza. Tell me in a few lines where we are, then do the next step.

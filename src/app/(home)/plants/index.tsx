@@ -2,6 +2,7 @@ import { useSelector } from '@legendapp/state/react';
 import { Link, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ImportLog } from '@/lib/care/ImportLog';
 import { useHousehold } from '@/lib/data/HouseholdProvider';
 import type { PlantRow } from '@/lib/data/rows';
 import { ImportPlants } from '@/lib/plants/ImportPlants';
@@ -91,8 +92,9 @@ export default function Plants() {
         </View>
       )}
       {!wanted && !inArchive && (
-        <View style={{ alignItems: plants.length ? 'flex-start' : 'center' }}>
+        <View style={[styles.imports, !plants.length && { justifyContent: 'center' }]}>
           <ImportPlants />
+          {plants.length > 0 && <ImportLog />}
         </View>
       )}
       {adding && (
@@ -151,6 +153,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -GAP / 2, rowGap: space.lg },
   cell: { paddingHorizontal: GAP / 2 },
+  imports: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   line: { fontSize: 15, lineHeight: 21 },
   empty: { borderRadius: radius.lg, padding: space.lg, gap: space.sm, alignItems: 'center' },
 });
