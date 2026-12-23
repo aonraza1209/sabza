@@ -4,8 +4,24 @@ updates:
     directory: /
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
+    # Wait a week before proposing a release, in case it is withdrawn or malicious.
+    cooldown: { default-days: 7 }
+    # Expo pins these to its SDK. Bumping one alone breaks the build: use `npx expo install --fix`.
+    ignore:
+      - dependency-name: 'expo*'
+      - dependency-name: '@expo/*'
+      - dependency-name: 'react'
+      - dependency-name: 'react-dom'
+      - dependency-name: 'react-native*'
+      - dependency-name: 'jest-expo'
+      - dependency-name: 'eslint-config-expo'
+      - dependency-name: '@types/react'
+      - dependency-name: 'typescript'
     groups:
       dev-dependencies: { dependency-type: development }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      actions: { patterns: ['*'] }

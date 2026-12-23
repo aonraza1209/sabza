@@ -20,17 +20,18 @@ See BUILD.md.
 
 ### Decisions
 
-| Decision                                                           | Reason                                                           | Replaces                                  |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------- | ----------------------------------------- |
-| Build from app-starter; use Monstera only as a reference           | Keeps one stack with Hisab and the app store route               | Forking Monstera                          |
-| Keep the starter's `orgs` / `org_id` names for the household       | The starter's guards and tests rely on them                      | `households` / `household_id` in the plan |
-| `plant_jobs` table for one-off jobs                                | The tracker needs them, and they have no interval                | Not in the plan                           |
-| `boost_days` / `boost_until` on care plans                         | Weekly pest checks for a month                                   | `paused_until` in the plan                |
-| Repot pause for fertiliser is calculated                           | A stored pause could disagree with the log                       | `paused_until` in the plan                |
-| Remove money and paid-plan code                                    | The app has neither                                              | Starter defaults                          |
-| Only an owner can add members; `create_org()` adds the first owner | The starter let anyone make themselves an owner of any household | Starter policy                            |
-| Email reminders before phone push                                  | Works on every device                                            | —                                         |
-| App name is Sabza; the folder stays `C:\Projects\plant-care`       | "Greenery" in Urdu and Persian; chosen before the first commit   | Plant Care                                |
+| Decision                                                                | Reason                                                                                         | Replaces                                  |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Build from app-starter; use Monstera only as a reference                | Keeps one stack with Hisab and the app store route                                             | Forking Monstera                          |
+| Keep the starter's `orgs` / `org_id` names for the household            | The starter's guards and tests rely on them                                                    | `households` / `household_id` in the plan |
+| `plant_jobs` table for one-off jobs                                     | The tracker needs them, and they have no interval                                              | Not in the plan                           |
+| `boost_days` / `boost_until` on care plans                              | Weekly pest checks for a month                                                                 | `paused_until` in the plan                |
+| Repot pause for fertiliser is calculated                                | A stored pause could disagree with the log                                                     | `paused_until` in the plan                |
+| Remove money and paid-plan code                                         | The app has neither                                                                            | Starter defaults                          |
+| Only an owner can add members; `create_org()` adds the first owner      | The starter let anyone make themselves an owner of any household                               | Starter policy                            |
+| Email reminders before phone push                                       | Works on every device                                                                          | —                                         |
+| App name is Sabza; the folder stays `C:\Projects\plant-care`            | "Greenery" in Urdu and Persian; chosen before the first commit                                 | Plant Care                                |
+| CI: Postgres 17, pinned tool versions, `overrides` for plist and parse5 | Starter settings were out of date; the overrides clear known security holes until Expo updates | Starter CI settings                       |
 
 ### Open items / risks
 

@@ -64,5 +64,9 @@
       "^@core/(.*)$": "<rootDir>/packages/core/src/$1",
       "^@/(.*)$": "<rootDir>/src/$1"
     }
+  },
+  "overrides": {
+    "plist": "5.0.1",
+    "parse5": "8.1.1"
   }
 }
