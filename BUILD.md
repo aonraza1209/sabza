@@ -6,7 +6,7 @@
 - [x] 3 Schema, rules and test plan in docs/
 - [x] 4 Database: tables, access rules, isolation tests
 - [ ] 4b Reference test from the tracker's log (after 2-3 weeks of entries)
-- [ ] 5 Data layer + two-device sync test
+- [x] 5 Data layer + two-device sync test
 - [ ] 6 Auth (+ Turnstile, E2E sign up / log in)
 - [ ] 7a Plants list, add and edit plant, photos, import the 11 plants
 - [ ] 7b Care schedule
@@ -26,4 +26,5 @@
 
 - `npm run lint | typecheck | format:check | test | build:web | e2e`
 - Database (needs Docker): `npm run db:start | db:reset | db:test | db:lint | db:types`
+- Two-device sync (needs `supabase start`): `SYNC_TEST_KEY=<local publishable key> npm run test:sync`
 - E2E: `npm run build:web`, then `npm run e2e`. Against a preview, set `E2E_BASE_URL`.

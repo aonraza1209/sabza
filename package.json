@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@legendapp/state": "3.0.0-beta.48",
     "@supabase/supabase-js": "^2.118.0",
     "expo": "~58.0.19",
     "expo-constants": "~58.0.13",
@@ -22,9 +23,11 @@
     "@jest/globals": "^30.5.2",
     "@playwright/test": "^1.64.1",
     "@types/jest": "^30.0.0",
+    "@types/node": "^24.19.5",
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
+    "fake-indexeddb": "^6.2.9",
     "jest": "^30.5.2",
     "jest-expo": "~58.0.12",
     "prettier": "^3.9.10",
@@ -47,7 +50,8 @@
     "db:test": "supabase test db",
     "db:lint": "supabase db lint --level warning",
     "db:types": "supabase gen types typescript --local > src/lib/database.types.ts",
-    "seed:attackers": "node scripts/seed-attackers.mjs"
+    "seed:attackers": "node scripts/seed-attackers.mjs",
+    "test:sync": "jest --config jest.sync.config.js --runInBand"
   },
   "private": true,
   "jest": {

@@ -1,0 +1,15 @@
+# Data layer
+
+Screens use `openHousehold()` from `src/lib/data/household.ts` and never call Supabase themselves.
+
+- **Offline first.** Every change is saved on the device at once, then sent. Unsent changes survive closing the app.
+- **Retry or refuse.** No connection, an expired session and server faults are retried until they work. If the server refuses a change, it is undone and `onRefused` is called: show that to the person.
+- **Judge by status, not wording.** Safari and Chrome describe "offline" differently, so `isTemporary` looks only at the status code.
+- **Order.** A new row waits until the rows it points at are on the server.
+- **Conflicts.** Only changed fields are sent, so two devices can edit different fields. For the same field, the last save wins.
+- **Deletes** set `deleted_at`, so they reach other devices.
+- **Sign-out** must call `clearDevice()`.
+- `created_at` stays empty until the server has a row. Don't fill it in.
+- Adding a table: add it to `rows.ts`, `household.ts` and `storage.ts`, and raise `VERSION` there.
+
+Uses Legend State 3 (beta, exact version pinned). Its own Supabase plugin is not used: it treats offline in Safari as a refusal and would drop the change.

@@ -1,0 +1,248 @@
+/// <reference types="node" />
+/**
+ * Two devices sharing one household, against a real Supabase API and database.
+ * Run with `npm run test:sync` after `supabase start`. Uses throwaway users, never production.
+ */
+import 'fake-indexeddb/auto';
+import { afterAll, beforeAll, describe, expect, it, jest } from '@jest/globals';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createHmac, randomUUID } from 'node:crypto';
+import { openHousehold, type HouseholdStore } from '../../src/lib/data/household';
+import { deviceStorage } from '../../src/lib/data/storage';
+import type { SaveRefusedError } from '../../src/lib/data/sync';
+
+const url = process.env.SYNC_TEST_URL ?? 'http://127.0.0.1:54321';
+const key = process.env.SYNC_TEST_KEY ?? '';
+const jwtSecret = process.env.SYNC_TEST_JWT_SECRET; // only for a bare PostgREST without Auth
+if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(`${url}/`))
+  throw new Error('The sync test only runs against a local database');
+
+jest.setTimeout(60_000);
+
+interface Network {
+  online: boolean;
+  /** Saves reach the server, but the reply is lost. */
+  dropReplies: boolean;
+}
+interface User {
+  id: string;
+  email: string;
+  password: string;
+}
+const NOW = new Date('2026-12-23T08:00:00Z');
+const opened: SupabaseClient[] = [];
+
+function token(sub: string) {
+  const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const body = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub, role: 'authenticated', exp: 4102444800 })}`;
+  return `${body}.${createHmac('sha256', jwtSecret as string)
+    .update(body)
+    .digest('base64url')}`;
+}
+
+async function connect(user: User, network: Network): Promise<SupabaseClient> {
+  const fetcher: typeof fetch = async (input, init) => {
+    // Safari's wording: the app must not depend on Chrome's "Failed to fetch".
+    if (!network.online) throw new TypeError('Load failed');
+    const target = jwtSecret ? String(input).replace('/rest/v1', '') : input;
+    const reply = await fetch(target, init);
+    if (network.dropReplies && init?.method && init.method !== 'GET')
+      throw new TypeError('Load failed');
+    return reply;
+  };
+  const client = createClient(url, key || 'local', {
+    global: { fetch: fetcher },
+    ...(jwtSecret
+      ? { accessToken: async () => token(user.id) }
+      : { auth: { persistSession: false, autoRefreshToken: false } }),
+  });
+  if (!jwtSecret) {
+    const { error } = await client.auth.signInWithPassword(user);
+    if (error) throw error;
+    opened.push(client);
+  }
+  return client;
+}
+
+async function newUser(): Promise<User> {
+  const user = { id: randomUUID(), email: `${randomUUID()}@test.local`, password: randomUUID() };
+  if (jwtSecret) return user;
+  const auth = createClient(url, key, { auth: { persistSession: false } });
+  const { data, error } = await auth.auth.signUp(user);
+  if (error || !data.user) throw error ?? new Error('No user');
+  return { ...user, id: data.user.id };
+}
+
+class Device {
+  network: Network = { online: true, dropReplies: false };
+  refused: SaveRefusedError[] = [];
+  store!: HouseholdStore;
+  client!: SupabaseClient;
+  private readonly id = randomUUID();
+  constructor(
+    private readonly user: User,
+    private readonly orgId: string,
+  ) {}
+  /** Opening again reads the same storage, like closing and reopening the app. */
+  async open(): Promise<this> {
+    this.client = this.network.online ? await connect(this.user, this.network) : this.client;
+    this.store = openHousehold({
+      client: this.client,
+      orgId: this.orgId,
+      timeZone: 'Asia/Dubai',
+      persistPlugin: deviceStorage(`${this.user.id}-${this.id}`, this.orgId),
+      onRefused: (e) => this.refused.push(e),
+      retryDelayMs: 50,
+      now: () => new Date(NOW),
+    });
+    await this.store.ready();
+    return this;
+  }
+}
+
+async function eventually(check: () => void | Promise<void>, ms = 15_000) {
+  const end = Date.now() + ms;
+  for (;;) {
+    try {
+      return await check();
+    } catch (e) {
+      if (Date.now() > end) throw e;
+      await new Promise((r) => setTimeout(r, 50));
+    }
+  }
+}
+const allSent = async (d: Device) => {
+  await new Promise((r) => setTimeout(r, 20)); // a change is queued just after it is made
+  await eventually(() => expect(d.store.unsent()).toBe(0));
+};
+const waterPlan = (d: Device, plantId: string) =>
+  d.store.plansOf(plantId).find((p) => p.task_type === 'water')!;
+const waterDue = (d: Device, plantId: string) =>
+  d.store
+    .care()
+    .find((c) => c.kind === 'plan' && c.plantId === plantId && c.taskType === 'water') as any;
+
+let user: User;
+let orgId: string;
+let phone: Device;
+let laptop: Device;
+
+beforeAll(async () => {
+  user = await newUser();
+  const client = await connect(user, { online: true, dropReplies: false });
+  const { data, error } = await client.rpc('create_org', { p_name: 'Test home' });
+  if (error) throw error;
+  orgId = data as string;
+  phone = await new Device(user, orgId).open();
+  laptop = await new Device(user, orgId).open();
+});
+afterAll(() => Promise.all(opened.map((c) => c.auth.signOut({ scope: 'local' }))));
+
+describe('two devices', () => {
+  let ivy: string;
+
+  it('shares a new plant with its schedule', async () => {
+    ivy = phone.store.addPlant({ name: 'Curly ivy' }, { summerDays: 5, winterDays: 7 });
+    expect(phone.store.plants()).toHaveLength(1); // at once, before any reply
+    await allSent(phone);
+    await laptop.store.refresh();
+    await eventually(() => expect(laptop.store.plants()[0]?.name).toBe('Curly ivy'));
+    await eventually(() => expect(laptop.store.plansOf(ivy)).toHaveLength(6));
+    expect(waterDue(laptop, ivy)).toMatchObject({ status: 'today' });
+  });
+
+  it('keeps care logged offline, through a restart, then shares it', async () => {
+    phone.network.online = false;
+    phone.store.logCare({ plantId: ivy, planId: waterPlan(phone, ivy).id, amount_ml: 250 });
+    expect(waterDue(phone, ivy).next.dueOn).toBe('2026-12-30');
+    await new Promise((r) => setTimeout(r, 400)); // a few failed tries
+    expect(phone.refused).toEqual([]);
+
+    await phone.open(); // close and reopen, still offline
+    expect(phone.store.log(ivy)).toHaveLength(1);
+    expect(phone.store.unsent()).toBeGreaterThan(0);
+    expect(laptop.store.log(ivy)).toHaveLength(0);
+
+    phone.network.online = true;
+    await allSent(phone);
+    await laptop.store.refresh();
+    await eventually(() => expect(laptop.store.log(ivy)[0]?.amount_ml).toBe(250));
+    expect(waterDue(laptop, ivy).next.dueOn).toBe('2026-12-30');
+  });
+
+  it('undoes on both devices', async () => {
+    const entry = phone.store.log(ivy)[0]!;
+    phone.store.removeEvent(entry.id);
+    expect(phone.store.log(ivy)).toHaveLength(0);
+    await allSent(phone);
+    await laptop.store.refresh();
+    await eventually(() => expect(laptop.store.log(ivy)).toHaveLength(0));
+    expect(waterDue(laptop, ivy).next.dueOn).toBe('2026-12-23');
+  });
+
+  it('keeps both edits when two devices change different things offline', async () => {
+    phone.network.online = laptop.network.online = false;
+    phone.store.updatePlant(ivy, { location: 'Living room' });
+    laptop.store.updatePlant(ivy, { notes: 'Check for mites' });
+    phone.network.online = laptop.network.online = true;
+    await Promise.all([allSent(phone), allSent(laptop)]);
+    await Promise.all([phone.store.refresh(), laptop.store.refresh()]);
+    for (const d of [phone, laptop])
+      await eventually(() =>
+        expect(d.store.plants()[0]).toMatchObject({
+          location: 'Living room',
+          notes: 'Check for mites',
+        }),
+      );
+  });
+
+  it('saves once when the reply is lost', async () => {
+    phone.network.dropReplies = true;
+    phone.store.logCare({ plantId: ivy, taskType: 'clean' });
+    await new Promise((r) => setTimeout(r, 400));
+    phone.network.dropReplies = false;
+    await allSent(phone);
+    const { data } = await phone.client.from('care_events').select('id').eq('task_type', 'clean');
+    expect(data).toHaveLength(1);
+    expect(phone.refused).toEqual([]);
+  });
+
+  it('keeps a new feeding season when another device changes the interval', async () => {
+    const feedOn = (d: Device) => d.store.plansOf(ivy).find((p) => p.task_type === 'fertilise')!;
+    const { id } = feedOn(phone);
+    laptop.store.updatePlan(id, { active_months: [4, 5] });
+    await allSent(laptop);
+    expect(feedOn(phone).active_months).toHaveLength(8); // the phone hasn't heard yet
+    phone.store.updatePlan(id, { summer_days: 21 });
+    await allSent(phone);
+    await Promise.all([phone.store.refresh(), laptop.store.refresh()]);
+    for (const d of [phone, laptop])
+      await eventually(() =>
+        expect(feedOn(d)).toMatchObject({ active_months: [4, 5], summer_days: 21 }),
+      );
+  });
+
+  it('undoes a change the server refuses, and says so', async () => {
+    phone.store.updatePlan(waterPlan(phone, ivy).id, { winter_days: 0 });
+    await eventually(() => expect(phone.refused).toHaveLength(1));
+    await eventually(() => expect(waterPlan(phone, ivy).winter_days).toBe(7));
+    await allSent(phone);
+  });
+});
+
+it("never shows one household another's plants", async () => {
+  const stranger = await newUser();
+  const spy = await new Device(stranger, orgId).open();
+  await spy.store.refresh();
+  expect(spy.store.plants()).toEqual([]);
+  spy.store.addPlant({ name: 'Intruder' });
+  await eventually(() => expect(spy.refused.length).toBeGreaterThan(0));
+  await eventually(() => expect(spy.store.plants()).toEqual([]));
+});
+
+it('leaves nothing on the device after sign-out', async () => {
+  await phone.store.clearDevice();
+  phone.network.online = false;
+  await phone.open();
+  expect(phone.store.plants()).toEqual([]);
+});
