@@ -1,6 +1,6 @@
 # Backlog
 
-What Aon asked for on 2026-12-23, in the order given. Tick steps in BUILD.md; keep the detail here. Nothing below is built yet.
+What Aon asked for on 2026-12-23, in the order given. Tick steps in BUILD.md; keep the detail here. Item 1 is built; the rest isn't yet.
 
 ## Build order
 
@@ -16,7 +16,7 @@ What Aon asked for on 2026-12-23, in the order given. Tick steps in BUILD.md; ke
 
 ## 1. Fertiliser plan for every plant (7b)
 
-**Today:** every plant gets the same plan, every 30 days from March to October, and the app doesn't say which fertiliser.
+**Built.** "Set up feeding" on Plants does every plant at once. "Change" under Care schedule on a plant's page does one.
 
 **Build**
 

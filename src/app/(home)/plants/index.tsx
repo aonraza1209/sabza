@@ -9,6 +9,7 @@ import { ImportPlants } from '@/lib/plants/ImportPlants';
 import { PlantForm } from '@/lib/plants/PlantForm';
 import { PlantPhoto } from '@/lib/plants/PlantPhoto';
 import { soilCheck } from '@/lib/plants/words';
+import { FeedingPlans } from '@/lib/schedule/FeedingPlans';
 import { breakpoint, radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 import { Button } from '@/ui/Button';
@@ -93,6 +94,7 @@ export default function Plants() {
       )}
       {!wanted && !inArchive && (
         <View style={[styles.imports, !plants.length && { justifyContent: 'center' }]}>
+          {plants.length > 0 && <FeedingPlans />}
           <ImportPlants />
           {plants.length > 0 && <ImportLog />}
         </View>

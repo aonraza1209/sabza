@@ -13,6 +13,7 @@ const item = (
   plantId: 'ivy',
   planId: 'w',
   taskType: 'water',
+  label: null,
   status,
   next: { dueOn, lastDoneOn: null, wetStreak: 0 },
   ...change,

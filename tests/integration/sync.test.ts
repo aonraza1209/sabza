@@ -230,10 +230,38 @@ describe('two devices', () => {
       );
   });
 
+  it('shares a feeding season cut short together with other changes', async () => {
+    const feedOn = (d: Device) => d.store.plansOf(ivy).find((p) => p.task_type === 'fertilise')!;
+    const after = { active_months: [4], summer_days: 49, feed_strength: 25 };
+    phone.store.updatePlan(feedOn(phone).id, after);
+    await allSent(phone);
+    await laptop.store.refresh();
+    for (const d of [phone, laptop]) await eventually(() => expect(feedOn(d)).toMatchObject(after));
+  });
+
+  it('waits for a new fertiliser before saving the plan that uses it', async () => {
+    const feedOn = (d: Device) => d.store.plansOf(ivy).find((p) => p.task_type === 'fertilise')!;
+    const fields = { name: 'GreenGrow', label_dose: 2.5, dose_unit: 'ml' as const };
+    phone.network.online = false;
+    const id = phone.store.addFertiliser(fields);
+    phone.store.updatePlan(feedOn(phone).id, { fertiliser_id: id, feed_strength: 25 });
+    await new Promise((r) => setTimeout(r, 400)); // a few failed tries
+    phone.network.online = true;
+    await allSent(phone);
+    expect(phone.refused).toEqual([]);
+    await laptop.store.refresh();
+    await eventually(() =>
+      expect(feedOn(laptop)).toMatchObject({ fertiliser_id: id, feed_strength: 25 }),
+    );
+    await eventually(() => expect(laptop.store.fertilisers()).toMatchObject([fields]));
+  });
+
   it('undoes a change the server refuses, and says so', async () => {
-    phone.store.updatePlan(waterPlan(phone, ivy).id, { winter_days: 0 });
+    phone.store.updatePlan(waterPlan(phone, ivy).id, { winter_days: 0, active_months: [4] });
     await eventually(() => expect(phone.refused).toHaveLength(1));
-    await eventually(() => expect(waterPlan(phone, ivy).winter_days).toBe(7));
+    await eventually(() =>
+      expect(waterPlan(phone, ivy)).toMatchObject({ winter_days: 7, active_months: [] }),
+    );
     await allSent(phone);
   });
 });

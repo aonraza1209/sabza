@@ -1,15 +1,18 @@
 // One thing to do today: photo, name, a line of guidance, and what to press when it's done.
 import type { CareItem } from '@core';
+import { useSelector } from '@legendapp/state/react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useHousehold } from '@/lib/data/HouseholdProvider';
 import type { PlantRow } from '@/lib/data/rows';
 import { PlantPhoto } from '@/lib/plants/PlantPhoto';
+import { feedOf, feedWords } from '@/lib/schedule/words';
 import { breakpoint, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 import { Button } from '@/ui/Button';
 import { Text } from '@/ui/Text';
 import { PlantLink } from './PlantLink';
 import { useLogCare } from './useLogCare';
-import { dueWords, guidance, TASK_NAMES } from './words';
+import { dueWords, guidance, taskName } from './words';
 
 export function TaskRow({
   item,
@@ -21,13 +24,19 @@ export function TaskRow({
   today: string;
 }) {
   const c = useTheme();
+  const store = useHousehold();
   const logCare = useLogCare();
+  const feed = useSelector(() => {
+    if (item.kind !== 'plan' || item.taskType !== 'fertilise') return '';
+    const row = store.plansOf(plant.id).find((p) => p.id === item.planId);
+    return row ? feedWords(feedOf(row, store.fertilisers()), plant) : '';
+  });
   const phone = useWindowDimensions().width <= breakpoint.phone;
   const plan = item.kind === 'plan' ? { plantId: plant.id, planId: item.planId } : null;
   const water = item.kind === 'plan' && item.taskType === 'water';
   const about = water
     ? plant.name
-    : `${item.kind === 'job' ? item.label : TASK_NAMES[item.taskType]}, ${plant.name}`;
+    : `${item.kind === 'job' ? item.label : taskName(item)}, ${plant.name}`;
 
   const actions = !plan
     ? [<Button key="done" kind="standard" icon="check" label="Done" about={about} onPress={() => item.kind === 'job' && logCare({ plantId: plant.id, jobId: item.jobId })} />] // prettier-ignore
@@ -51,7 +60,7 @@ export function TaskRow({
       </View>
       <View style={styles.words}>
         <PlantLink id={plant.id} name={plant.name} />
-        <Text style={[styles.line, { color: c.muted }]}>{guidance(item, plant, today)}</Text>
+        <Text style={[styles.line, { color: c.muted }]}>{guidance(item, plant, today, feed)}</Text>
         {item.kind === 'plan' && item.status === 'overdue' && (
           <Text strong style={[styles.line, { color: c.danger }]}>
             {dueWords(item, today)}

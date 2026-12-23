@@ -1,6 +1,6 @@
 -- The database refuses entries the care rules don't allow.
 begin;
-select plan(8);
+select plan(12);
 set local role postgres;
 insert into orgs (id, name, created_by) values ('44444444-4444-4444-4444-444444444444','Home D','userD');
 insert into memberships (org_id, user_id, role, created_by) values ('44444444-4444-4444-4444-444444444444','userD','owner','userD');
@@ -34,5 +34,14 @@ select throws_ok(
      values ('44444444-4444-4444-4444-444444444444','dddddddd-0000-0000-0000-000000000002','dddddddd-0000-0000-0000-0000000000a1','water','2026-12-23') $$,
   '23503', NULL, 'an entry cannot use another plant''s plan');
 select throws_ok($$ select create_org('x', 'Mars/Base') $$, '23514', NULL, 'the time zone must be real');
+select lives_ok(
+  $$ insert into care_plans (org_id, plant_id, task_type, summer_days, winter_days, start_on, feed_strength, feed_ml)
+     values ('44444444-4444-4444-4444-444444444444','dddddddd-0000-0000-0000-000000000001','fertilise',49,49,'2027-03-01',25,300) $$,
+  'a feeding plan has a strength and an amount');
+select throws_ok($$ update care_plans set feed_strength = 101 where task_type = 'fertilise' $$, '23514', NULL, 'never stronger than the label');
+select throws_ok($$ update care_plans set feed_strength = 50 where task_type = 'water' $$, '23514', NULL, 'only feeding plans have a strength');
+select throws_ok(
+  $$ insert into fertilisers (org_id, name, label_dose) values ('44444444-4444-4444-4444-444444444444','Feed',0) $$,
+  '23514', NULL, 'a dose is more than nothing');
 select * from finish();
 rollback;

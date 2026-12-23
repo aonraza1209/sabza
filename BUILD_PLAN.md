@@ -14,10 +14,11 @@ Full plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY. Details: `docs/RUL
 - Accounts and the first household (`docs/AUTH.md`)
 - Plants: list, search, add, edit, archive, photos, import from a file
 - Today: care due, one-tap logging with Undo, Log care, the days ahead, and the tracker's log by paste
+- Care schedule editor, and a fertiliser plan for each plant with amounts
 
 ### Next action
 
-Step 7b, Care schedule: edit the interval, months and custom tasks for each plant, and give each one its own fertiliser plan (`BACKLOG.md`, item 1).
+Step 7f, Brand refresh: mock-ups for Aon to approve before any code (`BACKLOG.md`, item 2).
 
 ### Remaining steps
 
@@ -50,6 +51,8 @@ See BUILD.md for the list, and `BACKLOG.md` for the build order and details of t
 | The tracker's log comes in by pasting its "Copy as CSV"                 | Works any day, also twice, without touching the tracker's data                                 | A one-off copy by Claude                  |
 | Log out sits at the bottom of Today until Settings (step 8)             | Today replaced the placeholder Home that held it                                               | Placeholder Home                          |
 | Photo identification and AI questions are planned steps                 | Aon asked for them on 2026-12-23; spending still needs a yes                                   | "Not in v1" in PRODUCT.md                 |
+| `fertilisers` table                                                     | The label's dose is typed once and used by every plant                                         | A dose on each plan                       |
+| The schedule is edited in a sheet from the plant's page                 | Same pattern as Edit plant, so no new kind of screen                                           | —                                         |
 
 ### Open items / risks
 

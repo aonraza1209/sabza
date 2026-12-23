@@ -12,7 +12,7 @@ import { PlantLink } from '@/lib/care/PlantLink';
 import { Shelf } from '@/lib/care/Shelf';
 import { TaskRow } from '@/lib/care/TaskRow';
 import { Timeline } from '@/lib/care/Timeline';
-import { dueWords, formatToday, plural, TASK_NAMES } from '@/lib/care/words';
+import { dueWords, formatToday, plural, taskName } from '@/lib/care/words';
 import { useHousehold } from '@/lib/data/HouseholdProvider';
 import type { PlantRow } from '@/lib/data/rows';
 import { useOnline } from '@/lib/data/useOnline';
@@ -125,7 +125,7 @@ export default function Today() {
               <NothingDue
                 next={
                   next &&
-                  `Next is ${byId.get(next.plantId)?.name}: ${next.taskType === 'water' ? 'soil check' : TASK_NAMES[next.taskType].toLowerCase()} ${dueWords(next, today).toLowerCase()}.`
+                  `Next is ${byId.get(next.plantId)?.name}: ${next.taskType === 'water' ? 'soil check' : taskName(next).toLowerCase()} ${dueWords(next, today).toLowerCase()}.`
                 }
               />
             )}

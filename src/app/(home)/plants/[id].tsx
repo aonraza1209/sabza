@@ -1,4 +1,4 @@
-// One plant's details and what to log for it. Its history joins in BUILD.md 7d.
+// One plant's details, its care schedule and what to log for it. Its history joins in BUILD.md 7d.
 import { useSelector } from '@legendapp/state/react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -12,6 +12,7 @@ import { useToday } from '@/lib/data/useToday';
 import { PlantForm } from '@/lib/plants/PlantForm';
 import { PlantPhoto } from '@/lib/plants/PlantPhoto';
 import { formatDay, soilCheck } from '@/lib/plants/words';
+import { CareSchedule } from '@/lib/schedule/CareSchedule';
 import { breakpoint, radius, space } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 import { Button } from '@/ui/Button';
@@ -78,9 +79,9 @@ function Details({ plant }: { plant: PlantRow }) {
   };
 
   const facts: [string, string][] = [
-    ['Soil check', water ? `Every ${water.winter_days} days in winter, ${water.summer_days} in summer` : 'Not set'], // prettier-ignore
     ['Water when', plant.dry_to === 'half' ? 'The top half of the soil is dry' : 'The top 2–3 cm is dry'], // prettier-ignore
     ['Drainage holes', plant.has_drainage == null ? 'Not checked yet' : plant.has_drainage ? 'Yes' : 'No'], // prettier-ignore
+    ['Pot width', plant.pot_width_cm ? `${plant.pot_width_cm} cm` : 'Not measured yet'],
     ['Place', plant.location || 'Not set'],
     ...(plant.repotted_on
       ? [['Last repotted', formatDay(plant.repotted_on, today)] as [string, string]]
@@ -165,6 +166,7 @@ function Details({ plant }: { plant: PlantRow }) {
             ))}
           </View>
         )}
+        <CareSchedule plant={plant} today={today} />
         <View style={{ gap: space.sm }}>
           <View style={styles.title}>
             <Heading level={2}>Details</Heading>

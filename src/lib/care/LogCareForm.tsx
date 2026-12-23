@@ -1,14 +1,17 @@
 // Log care that isn't on today's list, or was done on an earlier day.
 import { careForm, TASK_TYPES, type CareFormInput, type TaskType } from '@core';
+import { useSelector } from '@legendapp/state/react';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { fieldErrors } from '@/lib/auth/validation';
 import { useHousehold } from '@/lib/data/HouseholdProvider';
+import { feedOf, feedWords } from '@/lib/schedule/words';
 import { space } from '@/theme/tokens';
 import { Button } from '@/ui/Button';
 import { Choice } from '@/ui/Choice';
 import { DateField } from '@/ui/DateField';
 import { Field } from '@/ui/Field';
+import { Notice } from '@/ui/Notice';
 import { Select } from '@/ui/Select';
 import { Sheet } from '@/ui/Sheet';
 import { useLogCare } from './useLogCare';
@@ -32,14 +35,30 @@ export function LogCareForm({ plantId, onClose }: { plantId?: string; onClose: (
   const set = <K extends keyof CareFormInput>(name: K, value: CareFormInput[K]) =>
     setValues((v) => ({ ...v, [name]: value }));
 
+  // The plant's own tasks are chosen by plan, because several can share the type "custom".
+  const [planId, setPlanId] = useState('');
+  const plans = useSelector(() => store.plansOf(values.plantId));
+  const own = plans.filter((p) => p.task_type === 'custom');
+  const chosen = own.find((p) => p.id === planId);
+  const feedPlan =
+    values.taskType === 'fertilise' && plans.find((p) => p.task_type === 'fertilise');
+  const plant = plants.find((p) => p.id === values.plantId);
+  const mix = useSelector(() =>
+    feedPlan && plant ? feedWords(feedOf(feedPlan, store.fertilisers()), plant) : '',
+  );
+
   const water = values.taskType === 'water';
   const watered = water && values.outcome === 'done';
-  const chooseTask = (taskType: TaskType) =>
+  const chooseTask = (choice: string) => {
+    const ownTask = own.find((p) => p.id === choice);
+    const taskType = ownTask ? 'custom' : (choice as TaskType);
+    setPlanId(ownTask?.id ?? '');
     setValues((v) => ({
       ...v,
       taskType,
       outcome: taskType !== 'water' && v.outcome === 'still_wet' ? 'done' : v.outcome,
     }));
+  };
   const save = () => {
     // An amount typed before changing to another task is hidden, so it doesn't count.
     const checked = careForm(store.today()).safeParse(
@@ -48,7 +67,7 @@ export function LogCareForm({ plantId, onClose }: { plantId?: string; onClose: (
     setErrors(checked.success ? {} : fieldErrors(checked.error));
     if (!checked.success) return;
     onClose();
-    logCare(checked.data);
+    logCare({ ...checked.data, ...(chosen ? { planId: chosen.id } : {}) });
   };
 
   return (
@@ -59,7 +78,13 @@ export function LogCareForm({ plantId, onClose }: { plantId?: string; onClose: (
         value={values.plantId}
         onChange={(v) => set('plantId', v)}
       />
-      <Select label="What you did" options={TASKS} value={values.taskType} onChange={chooseTask} />
+      <Select<string>
+        label="What you did"
+        options={[...TASKS, ...own.map((p) => [p.id, p.custom_label ?? ''] as const)]}
+        value={chosen?.id ?? values.taskType}
+        onChange={chooseTask}
+      />
+      {!!mix && values.outcome === 'done' && <Notice>{mix}</Notice>}
       <Choice
         label="Result"
         options={[
