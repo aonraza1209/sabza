@@ -8,4 +8,6 @@
 
 **Constraints.** Web app first (installable PWA), free tiers where possible, no store account, household-private photos.
 
-**Not in v1.** Phone push, plant identification, health checks from photos, stock list, sensors, app stores.
+**Planned (2026-12-23).** A fertiliser plan and light needs for each plant, an aonbuilds look in green, questions about a plant with a photo, and adding a plant from a photo. See `BACKLOG.md`.
+
+**Not in v1.** Phone push, stock list, sensors, app stores.
