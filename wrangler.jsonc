@@ -8,4 +8,6 @@
     // Every path opens the app, which shows its own "not found" screen.
     "not_found_handling": "single-page-application",
   },
+  // Each branch gets its own preview link. Empty: previews use the settings above.
+  "previews": {},
 }
