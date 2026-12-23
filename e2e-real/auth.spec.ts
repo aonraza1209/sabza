@@ -66,12 +66,12 @@ test('sign up, confirm by email, reset the password and log in', async ({ page, 
   await other.getByLabel('Name', { exact: true }).fill('Real ivy');
   await button(other, 'Save').click();
   await expect(title(other, 'Real ivy')).toBeVisible();
-  const chooser = other.waitForEvent('filechooser');
-  await button(other, 'Add photo').click();
-  await (await chooser).setFiles('assets/icon.png');
   const uploaded = other.waitForResponse(
     (r) => r.url().includes('/object/plant-photos/') && r.request().method() === 'POST',
   );
+  const chooser = other.waitForEvent('filechooser');
+  await button(other, 'Add photo').click();
+  await (await chooser).setFiles('assets/icon.png');
   expect((await uploaded).status()).toBe(200);
 
   // The same link doesn't work twice.
