@@ -31,7 +31,7 @@ export const toCheck = (page: Page, plants: number) => {
 };
 /** A plant's photo on the phone's Today screen. */
 export const tile = (page: Page, name: string) =>
-  page.getByRole('main').getByRole('button', { name: new RegExp(`${name}(?!,)`) });
+  page.getByRole('main').getByRole('button', { name });
 /** Logs a soil check from Today: photo then bar on phones, the row's button on desktop. */
 export async function check(page: Page, name: string, how: 'Watered' | 'Still wet' = 'Watered') {
   if (!onPhone(page)) return button(page, `${how}, ${name}`).click();
@@ -41,8 +41,5 @@ export async function check(page: Page, name: string, how: 'Watered' | 'Still we
 /** Opens a part of the plant's page. On desktop they are all on screen. */
 export async function part(page: Page, name: 'Jobs' | 'Schedule' | 'Details') {
   if (onPhone(page))
-    await page
-      .getByRole('group', { name: 'Show' })
-      .getByRole('button', { name: new RegExp(`^${name}`) })
-      .click();
+    await page.getByRole('group', { name: 'Show' }).getByRole('button', { name }).click();
 }
