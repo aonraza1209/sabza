@@ -15,3 +15,4 @@ Migrations in `supabase/migrations` are the source of truth. The starter's `org`
 - Plans, jobs and log entries are tied to both the plant and its household, so they can't point at another household's plant.
 - Rows are soft-deleted. The app has no right to hard-delete.
 - Still to add: `invitations` (step 9), `reminder_settings` (step 11), and the private photo storage rules (first photo screen).
+- `care_events.logged_at` is when the person logged it. An entry made offline reaches the server later, so `created_at` can't order two entries on one day.

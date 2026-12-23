@@ -9,10 +9,12 @@ Full plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY. Details: `docs/RUL
 - Project set up from app-starter, design tokens in place, placeholder Home
 - Care rules in `packages/core`, with tests
 - Database schema, access rules and database tests
+- GitHub checks, Supabase test project and Cloudflare hosting
+- Data layer: offline saving and sync between devices (`docs/DATA.md`)
 
 ### Next action
 
-Step 2, Accounts (Aon): private GitHub repo, Supabase test and production projects, Cloudflare Pages, MFA.
+Step 6, Auth: sign up, log in, verify, reset password, create the household. Aon, before testing it online: add the Cloudflare build variables and run `npx supabase db push --remote`.
 
 ### Remaining steps
 
@@ -33,6 +35,8 @@ See BUILD.md.
 | App name is Sabza; the folder stays `C:\Projects\plant-care`            | "Greenery" in Urdu and Persian; chosen before the first commit                                 | Plant Care                                |
 | CI: Postgres 17, pinned tool versions, `overrides` for plist and parse5 | Starter settings were out of date; the overrides clear known security holes until Expo updates | Starter CI settings                       |
 | Host on Cloudflare Workers static assets                                | Cloudflare points new projects there; `wrangler.jsonc` replaces the `_redirects` file          | Cloudflare Pages                          |
+| Own Supabase connector on Legend State `syncedCrud`                     | The ready-made plugin drops offline changes in Safari and resends unchanged fields             | `syncedSupabase`                          |
+| `care_events.logged_at`                                                 | Orders same-day entries made offline                                                           | `created_at`                              |
 
 ### Open items / risks
 

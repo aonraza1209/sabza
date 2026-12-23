@@ -38,7 +38,7 @@ jobs:
           retention-days: 3
 
   database:
-    name: Migrations + pgTAP (RLS isolation)
+    name: Migrations + pgTAP (RLS isolation) + sync
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -49,6 +49,15 @@ jobs:
       - run: supabase start
       - run: supabase db reset # applies every migration from scratch
       - run: supabase test db # runs supabase/tests/*.test.sql (pgTAP)
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Two-device sync against the local Supabase
+        run: |
+          eval "$(supabase status -o env)"
+          SYNC_TEST_URL="$API_URL" SYNC_TEST_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}" npm run test:sync
 
   e2e:
     name: Playwright (phone + desktop) + axe
