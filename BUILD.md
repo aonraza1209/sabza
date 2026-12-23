@@ -11,7 +11,7 @@
 - [ ] 6b Before anyone else signs up: Turnstile, own email sender, leaked-password protection
 - [x] 7a Plants list, add and edit plant, photos, import the 11 plants
 - [ ] 7b Care schedule
-- [ ] 7c Today and Log care, and bring over the tracker's log
+- [x] 7c Today and Log care, and bring over the tracker's log
 - [ ] 7d Plant page and Log
 - [ ] 7e Schedule
 - [ ] 8 Settings and household members

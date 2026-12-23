@@ -33,12 +33,17 @@ export type PlanChanges = Partial<
 >;
 type EventFields = Partial<Pick<CareEventRow, 'done_on' | 'outcome' | 'amount_ml' | 'notes'>>;
 
-/** Exactly one of planId and jobId, or neither for care outside the schedule. */
+/**
+ * Say what was done with a planId, a jobId or a taskType. A taskType that the plant has a plan
+ * for counts towards that plan, so its next date moves.
+ */
 export interface LogCare extends EventFields {
   plantId: string;
   planId?: string;
   jobId?: string;
   taskType?: CareEventRow['task_type'];
+  /** Only for entries brought in from elsewhere. */
+  logged_at?: string;
 }
 
 export interface HouseholdOptions {
@@ -85,6 +90,8 @@ export function openHousehold(options: HouseholdOptions) {
     row.assign(fields);
   }
   const stamp = () => now().toISOString();
+  /** Nothing was on this device when the app opened: it is new, or was logged out. */
+  let empty = false;
 
   return {
     today,
@@ -101,6 +108,8 @@ export function openHousehold(options: HouseholdOptions) {
       const done = new Set(live(tables.care_events.get()).map((e) => e.plant_job_id));
       return live(tables.plant_jobs.get()).filter((j) => j.plant_id === plantId && !done.has(j.id));
     },
+    /** Every one-off job, done or not. */
+    jobs: (): PlantJobRow[] => live(tables.plant_jobs.get()),
     /** Newest first. */
     log: (plantId?: string): CareEventRow[] =>
       live(tables.care_events.get())
@@ -165,13 +174,17 @@ export function openHousehold(options: HouseholdOptions) {
     addJob: (plantId: string, label: string) => add('plant_jobs', { plant_id: plantId, label }),
 
     logCare({ plantId, planId, jobId, taskType, ...fields }: LogCare): string {
-      const plan = planId ? tables.care_plans[planId]?.peek() : undefined;
+      const plan = planId
+        ? tables.care_plans[planId]?.peek()
+        : live(tables.care_plans.peek()).find(
+            (p) => p.plant_id === plantId && p.task_type === taskType && taskType !== 'custom',
+          );
       if (planId && !plan) throw new Error(`No care plan ${planId}`);
       const task = jobId ? 'job' : (plan?.task_type ?? taskType);
       if (!task) throw new Error('Say what was done: a plan, a job or a task type');
       return add('care_events', {
         plant_id: plantId,
-        care_plan_id: planId ?? null,
+        care_plan_id: (!jobId && plan?.id) || null,
         plant_job_id: jobId ?? null,
         task_type: task,
         outcome: 'done' as Outcome,
@@ -196,6 +209,16 @@ export function openHousehold(options: HouseholdOptions) {
           return waitUntil(() => !!syncState(tables[t]).isPersistLoaded.get());
         }),
       );
+      empty = Object.keys(tables.plants.peek() ?? {}).length === 0;
+    },
+    /**
+     * True on a new device until the household has arrived, so "no plants" isn't shown by mistake.
+     * Fetching goes on by itself until it works. A plant added meanwhile ends the wait.
+     */
+    waiting: (): boolean => {
+      const arrived = names.map((t) => !!syncState(tables[t]).isLoaded.get());
+      const addedHere = live(tables.plants.get()).some((p) => !p.created_at);
+      return empty && arrived.includes(false) && !addedHere;
     },
     /** Fetch other devices' changes, e.g. when the app comes back to the front. */
     refresh: async () => {
@@ -231,7 +254,7 @@ async function waitUntil(done: () => boolean): Promise<void> {
   while (!done()) await new Promise((r) => setTimeout(r, 5));
 }
 
-function toPlan(p: CarePlanRow): PlanInput {
+export function toPlan(p: CarePlanRow): PlanInput {
   return {
     id: p.id,
     plantId: p.plant_id,

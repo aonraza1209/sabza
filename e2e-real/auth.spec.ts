@@ -8,6 +8,8 @@ import { randomUUID } from 'node:crypto';
 const MAIL = process.env.MAILPIT_URL ?? 'http://127.0.0.1:54324';
 const title = (page: Page, name: string) => page.getByRole('heading', { level: 1, name });
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+/** The household's name, on Today. */
+const home = (page: Page, name: string) => page.getByRole('heading', { level: 2, name });
 const email$ = (page: Page) => page.getByRole('textbox', { name: 'Email' });
 
 /** The link in the newest email to this address, once there are at least `count`. */
@@ -56,9 +58,9 @@ test('sign up, confirm by email, reset the password and log in', async ({ page, 
   await expect(title(other, 'Name your household')).toBeVisible();
   await other.getByLabel('Household name').fill('Real home');
   await button(other, 'Continue').click();
-  await expect(title(other, 'Real home')).toBeVisible();
+  await expect(home(other, 'Real home')).toBeVisible();
   await other.reload();
-  await expect(title(other, 'Real home')).toBeVisible();
+  await expect(home(other, 'Real home')).toBeVisible();
 
   // A plant and its photo, saved for the other browser to find.
   await other.getByRole('navigation').getByRole('link', { name: 'Plants' }).click();
@@ -87,11 +89,11 @@ test('sign up, confirm by email, reset the password and log in', async ({ page, 
   await expect(title(page, 'Choose a new password')).toBeVisible();
   await page.getByLabel('New password', { exact: true }).fill(second);
   await button(page, 'Save and continue').click();
-  await expect(title(page, 'Real home')).toBeVisible();
+  await expect(home(page, 'Real home')).toBeVisible();
   await page.getByRole('navigation').getByRole('link', { name: 'Plants' }).click();
   await page.getByRole('link', { name: /Real ivy/ }).click();
   await expect(page.getByRole('img', { name: 'Real ivy' })).toBeVisible({ timeout: 20_000 });
-  await page.getByRole('navigation').getByRole('link', { name: 'Home' }).click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Today' }).click();
   await button(page, 'Log out').click();
   await expect(title(page, 'Know which plants need you today')).toBeVisible();
 
@@ -104,7 +106,7 @@ test('sign up, confirm by email, reset the password and log in', async ({ page, 
     await email$(page).fill(email);
     await page.getByLabel('Password', { exact: true }).fill(password);
     await button(page, 'Log in').click();
-    if (works) await expect(title(page, 'Real home')).toBeVisible();
+    if (works) await expect(home(page, 'Real home')).toBeVisible();
     else await expect(page.getByRole('alert')).toContainText('don’t match');
   }
 });

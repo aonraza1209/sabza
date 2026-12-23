@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { FakeSupabase } from './support/fakeSupabase';
-import { accessible, button, fits, title } from './support/page';
+import { accessible, button, fits, title, home } from './support/page';
 
 const EMAIL = 'aon@example.com';
 const PASSWORD = 'pothos-ivy-lily';
@@ -59,7 +59,7 @@ test('sign up, confirm the email and create a household', async ({ page }) => {
   await accessible(page);
   await page.getByLabel('Household name').fill('Our home');
   await button(page, 'Continue').click();
-  await expect(title(page, 'Our home')).toBeVisible();
+  await expect(home(page, 'Our home')).toBeVisible();
   await accessible(page);
 });
 
@@ -69,9 +69,9 @@ test('log in, stay logged in, log out', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('don’t match');
   await accessible(page);
   await logIn(page);
-  await expect(title(page, 'Our home')).toBeVisible();
+  await expect(home(page, 'Our home')).toBeVisible();
   await page.reload();
-  await expect(title(page, 'Our home')).toBeVisible();
+  await expect(home(page, 'Our home')).toBeVisible();
 
   await button(page, 'Log out').click();
   await expect(title(page, 'Know which plants need you today')).toBeVisible();
@@ -103,7 +103,7 @@ test('reset a forgotten password', async ({ page }) => {
   await accessible(page);
   await page.getByLabel('New password', { exact: true }).fill('monstera-fern-moss');
   await button(page, 'Save and continue').click();
-  await expect(title(page, 'Our home')).toBeVisible();
+  await expect(home(page, 'Our home')).toBeVisible();
   expect(fake.users.get(EMAIL)!.password).toBe('monstera-fern-moss');
 });
 
@@ -115,7 +115,7 @@ test('an expired link says what to do', async ({ page }) => {
 test('opens without a connection once logged in', async ({ page }) => {
   member();
   await logIn(page);
-  await expect(title(page, 'Our home')).toBeVisible();
+  await expect(home(page, 'Our home')).toBeVisible();
   // An hour later, so the login needs renewing, which it can't.
   await page.evaluate(() => {
     const key = Object.keys(localStorage).find((k) => k.endsWith('-auth-token'))!;
@@ -124,13 +124,13 @@ test('opens without a connection once logged in', async ({ page }) => {
   });
   fake.offline = true;
   await page.reload();
-  await expect(title(page, 'Our home')).toBeVisible();
+  await expect(home(page, 'Our home')).toBeVisible();
 });
 
 test('a login ended elsewhere closes the app here', async ({ page }) => {
   member();
   await logIn(page);
-  await expect(title(page, 'Our home')).toBeVisible();
+  await expect(home(page, 'Our home')).toBeVisible();
   await page.evaluate(() => {
     const key = Object.keys(localStorage).find((k) => k.endsWith('-auth-token'))!;
     const saved = JSON.parse(localStorage.getItem(key)!);

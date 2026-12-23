@@ -13,10 +13,11 @@ Full plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY. Details: `docs/RUL
 - Data layer: offline saving and sync between devices (`docs/DATA.md`)
 - Accounts and the first household (`docs/AUTH.md`)
 - Plants: list, search, add, edit, archive, photos, import from a file
+- Today: care due, one-tap logging with Undo, Log care, the days ahead, and the tracker's log by paste
 
 ### Next action
 
-Step 7c, Today and Log care, with the tracker's log. Suggested before 7b so Aon can stop using the tracker; confirm the order with him.
+Step 7b, Care schedule: edit the interval, months and custom tasks for each plant.
 
 ### Remaining steps
 
@@ -45,6 +46,9 @@ See BUILD.md.
 | Plants come in through a file, not the code                             | His photos and plants stay out of the repo and the app                                         | Built-in list                             |
 | Icons drawn with plain SVG on the web                                   | `react-native-svg` fails the dependency audit                                                  | —                                         |
 | Implicit email links                                                    | They must work when a phone opens them in another browser                                      | PKCE                                      |
+| Today and Log care (7c) before the schedule editor (7b)                 | Lets Aon stop using the tracker sooner                                                         | The order in BUILD.md                     |
+| The tracker's log comes in by pasting its "Copy as CSV"                 | Works any day, also twice, without touching the tracker's data                                 | A one-off copy by Claude                  |
+| Log out sits at the bottom of Today until Settings (step 8)             | Today replaced the placeholder Home that held it                                               | Placeholder Home                          |
 
 ### Open items / risks
 

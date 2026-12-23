@@ -10,6 +10,8 @@ Screens use `openHousehold()` from `src/lib/data/household.ts` and never call Su
 - **Deletes** set `deleted_at`, so they reach other devices.
 - **Photos** (`photos.ts`) follow the same idea: shrunk to JPEG, kept on the device, then sent to the private `plant-photos` bucket as household/plant/photo.jpg. Never overwrite one: a new photo gets a new name.
 - **Sign-out** must call `clearDevice()`.
+- **New device.** `waiting()` is true until the household has arrived, so a screen never says "no plants" too early.
+- **Logging.** `logCare` with a task type counts towards the plant's plan for that task, so its next date moves.
 - `created_at` stays empty until the server has a row. Don't fill it in.
 - Adding a table: add it to `rows.ts`, `household.ts` and `storage.ts`, and raise `VERSION` there.
 

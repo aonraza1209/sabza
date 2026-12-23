@@ -8,13 +8,14 @@ import { useTheme } from '@/theme/useTheme';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
-// Today (7c), Schedule (7e) and Log (7d) join as they are built.
+// Schedule (7e) and Log (7d) join as they are built.
 const PLACES: { href: Href; label: string; icon: IconName; here: (path: string) => boolean }[] = [
-  { href: '/', label: 'Home', icon: 'home', here: (path) => path === '/' },
+  { href: '/', label: 'Today', icon: 'check', here: (path) => path === '/' },
   { href: '/plants', label: 'Plants', icon: 'leaf', here: (path) => path.startsWith('/plants') },
 ];
 
-export function Frame({ children }: PropsWithChildren) {
+/** `due` is the number of things to do today. */
+export function Frame({ due, children }: PropsWithChildren<{ due: number }>) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const path = usePathname();
@@ -22,6 +23,7 @@ export function Frame({ children }: PropsWithChildren) {
   const [focused, setFocused] = useState('');
   const places = PLACES.map(({ href, label, icon, here }) => {
     const current = here(path);
+    const count = href === '/' ? due : 0;
     const ink = current ? brand.onLime : brand.onDeepMuted;
     return (
       <Link key={label} href={href} asChild>
@@ -40,6 +42,11 @@ export function Frame({ children }: PropsWithChildren) {
           <Text strong style={{ color: ink, ...(rail ? {} : { fontSize: 13, lineHeight: 16 }) }}>
             {label}
           </Text>
+          {count > 0 && (
+            <Text strong style={[{ color: ink }, rail ? styles.railCount : styles.barCount]}>
+              {count}
+            </Text>
+          )}
         </Pressable>
       </Link>
     );
@@ -91,5 +98,14 @@ const styles = StyleSheet.create({
   place: { borderRadius: radius.md, alignItems: 'center' },
   railPlace: { flexDirection: 'row', gap: 12, minHeight: 46, paddingHorizontal: 12 },
   barPlace: { flex: 1, gap: 2, minHeight: 52, justifyContent: 'center' },
+  railCount: { marginLeft: 'auto' },
+  barCount: {
+    position: 'absolute',
+    top: 4,
+    left: '50%',
+    marginLeft: 14,
+    fontSize: 13,
+    lineHeight: 16,
+  },
   focused: { outlineColor: brand.lime, outlineStyle: 'solid', outlineWidth: 3, outlineOffset: 2 },
 });

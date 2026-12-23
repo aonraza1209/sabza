@@ -1,11 +1,14 @@
-// One plant's details. Logging care and history join in BUILD.md 7c and 7d.
+// One plant's details and what to log for it. Its history joins in BUILD.md 7d.
 import { useSelector } from '@legendapp/state/react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { LogCareForm } from '@/lib/care/LogCareForm';
+import { useLogCare } from '@/lib/care/useLogCare';
 import { useHousehold } from '@/lib/data/HouseholdProvider';
 import { chooseFile, toPhoto } from '@/lib/data/image';
 import type { PlantRow } from '@/lib/data/rows';
+import { useToday } from '@/lib/data/useToday';
 import { PlantForm } from '@/lib/plants/PlantForm';
 import { PlantPhoto } from '@/lib/plants/PlantPhoto';
 import { formatDay, soilCheck } from '@/lib/plants/words';
@@ -55,8 +58,10 @@ function Details({ plant }: { plant: PlantRow }) {
   const care = useSelector(() => store.care());
   const jobs = useSelector(() => store.jobsOf(plant.id));
   const [editing, setEditing] = useState(false);
+  const [logging, setLogging] = useState(false);
   const [busy, setBusy] = useState(false);
-  const today = store.today();
+  const logCare = useLogCare();
+  const today = useToday();
   const check = soilCheck(care, plant.id, today);
   const good = plant.condition === 'good';
 
@@ -121,14 +126,42 @@ function Details({ plant }: { plant: PlantRow }) {
           <Heading level={2} style={check?.late ? { color: c.danger } : undefined}>
             {plant.archived_at ? 'Archived' : (check?.text ?? 'No soil check set')}
           </Heading>
+          {!plant.archived_at && (
+            <View style={styles.actions}>
+              {water && (
+                <>
+                  <Button
+                    icon="drop"
+                    label="Watered"
+                    onPress={() => logCare({ plantId: plant.id, planId: water.id })}
+                  />
+                  <Button
+                    kind="standard"
+                    label="Still wet"
+                    onPress={() =>
+                      logCare({ plantId: plant.id, planId: water.id, outcome: 'still_wet' })
+                    }
+                  />
+                </>
+              )}
+              <Button kind="standard" label="Log other care" onPress={() => setLogging(true)} />
+            </View>
+          )}
         </View>
         {jobs.length > 0 && (
           <View style={{ gap: space.sm }}>
             <Heading level={2}>To do first</Heading>
             {jobs.map((job) => (
-              <Text key={job.id} style={[styles.job, { borderColor: c.line }]}>
-                {job.label}
-              </Text>
+              <View key={job.id} style={[styles.job, { borderColor: c.line }]}>
+                <Text style={{ flex: 1, minWidth: 0 }}>{job.label}</Text>
+                <Button
+                  kind="standard"
+                  icon="check"
+                  label="Done"
+                  about={job.label}
+                  onPress={() => logCare({ plantId: plant.id, jobId: job.id })}
+                />
+              </View>
             ))}
           </View>
         )}
@@ -145,6 +178,7 @@ function Details({ plant }: { plant: PlantRow }) {
           ))}
         </View>
       </View>
+      {logging && <LogCareForm plantId={plant.id} onClose={() => setLogging(false)} />}
       {editing && <PlantForm plant={plant} onClose={() => setEditing(false)} />}
     </View>
   );
@@ -154,8 +188,15 @@ const styles = StyleSheet.create({
   beside: { flexDirection: 'row', gap: 48, alignItems: 'flex-start' },
   picture: { width: '36%', maxWidth: 380 },
   condition: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  next: { borderRadius: radius.md, padding: space.md },
+  next: { borderRadius: radius.md, padding: space.md, gap: space.md },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   title: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  job: { borderTopWidth: 1, paddingTop: space.sm },
+  job: {
+    borderTopWidth: 1,
+    paddingTop: space.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+  },
   fact: { flexDirection: 'row', gap: space.md },
 });

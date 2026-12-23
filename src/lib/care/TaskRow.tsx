@@ -1,0 +1,84 @@
+// One thing to do today: photo, name, a line of guidance, and what to press when it's done.
+import type { CareItem } from '@core';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import type { PlantRow } from '@/lib/data/rows';
+import { PlantPhoto } from '@/lib/plants/PlantPhoto';
+import { breakpoint, space } from '@/theme/tokens';
+import { useTheme } from '@/theme/useTheme';
+import { Button } from '@/ui/Button';
+import { Text } from '@/ui/Text';
+import { PlantLink } from './PlantLink';
+import { useLogCare } from './useLogCare';
+import { dueWords, guidance, TASK_NAMES } from './words';
+
+export function TaskRow({
+  item,
+  plant,
+  today,
+}: {
+  item: CareItem;
+  plant: PlantRow;
+  today: string;
+}) {
+  const c = useTheme();
+  const logCare = useLogCare();
+  const phone = useWindowDimensions().width <= breakpoint.phone;
+  const plan = item.kind === 'plan' ? { plantId: plant.id, planId: item.planId } : null;
+  const water = item.kind === 'plan' && item.taskType === 'water';
+  const about = water
+    ? plant.name
+    : `${item.kind === 'job' ? item.label : TASK_NAMES[item.taskType]}, ${plant.name}`;
+
+  const actions = !plan
+    ? [<Button key="done" kind="standard" icon="check" label="Done" about={about} onPress={() => item.kind === 'job' && logCare({ plantId: plant.id, jobId: item.jobId })} />] // prettier-ignore
+    : water
+      ? [
+          <Button key="done" icon="drop" label="Watered" about={about} onPress={() => logCare(plan)} />, // prettier-ignore
+          <Button key="wet" kind="standard" label="Still wet" about={about} onPress={() => logCare({ ...plan, outcome: 'still_wet' })} />, // prettier-ignore
+        ]
+      : [
+          <Button key="done" kind="standard" icon="check" label="Done" about={about} onPress={() => logCare(plan)} />, // prettier-ignore
+          <Button key="skip" kind="text" label="Skip" about={about} onPress={() => logCare({ ...plan, outcome: 'skipped' })} />, // prettier-ignore
+        ];
+
+  return (
+    <View
+      role="listitem"
+      style={[styles.row, { borderColor: c.line }, phone && { flexWrap: 'wrap' }]}
+    >
+      <View style={{ width: phone ? 52 : 56 }}>
+        <PlantPhoto plant={plant} alt="" ratio={1} corners={14} leaf={26} />
+      </View>
+      <View style={styles.words}>
+        <PlantLink id={plant.id} name={plant.name} />
+        <Text style={[styles.line, { color: c.muted }]}>{guidance(item, plant, today)}</Text>
+        {item.kind === 'plan' && item.status === 'overdue' && (
+          <Text strong style={[styles.line, { color: c.danger }]}>
+            {dueWords(item, today)}
+          </Text>
+        )}
+      </View>
+      <View style={[styles.actions, phone && { width: '100%' }]}>
+        {actions.map((action) => (
+          <View key={action.key} style={phone && { flex: 1 }}>
+            {action}
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    rowGap: 10,
+    paddingVertical: 14,
+    borderTopWidth: 1,
+  },
+  words: { flex: 1, minWidth: 0 },
+  line: { fontSize: 15, lineHeight: 21 },
+  actions: { flexDirection: 'row', gap: space.sm },
+});

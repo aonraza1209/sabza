@@ -13,11 +13,14 @@ export function PlantPhoto({
   alt,
   ratio,
   corners,
+  leaf = 72,
 }: {
   plant: PlantRow;
   alt: string;
   ratio: number;
   corners: number;
+  /** Size of the leaf shown until there is a photo. */
+  leaf?: number;
 }) {
   const store = useHousehold();
   const path = plant.main_photo_path;
@@ -53,7 +56,7 @@ export function PlantPhoto({
     );
   return (
     <View style={[box, styles.none]}>
-      <Icon name="leaf" color={brand.lime} size={72} thin />
+      <Icon name="leaf" color={brand.lime} size={leaf} thin />
     </View>
   );
 }

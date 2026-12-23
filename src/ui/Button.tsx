@@ -15,6 +15,8 @@ interface Props {
   /** Set when pressing it opens another screen, so it is announced as a link. */
   link?: boolean;
   icon?: IconName;
+  /** What it acts on, read out after the label. For buttons repeated down a list. */
+  about?: string;
 }
 
 export function Button({
@@ -24,6 +26,7 @@ export function Button({
   busy = false,
   link = false,
   icon,
+  about,
 }: Props) {
   const c = useTheme();
   const [focused, setFocused] = useState(false);
@@ -38,6 +41,7 @@ export function Button({
   return (
     <Pressable
       role={link ? 'link' : 'button'}
+      {...(about ? { 'aria-label': `${label}, ${about}` } : {})}
       aria-busy={busy}
       disabled={busy}
       onPress={onPress}

@@ -172,7 +172,10 @@ test('plants added offline are sent later, and log-out warns about them', async 
   await page.getByLabel('Name', { exact: true }).fill('Offline fern');
   await button(page, 'Save').click();
   await expect(title(page, 'Offline fern')).toBeVisible();
-  await page.getByRole('navigation').getByRole('link', { name: 'Home' }).click();
+  await page
+    .getByRole('navigation')
+    .getByRole('link', { name: /^Today/ })
+    .click();
   await button(page, 'Log out').click();
   await expect(page.getByRole('alert')).toContainText('haven’t been sent yet');
   await button(page, 'Stay logged in').click();
