@@ -1,6 +1,6 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { FakeSupabase } from './support/fakeSupabase';
+import { accessible, button, fits, title } from './support/page';
 
 const EMAIL = 'aon@example.com';
 const PASSWORD = 'pothos-ivy-lily';
@@ -10,18 +10,6 @@ test.beforeEach(async ({ page }) => {
   fake = await new FakeSupabase(page).start();
 });
 
-const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
-const title = (page: Page, name: string) => page.getByRole('heading', { level: 1, name });
-
-async function accessible(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  const bad = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
-  expect(bad, JSON.stringify(bad, null, 2)).toEqual([]);
-}
-async function fits(page: Page) {
-  const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-  expect(extra).toBeLessThanOrEqual(0);
-}
 async function openLink(page: Page, path: string) {
   await page.goto('about:blank'); // a link from an email opens the app fresh
   await page.goto(path);

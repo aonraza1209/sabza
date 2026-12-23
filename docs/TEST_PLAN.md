@@ -20,7 +20,7 @@ End-to-end, at phone and desktop width, each added with its screen:
 
 ## Real login
 
-`e2e-real/` signs up, opens the real emails and resets a password against a local Supabase. CI runs it. Locally, with Docker:
+`e2e-real/` signs up, opens the real emails, saves a plant with a photo and resets a password against a local Supabase. CI runs it. Locally, with Docker:
 
 1. `supabase start`, then `supabase status` for the address and publishable key
 2. Build with those two values set: `npm run build:web`

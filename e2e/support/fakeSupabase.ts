@@ -9,6 +9,8 @@ export class FakeSupabase {
   households = new Map<string, { id: string; name: string }>();
   emails: { to: string; kind: 'signup' | 'recovery' }[] = [];
   offline = false;
+  tables: Record<string, Map<string, Record<string, unknown>>> = {};
+  photos = new Map<string, Buffer>();
 
   constructor(private readonly page: Page) {}
 
@@ -34,6 +36,31 @@ export class FakeSupabase {
     const token = route.request().headers()['authorization']?.split('.')[1] ?? '';
     return JSON.parse(Buffer.from(token, 'base64url').toString() || '{}').email as string;
   }
+  /** One table's API. Access rules are tested in supabase/tests, not here. */
+  private rows(table: string, method: string, body: any, url: URL) {
+    const rows = (this.tables[table] ??= new Map());
+    const now = new Date().toISOString();
+    if (method === 'GET') return [...rows.values()];
+    const id = method === 'PATCH' ? url.searchParams.get('id')!.replace('eq.', '') : body.id;
+    const row = { deleted_at: null, created_at: now, ...rows.get(id), ...body, updated_at: now };
+    rows.set(id, row);
+    return [row];
+  }
+  private storage(route: Route, path: string, headers: Record<string, string>) {
+    const name = path.split('/plant-photos/')[1]!;
+    const request = route.request();
+    if (request.method() === 'GET') {
+      const body = this.photos.get(name);
+      return body
+        ? route.fulfill({ headers, contentType: 'image/jpeg', body })
+        : route.fulfill({ status: 400, headers, json: { statusCode: '404', error: 'not_found' } });
+    }
+    const sent = request.postDataBuffer()!;
+    // The picture inside the multipart form, from the JPEG start mark to its end mark.
+    const start = sent.indexOf(Buffer.from([0xff, 0xd8, 0xff]));
+    this.photos.set(name, sent.subarray(start, sent.lastIndexOf(Buffer.from([0xff, 0xd9])) + 2));
+    return route.fulfill({ headers, json: { Id: '1', Key: `plant-photos/${name}` } });
+  }
   private async answer(route: Route) {
     if (this.offline) return route.abort('internetdisconnected');
     const request = route.request();
@@ -42,7 +69,10 @@ export class FakeSupabase {
     const send = (json: unknown, status = 200) => route.fulfill({ status, headers, json });
     const fail = (status: number, code: string) => send({ code: status, error_code: code, msg: code }, status); // prettier-ignore
     const path = new URL(request.url()).pathname;
+    if (path.startsWith('/storage/v1/')) return this.storage(route, path, headers);
     const body = request.postDataJSON?.() ?? {};
+    const table = /^\/rest\/v1\/(plants|care_plans|plant_jobs|care_events)$/.exec(path)?.[1];
+    if (table) return send(this.rows(table, request.method(), body, new URL(request.url())));
 
     switch (path) {
       case '/auth/v1/signup':

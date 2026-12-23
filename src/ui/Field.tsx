@@ -33,6 +33,7 @@ export function Field({ label, error, hint, secret = false, ...input }: Props) {
       >
         <TextInput
           {...input}
+          aria-label={label}
           aria-labelledby={`${id}-label`}
           {...(note ? { 'aria-describedby': `${id}-note` } : {})}
           {...{ 'aria-invalid': !!error }}
@@ -40,7 +41,11 @@ export function Field({ label, error, hint, secret = false, ...input }: Props) {
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           placeholderTextColor={c.muted}
-          style={[styles.input, { color: c.text, outlineStyle: 'none' } as object]}
+          style={[
+            styles.input,
+            input.multiline && styles.lines,
+            { color: c.text, outlineStyle: 'none' } as object,
+          ]}
         />
         {secret && (
           <Pressable
@@ -85,5 +90,6 @@ const styles = StyleSheet.create({
     fontFamily: font.body,
     fontSize: 16,
   },
+  lines: { paddingVertical: space.sm + space.xs, minHeight: 90 },
   show: { minHeight: minTapTarget, paddingHorizontal: space.md, justifyContent: 'center' },
 });

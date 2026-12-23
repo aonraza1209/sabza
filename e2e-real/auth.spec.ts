@@ -60,6 +60,20 @@ test('sign up, confirm by email, reset the password and log in', async ({ page, 
   await other.reload();
   await expect(title(other, 'Real home')).toBeVisible();
 
+  // A plant and its photo, saved for the other browser to find.
+  await other.getByRole('navigation').getByRole('link', { name: 'Plants' }).click();
+  await button(other, 'Add plant').click();
+  await other.getByLabel('Name', { exact: true }).fill('Real ivy');
+  await button(other, 'Save').click();
+  await expect(title(other, 'Real ivy')).toBeVisible();
+  const chooser = other.waitForEvent('filechooser');
+  await button(other, 'Add photo').click();
+  await (await chooser).setFiles('assets/icon.png');
+  const uploaded = other.waitForResponse(
+    (r) => r.url().includes('/object/plant-photos/') && r.request().method() === 'POST',
+  );
+  expect((await uploaded).status()).toBe(200);
+
   // The same link doesn't work twice.
   await page.goto('about:blank');
   await page.goto(link);
@@ -74,6 +88,10 @@ test('sign up, confirm by email, reset the password and log in', async ({ page, 
   await page.getByLabel('New password', { exact: true }).fill(second);
   await button(page, 'Save and continue').click();
   await expect(title(page, 'Real home')).toBeVisible();
+  await page.getByRole('navigation').getByRole('link', { name: 'Plants' }).click();
+  await page.getByRole('link', { name: /Real ivy/ }).click();
+  await expect(page.getByRole('img', { name: 'Real ivy' })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('navigation').getByRole('link', { name: 'Home' }).click();
   await button(page, 'Log out').click();
   await expect(title(page, 'Know which plants need you today')).toBeVisible();
 

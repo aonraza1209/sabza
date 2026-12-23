@@ -10,12 +10,26 @@ import {
   type EventInput,
   type Outcome,
   type PlanInput,
+  type TaskType,
 } from '@core';
+import type { PhotoStore } from './photos';
 import { collection, type SaveRefusedError } from './sync';
-import type { CareEventRow, CarePlanRow, PlantRow, TableName, Tables } from './rows';
+import type { CareEventRow, CarePlanRow, PlantJobRow, PlantRow, TableName, Tables } from './rows';
 
 type PlantFields = Partial<
   Omit<PlantRow, 'id' | 'org_id' | 'created_at' | 'updated_at' | 'deleted_at' | 'created_by'>
+>;
+/** Changes to the schedule a new plant starts with. */
+export type PlanChanges = Partial<
+  Record<
+    TaskType,
+    {
+      summerDays?: number | undefined;
+      winterDays?: number | undefined;
+      startOn?: string | undefined;
+      boost?: { days: number; until: string } | undefined;
+    }
+  >
 >;
 type EventFields = Partial<Pick<CareEventRow, 'done_on' | 'outcome' | 'amount_ml' | 'notes'>>;
 
@@ -32,6 +46,7 @@ export interface HouseholdOptions {
   orgId: string;
   timeZone: string;
   persistPlugin: ObservablePersistPlugin;
+  photos?: PhotoStore;
   onRefused?: (error: SaveRefusedError) => void;
   retryDelayMs?: number;
   now?: () => Date;
@@ -43,7 +58,7 @@ const live = <R extends { deleted_at: string | null }>(rows: Record<string, R> |
   Object.values(rows ?? {}).filter((r) => r && !r.deleted_at);
 
 export function openHousehold(options: HouseholdOptions) {
-  const { orgId, timeZone, now = () => new Date() } = options;
+  const { orgId, timeZone, photos, now = () => new Date() } = options;
   const shared = { onRefused: () => undefined, ...options };
   const plants = collection('plants', shared);
   const care_plans = collection('care_plans', shared, (r) => sent([plants, r.plant_id]));
@@ -81,6 +96,11 @@ export function openHousehold(options: HouseholdOptions) {
       ),
     plansOf: (plantId: string): CarePlanRow[] =>
       live(tables.care_plans.get()).filter((p) => p.plant_id === plantId),
+    /** One-off jobs not done yet. */
+    jobsOf: (plantId: string): PlantJobRow[] => {
+      const done = new Set(live(tables.care_events.get()).map((e) => e.plant_job_id));
+      return live(tables.plant_jobs.get()).filter((j) => j.plant_id === plantId && !done.has(j.id));
+    },
     /** Newest first. */
     log: (plantId?: string): CareEventRow[] =>
       live(tables.care_events.get())
@@ -109,22 +129,35 @@ export function openHousehold(options: HouseholdOptions) {
     addPlant(
       fields: PlantFields & { name: string },
       water?: { summerDays: number; winterDays: number },
+      changes: PlanChanges = {},
     ): string {
-      const plantId = add('plants', fields);
-      for (const p of defaultPlans(today(), water))
+      const last = Math.max(0, ...live(tables.plants.peek()).map((p) => p.sort_order ?? 0));
+      const plantId = add('plants', { sort_order: last + 1, ...fields });
+      for (const p of defaultPlans(today(), water)) {
+        const own = changes[p.taskType];
         add('care_plans', {
           plant_id: plantId,
           task_type: p.taskType,
-          summer_days: p.summerDays,
-          winter_days: p.winterDays,
-          start_on: p.startOn,
+          summer_days: own?.summerDays ?? p.summerDays,
+          winter_days: own?.winterDays ?? p.winterDays,
+          start_on: own?.startOn ?? p.startOn,
           active_months: p.activeMonths,
+          ...(own?.boost ? { boost_days: own.boost.days, boost_until: own.boost.until } : {}),
         });
+      }
       return plantId;
     },
+    /** The Undo for addPlant. To put a plant away and keep its history, archive it. */
+    removePlant: (id: string) => change('plants', id, { deleted_at: stamp() }),
     updatePlant: (id: string, fields: PlantFields) => change('plants', id, fields),
     archivePlant: (id: string, archived = true) =>
       change('plants', id, { archived_at: archived ? stamp() : null }),
+    /** Shown at once, also offline. The earlier photo stays stored, so Undo can bring it back. */
+    setPhoto: async (plantId: string, photo: Blob) => {
+      if (!photos) throw new Error('No photo storage');
+      change('plants', plantId, { main_photo_path: await photos.add(plantId, photo) });
+    },
+    photoUrl: (path: string) => photos?.url(path) ?? Promise.resolve(null),
     updatePlan: (
       id: string,
       fields: Partial<Pick<CarePlanRow, 'summer_days' | 'winter_days' | 'active_months'>>,
@@ -156,6 +189,7 @@ export function openHousehold(options: HouseholdOptions) {
     // ---- sync ----
     /** Resolves when the copy on this device has loaded. Doesn't need a connection. */
     ready: async () => {
+      await photos?.ready;
       await Promise.all(
         names.map((t) => {
           tables[t].get();
@@ -165,17 +199,21 @@ export function openHousehold(options: HouseholdOptions) {
     },
     /** Fetch other devices' changes, e.g. when the app comes back to the front. */
     refresh: async () => {
+      void photos?.send();
       await Promise.all(names.map((t) => syncState(tables[t]).sync()));
     },
     /** Changes not on the server yet. */
     unsent: (): number =>
       names.reduce(
         (n, t) => n + Object.keys(syncState(tables[t]).getPendingChanges() ?? {}).length,
-        0,
+        photos?.unsent() ?? 0,
       ),
     /** Call on sign-out, so the next person on this device sees nothing. */
     clearDevice: async () => {
-      await Promise.all(names.map((t) => syncState(tables[t]).clearPersist()));
+      await Promise.all([
+        photos?.clear(),
+        ...names.map((t) => syncState(tables[t]).clearPersist()),
+      ]);
     },
   };
 }
