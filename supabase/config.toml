@@ -1,9 +1,9 @@
-# Minimal Supabase config for local dev + CI. project_id is renamed by scripts/init.mjs.
-project_id = "app-starter"
+# Minimal Supabase config for local dev + CI.
+project_id = "sabza"
 
 [db]
 port = 54322
-major_version = 16
+major_version = 17
 
 [api]
 port = 54321
@@ -11,4 +11,6 @@ schemas = ["public"]
 
 [auth]
 enable_signup = true
+
+[auth.email]
 enable_confirmations = false  # local only; real projects turn confirmations ON
