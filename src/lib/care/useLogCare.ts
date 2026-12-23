@@ -15,7 +15,8 @@ export function useLogCare() {
       .care()
       .find((i) => i.kind === 'plan' && i.plantId === care.plantId && i.taskType === 'water');
     const next = check?.kind === 'plan' ? check.next.dueOn : null;
-    say(loggedWords(plant?.name ?? 'Plant', entry, next, store.today()), () =>
+    const own = store.plansOf(care.plantId).find((p) => p.id === entry.care_plan_id)?.custom_label;
+    say(loggedWords(plant?.name ?? 'Plant', entry, next, store.today(), own), () =>
       store.removeEvent(id),
     );
   };

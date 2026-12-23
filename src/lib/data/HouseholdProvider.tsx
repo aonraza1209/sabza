@@ -4,9 +4,14 @@ import { AppState } from 'react-native';
 import type { Home } from '@/lib/auth/session';
 import { supabase } from '@/lib/supabase';
 import { useSay } from '@/ui/Messages';
+import { Page } from '@/ui/Page';
+import { Text } from '@/ui/Text';
 import { openHousehold, type HouseholdStore } from './household';
 import { openPhotos } from './photos';
 import { deviceStorage } from './storage';
+
+/** Opening takes milliseconds, unless another tab still has the previous version open. */
+const STUCK_MS = 4000;
 
 const HouseholdContext = createContext<HouseholdStore | null>(null);
 
@@ -45,9 +50,11 @@ export function HouseholdProvider({
     return household;
   }, [userId, orgId, timeZone, say]);
   const [ready, setReady] = useState<HouseholdStore | null>(null);
+  const [stuck, setStuck] = useState(false);
 
   useEffect(() => {
     let current = true;
+    const slow = setTimeout(() => setStuck(true), STUCK_MS);
     void store.ready().then(() => current && setReady(store));
     // Pick up other devices' changes when the app comes back to the front.
     const app = AppState.addEventListener('change', (state) => {
@@ -55,10 +62,18 @@ export function HouseholdProvider({
     });
     return () => {
       current = false;
+      clearTimeout(slow);
       app.remove();
     };
   }, [store]);
 
-  if (ready !== store) return null;
+  if (ready !== store)
+    return stuck ? (
+      <Page>
+        <Text role="alert">
+          Sabza was updated. Close its other tabs and windows, and it will open here.
+        </Text>
+      </Page>
+    ) : null;
   return <HouseholdContext value={store}>{children}</HouseholdContext>;
 }

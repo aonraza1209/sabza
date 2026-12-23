@@ -1,4 +1,4 @@
-// One plant's details and what to log for it. Its history joins in BUILD.md 7d.
+// One plant's details, its care schedule and what to log for it. Its history joins in BUILD.md 7d.
 import { useSelector } from '@legendapp/state/react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -12,7 +12,9 @@ import { useToday } from '@/lib/data/useToday';
 import { PlantForm } from '@/lib/plants/PlantForm';
 import { PlantPhoto } from '@/lib/plants/PlantPhoto';
 import { formatDay, soilCheck } from '@/lib/plants/words';
-import { breakpoint, radius, space } from '@/theme/tokens';
+import { CareSchedule } from '@/lib/schedule/CareSchedule';
+import { breakpoint, motion, radius, space } from '@/theme/tokens';
+import { useStill } from '@/theme/useMotion';
 import { useTheme } from '@/theme/useTheme';
 import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
@@ -28,7 +30,7 @@ export default function PlantScreen() {
   const plant = useSelector(() => store.plants().find((p) => p.id === id));
   return (
     <Page>
-      <View style={{ alignItems: 'flex-start' }}>
+      <View style={{ alignItems: 'flex-start', marginLeft: -space.md }}>
         <Button
           kind="text"
           link
@@ -53,17 +55,26 @@ function Details({ plant }: { plant: PlantRow }) {
   const c = useTheme();
   const store = useHousehold();
   const say = useSay();
-  const wide = useWindowDimensions().width >= breakpoint.rail;
+  const wide = useWindowDimensions().width >= breakpoint.wide;
   const water = useSelector(() => store.plansOf(plant.id).find((p) => p.task_type === 'water'));
   const care = useSelector(() => store.care());
   const jobs = useSelector(() => store.jobsOf(plant.id));
   const [editing, setEditing] = useState(false);
   const [logging, setLogging] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [watered, setWatered] = useState(false);
+  const still = useStill();
   const logCare = useLogCare();
   const today = useToday();
   const check = soilCheck(care, plant.id, today);
   const good = plant.condition === 'good';
+
+  const giveWater = (planId: string) => {
+    logCare({ plantId: plant.id, planId });
+    if (still) return;
+    setWatered(true); // The drop fills, then empties again.
+    setTimeout(() => setWatered(false), motion.fill + motion.close);
+  };
 
   const changePhoto = async () => {
     const file = await chooseFile('image/jpeg,image/png,image/webp');
@@ -78,9 +89,9 @@ function Details({ plant }: { plant: PlantRow }) {
   };
 
   const facts: [string, string][] = [
-    ['Soil check', water ? `Every ${water.winter_days} days in winter, ${water.summer_days} in summer` : 'Not set'], // prettier-ignore
     ['Water when', plant.dry_to === 'half' ? 'The top half of the soil is dry' : 'The top 2–3 cm is dry'], // prettier-ignore
     ['Drainage holes', plant.has_drainage == null ? 'Not checked yet' : plant.has_drainage ? 'Yes' : 'No'], // prettier-ignore
+    ['Pot width', plant.pot_width_cm ? `${plant.pot_width_cm} cm` : 'Not measured yet'],
     ['Place', plant.location || 'Not set'],
     ...(plant.repotted_on
       ? [['Last repotted', formatDay(plant.repotted_on, today)] as [string, string]]
@@ -90,12 +101,7 @@ function Details({ plant }: { plant: PlantRow }) {
   return (
     <View style={wide ? styles.beside : { gap: space.lg }}>
       <View style={[{ gap: space.sm }, wide && styles.picture]}>
-        <PlantPhoto
-          plant={plant}
-          alt={plant.name}
-          ratio={wide ? 4 / 5 : 1.3}
-          corners={wide ? radius.sheet : radius.lg}
-        />
+        <PlantPhoto plant={plant} alt={plant.name} ratio={wide ? 4 / 5 : 1.3} corners={radius.lg} />
         <Button
           kind="standard"
           label={plant.main_photo_path ? 'Change photo' : 'Add photo'}
@@ -133,7 +139,8 @@ function Details({ plant }: { plant: PlantRow }) {
                   <Button
                     icon="drop"
                     label="Watered"
-                    onPress={() => logCare({ plantId: plant.id, planId: water.id })}
+                    done={watered}
+                    onPress={() => giveWater(water.id)}
                   />
                   <Button
                     kind="standard"
@@ -165,6 +172,7 @@ function Details({ plant }: { plant: PlantRow }) {
             ))}
           </View>
         )}
+        <CareSchedule plant={plant} today={today} />
         <View style={{ gap: space.sm }}>
           <View style={styles.title}>
             <Heading level={2}>Details</Heading>

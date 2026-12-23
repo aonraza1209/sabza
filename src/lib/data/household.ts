@@ -5,16 +5,26 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   careItems,
   defaultPlans,
+  TASK_TYPES,
   todayIn,
   type CareItem,
   type EventInput,
+  type FeedingPlan,
   type Outcome,
   type PlanInput,
   type TaskType,
 } from '@core';
 import type { PhotoStore } from './photos';
-import { collection, type SaveRefusedError } from './sync';
-import type { CareEventRow, CarePlanRow, PlantJobRow, PlantRow, TableName, Tables } from './rows';
+import { collection, packLists, unpackLists, type SaveRefusedError } from './sync';
+import type {
+  CareEventRow,
+  CarePlanRow,
+  FertiliserRow,
+  PlantJobRow,
+  PlantRow,
+  TableName,
+  Tables,
+} from './rows';
 
 type PlantFields = Partial<
   Omit<PlantRow, 'id' | 'org_id' | 'created_at' | 'updated_at' | 'deleted_at' | 'created_by'>
@@ -31,6 +41,22 @@ export type PlanChanges = Partial<
     }
   >
 >;
+/** What the schedule editor can change. */
+export type PlanFields = Partial<
+  Pick<
+    CarePlanRow,
+    | 'custom_label'
+    | 'summer_days'
+    | 'winter_days'
+    | 'start_on'
+    | 'active_months'
+    | 'fertiliser_id'
+    | 'feed_strength'
+    | 'feed_ml'
+    | 'feed_tip'
+  >
+>;
+export type FertiliserFields = Pick<FertiliserRow, 'name' | 'label_dose' | 'dose_unit'>;
 type EventFields = Partial<Pick<CareEventRow, 'done_on' | 'outcome' | 'amount_ml' | 'notes'>>;
 
 /**
@@ -59,6 +85,15 @@ export interface HouseholdOptions {
 
 export type HouseholdStore = ReturnType<typeof openHousehold>;
 
+/** A suggested feeding plan, as the care plan's columns. */
+export const feedingFields = (plan: FeedingPlan) => ({
+  summer_days: plan.days,
+  winter_days: plan.days,
+  active_months: [...plan.months],
+  feed_strength: plan.strength,
+  feed_tip: plan.tip,
+});
+
 const live = <R extends { deleted_at: string | null }>(rows: Record<string, R> | undefined) =>
   Object.values(rows ?? {}).filter((r) => r && !r.deleted_at);
 
@@ -66,12 +101,15 @@ export function openHousehold(options: HouseholdOptions) {
   const { orgId, timeZone, photos, now = () => new Date() } = options;
   const shared = { onRefused: () => undefined, ...options };
   const plants = collection('plants', shared);
-  const care_plans = collection('care_plans', shared, (r) => sent([plants, r.plant_id]));
+  const fertilisers = collection('fertilisers', shared);
+  const care_plans = collection('care_plans', shared, (r) =>
+    sent([plants, r.plant_id], [fertilisers, r.fertiliser_id]),
+  );
   const plant_jobs = collection('plant_jobs', shared, (r) => sent([plants, r.plant_id]));
   const care_events = collection('care_events', shared, (r) =>
     sent([plants, r.plant_id], [care_plans, r.care_plan_id], [plant_jobs, r.plant_job_id]),
   );
-  const tables = { plants, care_plans, plant_jobs, care_events };
+  const tables = { plants, fertilisers, care_plans, plant_jobs, care_events };
   const names = Object.keys(tables) as TableName[];
   const today = () => todayIn(timeZone, now());
 
@@ -81,13 +119,13 @@ export function openHousehold(options: HouseholdOptions) {
    */
   function add<T extends TableName>(table: T, fields: Partial<Tables[T]>): string {
     const id = crypto.randomUUID();
-    (tables[table] as any)[id].set({ id, org_id: orgId, ...fields });
+    (tables[table] as any)[id].set({ id, org_id: orgId, ...packLists(fields) });
     return id;
   }
   function change<T extends TableName>(table: T, id: string, fields: Partial<Tables[T]>) {
     const row = (tables[table] as any)[id];
     if (!row.peek()) throw new Error(`No ${table} row ${id}`);
-    row.assign(fields);
+    row.assign(packLists(fields));
   }
   const stamp = () => now().toISOString();
   /** Nothing was on this device when the app opened: it is new, or was logged out. */
@@ -102,7 +140,16 @@ export function openHousehold(options: HouseholdOptions) {
         (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.name.localeCompare(b.name),
       ),
     plansOf: (plantId: string): CarePlanRow[] =>
-      live(tables.care_plans.get()).filter((p) => p.plant_id === plantId),
+      live(tables.care_plans.get())
+        .filter((p) => p.plant_id === plantId)
+        .map(unpackLists)
+        .sort(
+          (a, b) =>
+            TASK_TYPES.indexOf(a.task_type) - TASK_TYPES.indexOf(b.task_type) ||
+            (a.custom_label ?? '').localeCompare(b.custom_label ?? ''),
+        ),
+    fertilisers: (): FertiliserRow[] =>
+      live(tables.fertilisers.get()).sort((a, b) => a.name.localeCompare(b.name)),
     /** One-off jobs not done yet. */
     jobsOf: (plantId: string): PlantJobRow[] => {
       const done = new Set(live(tables.care_events.get()).map((e) => e.plant_job_id));
@@ -123,7 +170,7 @@ export function openHousehold(options: HouseholdOptions) {
             repottedOn: p.repotted_on ?? null,
             archived: !!p.archived_at,
           })),
-          plans: live(tables.care_plans.get()).map(toPlan),
+          plans: live(tables.care_plans.get()).map((p) => toPlan(unpackLists(p))),
           jobs: live(tables.plant_jobs.get()).map((j) => ({
             id: j.id,
             plantId: j.plant_id,
@@ -142,7 +189,7 @@ export function openHousehold(options: HouseholdOptions) {
     ): string {
       const last = Math.max(0, ...live(tables.plants.peek()).map((p) => p.sort_order ?? 0));
       const plantId = add('plants', { sort_order: last + 1, ...fields });
-      for (const p of defaultPlans(today(), water)) {
+      for (const p of defaultPlans(today(), water, fields.species)) {
         const own = changes[p.taskType];
         add('care_plans', {
           plant_id: plantId,
@@ -151,6 +198,9 @@ export function openHousehold(options: HouseholdOptions) {
           winter_days: own?.winterDays ?? p.winterDays,
           start_on: own?.startOn ?? p.startOn,
           active_months: p.activeMonths,
+          ...('feeding' in p && p.feeding
+            ? { feed_strength: p.feeding.strength, feed_tip: p.feeding.tip }
+            : {}),
           ...(own?.boost ? { boost_days: own.boost.days, boost_until: own.boost.until } : {}),
         });
       }
@@ -167,10 +217,23 @@ export function openHousehold(options: HouseholdOptions) {
       change('plants', plantId, { main_photo_path: await photos.add(plantId, photo) });
     },
     photoUrl: (path: string) => photos?.url(path) ?? Promise.resolve(null),
-    updatePlan: (
-      id: string,
-      fields: Partial<Pick<CarePlanRow, 'summer_days' | 'winter_days' | 'active_months'>>,
-    ) => change('care_plans', id, fields),
+    /** Adding back a task that was removed brings its history back too. */
+    addPlan: (plantId: string, taskType: TaskType, fields: PlanFields): string => {
+      const before = Object.values(tables.care_plans.peek() ?? {}).find(
+        (p) => p?.plant_id === plantId && p.task_type === taskType && taskType !== 'custom',
+      );
+      if (!before) return add('care_plans', { plant_id: plantId, task_type: taskType, ...fields });
+      change('care_plans', before.id, { ...fields, deleted_at: null });
+      return before.id;
+    },
+    updatePlan: (id: string, fields: PlanFields) => change('care_plans', id, fields),
+    removePlan: (id: string) => change('care_plans', id, { deleted_at: stamp() }),
+    restorePlan: (id: string) => change('care_plans', id, { deleted_at: null }),
+    addFertiliser: (fields: FertiliserFields) => add('fertilisers', fields),
+    updateFertiliser: (id: string, fields: Partial<FertiliserFields>) =>
+      change('fertilisers', id, fields),
+    /** The Undo for addFertiliser. */
+    removeFertiliser: (id: string) => change('fertilisers', id, { deleted_at: stamp() }),
     addJob: (plantId: string, label: string) => add('plant_jobs', { plant_id: plantId, label }),
 
     logCare({ plantId, planId, jobId, taskType, ...fields }: LogCare): string {
@@ -259,6 +322,7 @@ export function toPlan(p: CarePlanRow): PlanInput {
     id: p.id,
     plantId: p.plant_id,
     taskType: p.task_type,
+    label: p.custom_label ?? null,
     summerDays: p.summer_days,
     winterDays: p.winter_days,
     startOn: p.start_on,

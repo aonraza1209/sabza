@@ -6,7 +6,11 @@ Sabza is a plant care app for Aon's household: what needs care today, and a log 
 
 **Today and Log care are built (7c).** The online tracker stays in use until Aon has brought its log over: tracker > Log > Copy as CSV, then Sabza > Plants > Import tracker log.
 
-**Next: the care schedule editor (BUILD.md 7b).**
+**The care schedule editor and the fertiliser plan are built (7b).** They need migration `0007_feeding.sql`.
+
+**The Frosted look is built (7f).** The logo is a placeholder in `src/ui/Logo.tsx` until Aon supplies the real one.
+
+**Next: light needs (BUILD.md 7g).**
 
 ## Done, in order
 
@@ -17,6 +21,8 @@ Sabza is a plant care app for Aon's household: what needs care today, and a log 
 5. Accounts, with email and password (PR #18)
 6. Plants, photos and import (PR #19)
 7. Today, Log care and the tracker's log
+8. Care schedule editor and the fertiliser plan
+9. The Frosted look
 
 ## Where things live
 
@@ -39,7 +45,7 @@ Sabza is a plant care app for Aon's household: what needs care today, and a log 
 
 ## Remaining steps
 
-1. 7b Care schedule, 7d Plant page and Log, 7e Schedule
+1. 7g Light needs, 7d Plant page and Log, 7e Schedule
 2. 8 Settings and household members, 9 invitations, export, delete account, privacy policy
 3. 10 Install on phones, 11 daily email
 4. 12-14 Design pass, release checks, production

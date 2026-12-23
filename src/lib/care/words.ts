@@ -13,6 +13,10 @@ export const TASK_NAMES: Record<TaskType, string> = {
   custom: 'Other care',
 };
 
+/** A planned task's name: what the person called it, if it is their own. */
+export const taskName = (task: { taskType: TaskType; label?: string | null }) =>
+  task.label || TASK_NAMES[task.taskType];
+
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** 'Wed 23 Dec' */
@@ -36,13 +40,14 @@ export function dueWords(item: Extract<CareItem, { kind: 'plan' }>, today: IsoDa
 export const waterRule = (plant: Pick<PlantRow, 'dry_to'>) =>
   `Water only if the top ${plant.dry_to === 'half' ? 'half of the soil' : '2–3 cm'} is dry`;
 
-/** The line under a plant's name in the list of care due. */
-export function guidance(item: CareItem, plant: PlantRow, today: IsoDate): string {
+/** The line under a plant's name in the list of care due. `feed` says what to mix. */
+export function guidance(item: CareItem, plant: PlantRow, today: IsoDate, feed = ''): string {
   if (item.kind === 'job') return item.label;
   const last = item.next.lastDoneOn && ago(item.next.lastDoneOn, today);
   if (item.taskType === 'water')
     return `${last ? `Last watered ${last}` : 'No watering logged yet'}. ${waterRule(plant)}.`;
-  return `${TASK_NAMES[item.taskType]}${last ? `, last done ${last}` : ''}`;
+  const task = `${taskName(item)}${last ? `, last done ${last}` : ''}`;
+  return feed ? `${task}. ${feed}` : task;
 }
 
 /** The message after logging. `nextCheck` is the plant's next soil check, worked out afterwards. */
@@ -51,8 +56,9 @@ export function loggedWords(
   entry: Pick<CareEventRow, 'task_type' | 'outcome'>,
   nextCheck: IsoDate | null,
   today: IsoDate,
+  ownName: string | null = null,
 ): string {
-  const task = entry.task_type === 'job' ? 'Job' : TASK_NAMES[entry.task_type];
+  const task = entry.task_type === 'job' ? 'Job' : ownName || TASK_NAMES[entry.task_type];
   if (entry.outcome === 'still_wet') return `${name}: check again in ${RECHECK_DAYS} days`;
   if (entry.outcome === 'skipped') return `${name}: ${task.toLowerCase()} skipped`;
   if (entry.task_type !== 'water') return `${name}: ${task.toLowerCase()} done`;

@@ -9,6 +9,8 @@ export class FakeSupabase {
   households = new Map<string, { id: string; name: string }>();
   emails: { to: string; kind: 'signup' | 'recovery' }[] = [];
   offline = false;
+  /** Tables whose changes are refused. */
+  refuses = new Set<string>();
   /** How long a login lasts. It can't be renewed here, so a test that moves the clock needs longer. */
   loginSeconds = 3600;
   tables: Record<string, Map<string, Record<string, unknown>>> = {};
@@ -73,7 +75,11 @@ export class FakeSupabase {
     const path = new URL(request.url()).pathname;
     if (path.startsWith('/storage/v1/')) return this.storage(route, path, headers);
     const body = request.postDataJSON?.() ?? {};
-    const table = /^\/rest\/v1\/(plants|care_plans|plant_jobs|care_events)$/.exec(path)?.[1];
+    const table = /^\/rest\/v1\/(plants|fertilisers|care_plans|plant_jobs|care_events)$/.exec(
+      path,
+    )?.[1];
+    if (table && request.method() !== 'GET' && this.refuses.has(table))
+      return fail(400, 'PGRST204');
     if (table) return send(this.rows(table, request.method(), body, new URL(request.url())));
 
     switch (path) {

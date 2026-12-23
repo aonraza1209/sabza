@@ -1,9 +1,12 @@
 // The frame of every account screen: green brand band, then one short form.
 import type { PropsWithChildren } from 'react';
-import { Image, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { brand, breakpoint, radius, space } from '@/theme/tokens';
+import { brand, breakpoint, space, type } from '@/theme/tokens';
+import { useMotion } from '@/theme/useMotion';
 import { useTheme } from '@/theme/useTheme';
+import { Footer } from './Footer';
+import { Logo } from './Logo';
 import { Heading, Text } from './Text';
 
 export function AccountPage({
@@ -12,30 +15,26 @@ export function AccountPage({
   children,
 }: PropsWithChildren<{ title: string; intro?: string }>) {
   const c = useTheme();
+  const { enter } = useMotion();
   const insets = useSafeAreaInsets();
-  const wide = useWindowDimensions().width >= breakpoint.rail;
+  const wide = useWindowDimensions().width >= breakpoint.wide;
   return (
     <View style={{ flex: 1, flexDirection: wide ? 'row' : 'column', backgroundColor: c.bg }}>
       <View style={[wide ? styles.side : styles.top, { paddingTop: insets.top + space.md }]}>
-        <Image source={{ uri: '/sprout.svg' }} style={wide ? styles.bigMark : styles.mark} alt="" />
-        <Text strong style={[styles.name, wide && styles.bigName]}>
-          Sabza
-        </Text>
+        <Logo onDeep size={wide ? 64 : 32} />
       </View>
       <ScrollView
-        role="main"
         keyboardShouldPersistTaps="handled"
         style={{ flex: 1 }}
-        contentContainerStyle={[
-          styles.content,
-          wide && { justifyContent: 'center' },
-          { paddingBottom: insets.bottom + space.xl },
-        ]}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom }]}
       >
-        <View style={styles.form}>
-          <Heading>{title}</Heading>
+        <View role="main" style={[styles.form, wide && { justifyContent: 'center' }, enter]}>
+          <Heading style={styles.title}>{title}</Heading>
           {intro && <Text style={{ color: c.muted }}>{intro}</Text>}
           {children}
+        </View>
+        <View style={styles.foot}>
+          <Footer />
         </View>
       </ScrollView>
     </View>
@@ -59,10 +58,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: space.sm,
   },
-  mark: { width: 30, height: 30 },
-  bigMark: { width: 132, height: 132 },
-  name: { color: brand.onDeep, fontSize: 21 },
-  bigName: { fontSize: 40, lineHeight: 48 },
   content: { flexGrow: 1, alignItems: 'center', padding: space.md, paddingTop: space.xl },
-  form: { width: '100%', maxWidth: 420, gap: space.md, borderRadius: radius.md },
+  form: { flexGrow: 1, width: '100%', maxWidth: 420, gap: space.md, paddingBottom: space.xl },
+  // The form is narrow, so its title stays the phone's size.
+  title: { fontSize: type.title, lineHeight: 36, letterSpacing: -0.8 },
+  foot: { width: '100%', maxWidth: 420 },
 });

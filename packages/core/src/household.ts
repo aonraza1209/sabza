@@ -2,6 +2,13 @@
 import { dueStatus, nextCare, type CareEvent, type CarePlan, type DueStatus } from './care';
 import type { NextCare, TaskType } from './care';
 import { addDays, type IsoDate } from './dates';
+import {
+  DEFAULT_FEEDING_DAYS,
+  DEFAULT_FEEDING_MONTHS,
+  DEFAULT_STRENGTH,
+  feedingPlanFor,
+  type FeedingPlan,
+} from './feeding';
 
 export interface PlantInput {
   id: string;
@@ -10,6 +17,8 @@ export interface PlantInput {
 }
 export interface PlanInput extends CarePlan {
   plantId: string;
+  /** The name of a custom task. */
+  label?: string | null;
 }
 export interface JobInput {
   id: string;
@@ -23,7 +32,7 @@ export interface EventInput extends Omit<CareEvent, 'taskType'> {
 }
 
 export type CareItem =
-  | { kind: 'plan'; plantId: string; planId: string; taskType: TaskType; next: NextCare; status: DueStatus } // prettier-ignore
+  | { kind: 'plan'; plantId: string; planId: string; taskType: TaskType; label: string | null; next: NextCare; status: DueStatus } // prettier-ignore
   | { kind: 'job'; plantId: string; jobId: string; label: string };
 
 export interface Household {
@@ -59,6 +68,7 @@ export function careItems(household: Household, today: IsoDate): CareItem[] {
         plantId: plant.id,
         planId: plan.id,
         taskType: plan.taskType,
+        label: plan.label ?? null,
         next,
         status,
       },
@@ -72,13 +82,20 @@ export function careItems(household: Household, today: IsoDate): CareItem[] {
   return [...planned, ...jobs];
 }
 
-const FEEDING_MONTHS = [3, 4, 5, 6, 7, 8, 9, 10];
+const CAUTIOUS_FEEDING: FeedingPlan = {
+  strength: DEFAULT_STRENGTH,
+  days: DEFAULT_FEEDING_DAYS,
+  months: DEFAULT_FEEDING_MONTHS,
+  tip: '',
+};
 
 /** The care schedule a new plant starts with. The person can change every number. */
 export function defaultPlans(
   today: IsoDate,
   water: { summerDays: number; winterDays: number } = { summerDays: 7, winterDays: 10 },
+  species = '',
 ) {
+  const feeding = feedingPlanFor(species) ?? CAUTIOUS_FEEDING;
   const every = (taskType: TaskType, days: number, activeMonths: number[] = []) => ({
     taskType,
     summerDays: days,
@@ -88,7 +105,7 @@ export function defaultPlans(
   });
   return [
     { taskType: 'water' as TaskType, ...water, startOn: today, activeMonths: [] as number[] },
-    every('fertilise', 30, FEEDING_MONTHS),
+    { ...every('fertilise', feeding.days, [...feeding.months]), feeding },
     every('clean', 30),
     every('pest_check', 14),
     every('prune', 30),

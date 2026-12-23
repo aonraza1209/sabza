@@ -1,6 +1,6 @@
 # Backlog
 
-What Aon asked for on 2026-12-23, in the order given. Tick steps in BUILD.md; keep the detail here. Nothing below is built yet.
+What Aon asked for on 2026-12-23, in the order given. Tick steps in BUILD.md; keep the detail here. Item 1 is built; the rest isn't yet.
 
 ## Build order
 
@@ -16,7 +16,7 @@ What Aon asked for on 2026-12-23, in the order given. Tick steps in BUILD.md; ke
 
 ## 1. Fertiliser plan for every plant (7b)
 
-**Today:** every plant gets the same plan, every 30 days from March to October, and the app doesn't say which fertiliser.
+**Built.** "Set up feeding" on Plants does every plant at once. "Change" under Care schedule on a plant's page does one.
 
 **Build**
 
@@ -83,7 +83,7 @@ Our own choices, not the sources':
 | Animation | One easing. Sheets and page changes ease in. One signature moment: the drop fills when you tap "Watered". Off when the phone asks for less motion |
 | Footer    | "© 2026 aonbuilds" and "Powered by aonbuilds" with the real logo file, on every page and on the welcome screens. The year updates itself          |
 
-**Where the request and the brand guide disagree:** the guide keeps glass to floating parts, at least 90% opaque, and bans gradients, so text stays readable. A glossier look means breaking that rule for Sabza. The mock-up shows both versions side by side for Aon to pick.
+**Decided 2026-12-23:** Aon picked mock-up A, "Frosted" ([mock-ups](https://claude.ai/artifact/RF7ZkHpcAT9DyJzdQYa4Wp)), which keeps the guide's rule of glass only on floating parts. The logo is a placeholder until Aon supplies one. DESIGN.md has the details; built in 7f. Still to come: the real logo and app icons.
 
 **Done when:** the approved look is on every screen, text contrast passes in both themes, and the footer never hides behind the bottom bar.
 

@@ -1,14 +1,18 @@
 # Sabza design — FROZEN 2026-12-23
 
-Source of truth for layout and behaviour: `design/tracker/index.html`, the working tracker. Its plant data and photos live online, not in this repo. Changes after this date go through the decision log in BUILD_PLAN.md.
+The look changed on 2026-12-23: Aon picked mock-up A, "Frosted" ([mock-ups](https://claude.ai/artifact/RF7ZkHpcAT9DyJzdQYa4Wp)).
+
+Source of truth for the look: this file, then the mock-ups. For behaviour, and for screens the mock-ups don't show: `design/tracker/index.html`, the working tracker. Its plant data and photos live online, not in this repo. Changes after this date go through the decision log in BUILD_PLAN.md.
 
 ## Brand
 
-Name: Sabza, "greenery" in Urdu and Persian. Mark: a two-leaf sprout, drawn as a line icon. App icons are still the starter's placeholders (see Missing designs).
+Name: Sabza, "greenery" in Urdu and Persian. An aonbuilds product: it follows the aonbuilds guide, with Sabza's greens in place of navy and lime in place of gold.
+
+**Logo: placeholder until Aon supplies the real one.** A rounded tile with the letter S in the heading font, beside the word "Sabza". Lime on deep green in light, deep green on lime in dark. Keep it in one component, so replacing it is one change. App icons are still the starter's placeholders (see Missing designs).
 
 ## Direction
 
-Deep green header and navigation, white working area, lime for the current place and main action. The plants' own photos are the only pictures. Signature element: a photo shelf sorted with the driest plant first.
+"Frosted": flat and calm. A deep green band at the top of each main screen, a white working area below it, and lime for the current place. Hairlines instead of shadows. Glass only on what floats over content. The plants' own photos are the only pictures. Signature element: a photo shelf sorted with the driest plant first.
 
 ## Tokens
 
@@ -25,20 +29,25 @@ Mirrored in `src/theme/tokens.ts`.
 
 Brand colours, same in both themes: deep #113C2B, raised #1B5139, lime #D9EC7A.
 
-- **Type:** Gabarito 600 for headings, Figtree 400-700 for text. Bundle both with the app; the security headers block outside fonts.
-- **Sizes:** body 16, small 14 (navigation labels 13), heading 21-24, title 27 on phone and up to 46 on desktop.
-- **Spacing:** 4, 8, 16, 24, 32. **Corners:** 8, 12, 18, and 22 for sheets.
-- **Breakpoints:** 600 phone, 860 bottom bar becomes side rail, 1160 two columns.
-- **Motion:** none beyond native scrolling and sheets.
+- **Glass:** white at 90% (#FFFFFF) in light, #12241C at 90% in dark. Blur 16, saturation 140%, 1 px line border, no shadow. Sheets are 94% opaque. Never below 90%, so text stays readable over anything. Without blur support, use solid bg in light and surface in dark. Behind a sheet: #0C1A14 at 50%.
+- **Type:** Syne 700 for titles and the word Sabza, Manrope 400 and 700 for everything else. Bundle both with the app; the security headers block outside fonts.
+- **Sizes:** body 16, small 14, heading 20 (Manrope 700), title 32 on phone and 44 on desktop.
+- **Spacing:** 4, 8, 16, 24, 32. **Corners:** 8 buttons and fields, 12 small photos and messages, 14 cards, 22 phone sheets, full for the bottom bar and the current place.
+- **Breakpoints:** 600 phone, 860 bottom bar moves into the top bar, 1160 two columns.
+- **Motion:** one easing, `cubic-bezier(.22, 1, .36, 1)`. Page changes fade in and sheets slide up (0.5 s); cards lift 3 px under the mouse. Signature moment: the drop fills when "Watered" is tapped, then the row closes (about 1.3 s; Undo works throughout). With reduced motion on, nothing moves.
+- **Icons:** Lucide line icons, 1.75 stroke, 20 px, always beside a word. Only Close may stand alone, with a label for screen readers.
 
 ## Components
 
+- **Top bar:** glass, fixed. Logo and Log care; on desktop also the places. Replaces the side rail.
+- **Bottom bar (phones):** a floating glass pill with the places. The current one is lime with bold text.
 - **Buttons:** primary (filled), standard (outlined), text. At least 44 px high, 48 px on phones.
 - **Task row:** photo, name, one line of guidance, actions. On phones the actions fill the row underneath.
 - **Shelf card:** photo, name, next soil check. Late checks turn pink.
 - **Timeline:** one row per plant, one column per day. Filled drop: from the log. Outlined drop: estimate. Square: other care.
 - **Dialog:** centred on desktop, slides up from the bottom on phones.
-- **Message bar:** confirms each action with Undo for 8 seconds.
+- **Message bar:** glass; confirms each action with Undo for 8 seconds.
+- **Footer:** "© 2026 aonbuilds" (the year updates itself) and "Powered by" with the real aonbuilds wordmark file. The ink and navy file in light, the white and gold file in dark; never retyped or recoloured. At the end of every page and on the account screens, clear of the bottom bar.
 
 ## Screens
 
@@ -54,7 +63,7 @@ Brand colours, same in both themes: deep #113C2B, raised #1B5139, lime #D9EC7A.
 
 ## Anti-patterns
 
-Emoji icons, gradients, progress rings, colour as the only signal, "water now" wording, hidden actions behind swipes.
+Emoji icons, gradients, glass on cards or panels, shadows, progress rings, colour as the only signal, "water now" wording, hidden actions behind swipes.
 
 ## Decided questions
 
@@ -64,4 +73,4 @@ Emoji icons, gradients, progress rings, colour as the only signal, "water now" w
 
 ## Missing designs (create just before each build)
 
-Accept invitation, settings, household members, email reminders, export, delete account, install on iPhone, privacy policy, offline, app icons.
+Sabza logo (Aon is supplying it), accept invitation, settings, household members, email reminders, export, delete account, install on iPhone, privacy policy, offline, app icons.

@@ -6,6 +6,8 @@ import { addDays, type IsoDate } from './dates';
 export const MAX_SOIL_DAYS = 90;
 export const MAX_INTERVAL_DAYS = 730;
 export const MAX_IMPORT_PLANTS = 200;
+export const MIN_POT_CM = 5;
+export const MAX_POT_CM = 100;
 
 const text = (max: number) => z.string().trim().max(max, `Use ${max} characters or fewer.`);
 const name = text(60).min(1, 'Give the plant a name.');
@@ -27,6 +29,15 @@ const soilDays = z
   )
   .transform(Number);
 
+export const potWidth = z
+  .string()
+  .trim()
+  .refine(
+    (v) => v === '' || (/^\d{1,3}$/.test(v) && Number(v) >= MIN_POT_CM && Number(v) <= MAX_POT_CM),
+    `Enter a whole number of cm from ${MIN_POT_CM} to ${MAX_POT_CM}.`,
+  )
+  .transform((v) => (v === '' ? null : Number(v)));
+
 const details = {
   name,
   species: text(60),
@@ -40,6 +51,7 @@ const details = {
 export const plantForm = (today: IsoDate) =>
   z.object({
     ...details,
+    pot_width_cm: potWidth,
     winterDays: soilDays,
     summerDays: soilDays,
     repotted_on: z

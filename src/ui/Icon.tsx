@@ -1,14 +1,16 @@
 import { createElement } from 'react';
 import { Platform } from 'react-native';
 
-// Line icons from design/tracker/index.html, on a 24 px grid.
+// Lucide line icons (ISC licence), on a 24 px grid.
 const PATHS = {
-  leaf: 'M12 21v-9M12 12C12 7 8 5 3 5c0 5 3 8 9 8M12 10c0-4 3-6 9-6 0 5-3 8-9 8',
-  drop: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z',
+  leaf: 'M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10ZM2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12',
+  drop: 'M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7z',
   plus: 'M12 5v14M5 12h14',
-  back: 'M19 12H5M11 6l-6 6 6 6',
-  check: 'M5 12.500l4.500 4.500L19 7.500',
-  warn: 'M12 8v5M12 17h.01M12 3l10 18H2z',
+  back: 'm12 19-7-7 7-7M19 12H5',
+  check: 'M20 6 9 17l-5-5',
+  warn: 'm21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01',
+  close: 'M18 6 6 18M6 6l12 12',
+  search: 'm21 21-4.3-4.3M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0z',
 } as const;
 export type IconName = keyof typeof PATHS;
 
@@ -20,7 +22,7 @@ interface Props {
   filled?: boolean;
 }
 
-/** Decorative: always put words next to it. Drawn with SVG on the web, blank on native for now. */
+/** Decorative: always put words next to it (only Close stands alone, with a label). Drawn with SVG on the web, blank on native for now. */
 export function Icon({ name, color, size = 20, thin = false, filled = false }: Props) {
   if (Platform.OS !== 'web') return null;
   return createElement(
@@ -31,7 +33,7 @@ export function Icon({ name, color, size = 20, thin = false, filled = false }: P
       height: size,
       fill: filled ? color : 'none',
       stroke: color,
-      strokeWidth: thin ? 1.2 : 2,
+      strokeWidth: thin ? 1.2 : 1.75,
       strokeLinecap: 'round',
       strokeLinejoin: 'round',
       'aria-hidden': true,

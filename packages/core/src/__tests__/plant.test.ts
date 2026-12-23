@@ -6,6 +6,7 @@ const typed: PlantFormInput = {
   species: 'English ivy',
   location: '',
   pot: '',
+  pot_width_cm: '',
   notes: '',
   dry_to: 'top',
   winterDays: '7',

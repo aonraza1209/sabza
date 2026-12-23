@@ -13,3 +13,6 @@ Implemented in `packages/core/src/care.ts` and tested in `packages/core/src/__te
 9. Archiving a plant stops its tasks and keeps its history. (Apply where tasks are listed.)
 10. A skipped task moves to its next date but isn't recorded as care.
 11. A plan can have a shorter interval until a set date (`boost`), such as weekly pest checks for a month.
+12. Fertiliser per litre of water = the label's dose x the plan's strength. The label's dose is kept once for each fertiliser.
+13. The amount of mixed feed comes from the pot's width (`feedAmount`), about 15% of its volume, halved without a drainage hole. An amount typed on the plan wins.
+14. New plants start with the feeding plan for their type (`feedingPlanFor`). Plants already here are offered it; it never applies itself.

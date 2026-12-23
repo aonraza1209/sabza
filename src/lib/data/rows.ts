@@ -1,5 +1,5 @@
-// Rows as the database returns them. Keep in step with supabase/migrations/0001_init.sql.
-import type { Outcome, TaskType } from '@core';
+// Rows as the database returns them. Keep in step with supabase/migrations.
+import type { DoseUnit, Outcome, TaskType } from '@core';
 
 /** Columns every household table has. The server fills them in. */
 interface Shared {
@@ -20,6 +20,7 @@ export interface PlantRow extends Shared {
   condition: 'good' | 'fair' | 'poor' | null;
   condition_on: string | null;
   has_drainage: boolean | null;
+  pot_width_cm: number | null;
   dry_to: 'top' | 'half';
   repotted_on: string | null;
   main_photo_path: string | null;
@@ -37,6 +38,20 @@ export interface CarePlanRow extends Shared {
   active_months: number[];
   boost_days: number | null;
   boost_until: string | null;
+  /** The feeding plan. Empty for other tasks. */
+  fertiliser_id: string | null;
+  /** Percent of the dose on the label. */
+  feed_strength: number | null;
+  /** Mixed feed to give. Null to work it out from the pot's width. */
+  feed_ml: number | null;
+  feed_tip: string;
+}
+
+export interface FertiliserRow extends Shared {
+  name: string;
+  /** The label's dose for one litre of water. */
+  label_dose: number | null;
+  dose_unit: DoseUnit;
 }
 
 export interface PlantJobRow extends Shared {
@@ -60,6 +75,7 @@ export interface CareEventRow extends Shared {
 
 export interface Tables {
   plants: PlantRow;
+  fertilisers: FertiliserRow;
   care_plans: CarePlanRow;
   plant_jobs: PlantJobRow;
   care_events: CareEventRow;

@@ -9,15 +9,18 @@ import { ImportPlants } from '@/lib/plants/ImportPlants';
 import { PlantForm } from '@/lib/plants/PlantForm';
 import { PlantPhoto } from '@/lib/plants/PlantPhoto';
 import { soilCheck } from '@/lib/plants/words';
-import { breakpoint, radius, space } from '@/theme/tokens';
+import { FeedingPlans } from '@/lib/schedule/FeedingPlans';
+import { sideOf } from '@/theme/layout';
+import { radius, space, type } from '@/theme/tokens';
+import { useMotion } from '@/theme/useMotion';
 import { useTheme } from '@/theme/useTheme';
 import { Button } from '@/ui/Button';
 import { Field } from '@/ui/Field';
+import { Hero } from '@/ui/Hero';
 import { Page } from '@/ui/Page';
 import { Heading, Text } from '@/ui/Text';
 
-const CARD_WIDTH = 230;
-const RAIL_WIDTH = 216;
+const CARD_WIDTH = 210;
 
 export default function Plants() {
   const c = useTheme();
@@ -37,24 +40,36 @@ export default function Plants() {
       !!p.archived_at === inArchive &&
       `${p.name} ${p.species ?? ''} ${p.location ?? ''}`.toLowerCase().includes(wanted),
   );
-  const room = width - (width >= breakpoint.rail ? RAIL_WIDTH + 80 : space.xl);
+  const room = width - 2 * sideOf(width);
   const columns = Math.max(2, Math.floor(room / CARD_WIDTH));
 
   return (
-    <Page>
-      <View style={styles.head}>
-        <Heading>Plants</Heading>
-        <Button icon="plus" label="Add plant" onPress={() => setAdding(true)} />
-      </View>
-      {plants.length > 0 && (
-        <Field
-          label="Search name, type or place"
-          autoComplete="off"
-          inputMode="search"
-          value={search}
-          onChangeText={setSearch}
-        />
-      )}
+    <Page
+      header={
+        <Hero
+          title="Plants"
+          action={
+            <Button kind="lime" icon="plus" label="Add plant" onPress={() => setAdding(true)} />
+          }
+        >
+          {(side) =>
+            plants.length > 0 && (
+              <View style={{ marginHorizontal: side, marginTop: space.md, maxWidth: 460 }}>
+                <Field
+                  onDeep
+                  icon="search"
+                  label="Search name, type or place"
+                  autoComplete="off"
+                  inputMode="search"
+                  value={search}
+                  onChangeText={setSearch}
+                />
+              </View>
+            )
+          }
+        </Hero>
+      }
+    >
       {anyArchived && (
         <View style={{ alignItems: 'flex-start' }}>
           <Button
@@ -93,6 +108,7 @@ export default function Plants() {
       )}
       {!wanted && !inArchive && (
         <View style={[styles.imports, !plants.length && { justifyContent: 'center' }]}>
+          {plants.length > 0 && <FeedingPlans />}
           <ImportPlants />
           {plants.length > 0 && <ImportLog />}
         </View>
@@ -116,14 +132,19 @@ function Card({
   check: { text: string; late: boolean } | null;
 }) {
   const c = useTheme();
+  const { lift } = useMotion();
   const [focused, setFocused] = useState(false);
+  const [hovered, setHovered] = useState(false);
   return (
     <Link href={`/plants/${plant.id}`} asChild>
       <Pressable
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
+        onHoverIn={() => setHovered(true)}
+        onHoverOut={() => setHovered(false)}
         style={StyleSheet.flatten([
           { borderRadius: radius.lg, gap: 2 },
+          lift(hovered),
           focused && {
             outlineColor: c.primary,
             outlineStyle: 'solid' as const,
@@ -150,10 +171,9 @@ function Card({
 
 const GAP = space.md;
 const styles = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -GAP / 2, rowGap: space.lg },
   cell: { paddingHorizontal: GAP / 2 },
   imports: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  line: { fontSize: 15, lineHeight: 21 },
+  line: { fontSize: type.small, lineHeight: 20 },
   empty: { borderRadius: radius.lg, padding: space.lg, gap: space.sm, alignItems: 'center' },
 });

@@ -34,7 +34,10 @@ export function Choice<T extends string>({ label, options, value, onChange }: Pr
               onBlur={() => setFocused(null)}
               style={[
                 styles.option,
-                { borderColor: on ? c.primary : c.field, backgroundColor: on ? c.primary : c.bg },
+                {
+                  borderColor: on ? c.primary : c.field,
+                  backgroundColor: on ? c.primary : 'transparent',
+                },
                 focused === key && {
                   outlineColor: c.text,
                   outlineStyle: 'solid',
@@ -60,7 +63,7 @@ const styles = StyleSheet.create({
     minHeight: minTapTarget,
     justifyContent: 'center',
     paddingHorizontal: space.md,
-    borderRadius: radius.md,
-    borderWidth: 1.5,
+    borderRadius: radius.sm,
+    borderWidth: 1,
   },
 });

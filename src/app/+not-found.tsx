@@ -1,19 +1,14 @@
-import { Link, Stack } from 'expo-router';
-import { Text, View } from 'react-native';
-import { space } from '@/theme/tokens';
-import { useTheme } from '@/theme/useTheme';
+import { router, Stack } from 'expo-router';
+import { AccountPage } from '@/ui/AccountPage';
+import { Button } from '@/ui/Button';
 
 export default function NotFound() {
-  const c = useTheme();
   return (
-    <View style={{ flex: 1, padding: space.lg, gap: space.md, backgroundColor: c.bg }}>
+    <>
       <Stack.Screen options={{ title: 'Not found', headerShown: false }} />
-      <Text role="heading" aria-level={1} style={{ color: c.text, fontSize: 22 }}>
-        This page doesn’t exist.
-      </Text>
-      <Link href="/" style={{ color: c.primary, minHeight: 44 }}>
-        Go to Home
-      </Link>
-    </View>
+      <AccountPage title="This page doesn’t exist.">
+        <Button link label="Go to Home" onPress={() => router.replace('/')} />
+      </AccountPage>
+    </>
   );
 }
