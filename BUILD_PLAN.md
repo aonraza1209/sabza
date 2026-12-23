@@ -16,7 +16,7 @@ Full plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY. Details: `docs/RUL
 
 ### Next action
 
-Step 7b, Care schedule: edit the interval, months and custom tasks for each plant.
+Step 7c, Today and Log care, with the tracker's log. Suggested before 7b so Aon can stop using the tracker; confirm the order with him.
 
 ### Remaining steps
 
@@ -56,7 +56,7 @@ See BUILD.md.
 
 ### Working files & links
 
-Tracker: https://claude.ai/artifact/4ZGFqWGG4HZLA5uQpjfwvm. Production, preview and Supabase links: not created yet.
+Tracker: https://claude.ai/artifact/4ZGFqWGG4HZLA5uQpjfwvm. Live test site: https://sabza.aonraza235.workers.dev. Supabase: `sabza-test`. No production project yet.
 
 ### How to start a session
 
