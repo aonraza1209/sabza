@@ -88,6 +88,7 @@ test('mark care done in one tap, see the next date, and undo', async ({ page }) 
 test('the list moves on when the day changes', async ({ page }) => {
   plant('ivy', 'Curly ivy');
   event('ivy', '2026-12-17');
+  fake.loginSeconds = 48 * 3600;
   await logIn(page);
   await expect(title(page, 'All your plants are looked after today')).toBeVisible();
   await page.clock.setFixedTime('2026-12-24T08:00:00Z');

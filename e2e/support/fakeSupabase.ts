@@ -9,6 +9,8 @@ export class FakeSupabase {
   households = new Map<string, { id: string; name: string }>();
   emails: { to: string; kind: 'signup' | 'recovery' }[] = [];
   offline = false;
+  /** How long a login lasts. It can't be renewed here, so a test that moves the clock needs longer. */
+  loginSeconds = 3600;
   tables: Record<string, Map<string, Record<string, unknown>>> = {};
   photos = new Map<string, Buffer>();
 
@@ -27,10 +29,10 @@ export class FakeSupabase {
     return { id: `id-${email}`, aud: 'authenticated', role: 'authenticated', email };
   }
   private session(email: string) {
-    const expires_at = Math.floor(Date.now() / 1000) + 3600;
+    const expires_at = Math.floor(Date.now() / 1000) + this.loginSeconds;
     const claims = { sub: `id-${email}`, email, role: 'authenticated', exp: expires_at };
     const access_token = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64(claims)}.c2ln`;
-    return { access_token, token_type: 'bearer', expires_in: 3600, expires_at, refresh_token: 'r', user: this.user(email) }; // prettier-ignore
+    return { access_token, token_type: 'bearer', expires_in: this.loginSeconds, expires_at, refresh_token: 'r', user: this.user(email) }; // prettier-ignore
   }
   private whoami(route: Route) {
     const token = route.request().headers()['authorization']?.split('.')[1] ?? '';
