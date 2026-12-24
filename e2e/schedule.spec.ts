@@ -20,7 +20,11 @@ function plant(id: string, name: string, species: string) {
   plan('clean', 30, '2027-01-15');
 }
 const planRow = (id: string) => fake.tables.care_plans!.get(id)!;
-const schedule = (page: Page, name: string) => page.getByRole('listitem').filter({ hasText: name });
+/** A task in the care schedule. On desktop the care log's list is on the same page. */
+const schedule = (page: Page, name: string) =>
+  page
+    .getByRole('listitem')
+    .filter({ hasText: name, has: page.getByRole('button', { name: /^Change, / }) });
 
 async function open(page: Page, now = '2026-12-23T08:00:00Z') {
   await page.clock.setFixedTime(now);

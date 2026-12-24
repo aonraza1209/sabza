@@ -11,7 +11,7 @@ import {
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { sideOf } from '@/theme/layout';
-import { bar, brand, breakpoint, minTapTarget, motion, radius, space } from '@/theme/tokens';
+import { bar, brand, breakpoint, minTapTarget, motion, radius, space, type } from '@/theme/tokens';
 import { eased, useStill } from '@/theme/useMotion';
 import { useTheme } from '@/theme/useTheme';
 import { Button } from './Button';
@@ -20,7 +20,6 @@ import { Icon, type IconName } from './Icon';
 import { Logo } from './Logo';
 import { Text } from './Text';
 
-// Log (7d) joins when it is built.
 const PLACES: { href: Href; label: string; icon: IconName; here: (path: string) => boolean }[] = [
   { href: '/', label: 'Today', icon: 'check', here: (path) => path === '/' },
   {
@@ -30,10 +29,8 @@ const PLACES: { href: Href; label: string; icon: IconName; here: (path: string) 
     here: (path) => path === '/schedule',
   },
   { href: '/plants', label: 'Plants', icon: 'leaf', here: (path) => path.startsWith('/plants') },
+  { href: '/log', label: 'Log', icon: 'list', here: (path) => path === '/log' },
 ];
-
-/** Below this width the bar has room for the words only. */
-const ICONS_FROM = 360;
 
 const ActionsContext = createContext<(actions: ReactNode) => void>(() => undefined);
 
@@ -90,15 +87,17 @@ export function Frame({
             },
           ])}
         >
-          {width >= ICONS_FROM && <Icon name={icon} color={ink} />}
-          <Text strong={current} style={{ color: ink }}>
-            {label}
-          </Text>
-          {count > 0 && (
-            <Text strong style={{ color: ink }}>
-              {count}
+          <Icon name={icon} color={ink} />
+          <View style={{ flexDirection: 'row', gap: wide ? space.sm : space.xs }}>
+            <Text strong={current} style={[{ color: ink }, !wide && styles.barWord]}>
+              {label}
             </Text>
-          )}
+            {count > 0 && (
+              <Text strong style={[{ color: ink }, !wide && styles.barWord]}>
+                {count}
+              </Text>
+            )}
+          </View>
         </Pressable>
       </Link>
     );
@@ -182,6 +181,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     borderRadius: radius.full,
   },
-  barPlace: { flexGrow: 1, minHeight: 48, gap: 6, paddingHorizontal: space.xs },
+  // Four places fit only with the icon above the word.
+  barPlace: {
+    flexGrow: 1,
+    flexDirection: 'column',
+    minHeight: 48,
+    gap: 2,
+    paddingHorizontal: space.xs,
+  },
+  barWord: { fontSize: type.small, lineHeight: 18 },
   actions: { flex: 1, flexDirection: 'row', gap: space.xs },
 });

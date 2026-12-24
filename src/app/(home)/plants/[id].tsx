@@ -1,8 +1,9 @@
-// One plant's details, its care schedule and what to log for it. Its history joins in BUILD.md 7d.
+// One plant's details, its care schedule, what to log for it and the care it has had.
 import { useSelector } from '@legendapp/state/react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { CareLog } from '@/lib/care/CareLog';
 import { LogCareForm } from '@/lib/care/LogCareForm';
 import { useLogCare } from '@/lib/care/useLogCare';
 import { useHousehold } from '@/lib/data/HouseholdProvider';
@@ -26,7 +27,7 @@ import { Segments } from '@/ui/Segments';
 import { Heading, Text } from '@/ui/Text';
 
 /** On phones the lower half shows one of these at a time. */
-type Part = 'jobs' | 'schedule' | 'light' | 'details';
+type Part = 'jobs' | 'schedule' | 'log' | 'light' | 'details';
 const CONDITION = { good: 'Good', fair: 'Fair', poor: 'Poor' } as const;
 
 export default function PlantScreen() {
@@ -64,6 +65,9 @@ function Details({ plant }: { plant: PlantRow }) {
   const water = useSelector(() => store.plansOf(plant.id).find((p) => p.task_type === 'water'));
   const care = useSelector(() => store.care());
   const jobs = useSelector(() => store.jobsOf(plant.id));
+  const loggedRepot = useSelector(
+    () => store.log(plant.id).find((e) => e.task_type === 'repot' && e.outcome === 'done')?.done_on,
+  );
   const [editing, setEditing] = useState(false);
   const [lighting, setLighting] = useState(false);
   const [logging, setLogging] = useState(false);
@@ -95,14 +99,16 @@ function Details({ plant }: { plant: PlantRow }) {
     say('Photo saved', () => store.updatePlant(plant.id, { main_photo_path: before }));
   };
 
+  const repotted = [plant.repotted_on, loggedRepot]
+    .filter((day) => !!day)
+    .sort()
+    .at(-1);
   const facts: [string, string][] = [
     ['Water when', plant.dry_to === 'half' ? 'The top half of the soil is dry' : 'The top 2–3 cm is dry'], // prettier-ignore
     ['Drainage holes', plant.has_drainage == null ? 'Not checked yet' : plant.has_drainage ? 'Yes' : 'No'], // prettier-ignore
     ['Pot width', plant.pot_width_cm ? `${plant.pot_width_cm} cm` : 'Not measured yet'],
     ['Place', plant.location || 'Not set'],
-    ...(plant.repotted_on
-      ? [['Last repotted', formatDay(plant.repotted_on, today)] as [string, string]]
-      : []),
+    ...(repotted ? [['Last repotted', formatDay(repotted, today)] as [string, string]] : []),
   ];
 
   const needs = needsOf(plant);
@@ -197,6 +203,12 @@ function Details({ plant }: { plant: PlantRow }) {
       {!!needs?.tip && <Text style={{ color: c.muted }}>{needs.tip}</Text>}
     </View>
   );
+  const careLog = (
+    <View style={{ gap: space.sm }}>
+      <Heading level={2}>Care log</Heading>
+      <CareLog plantId={plant.id} today={today} />
+    </View>
+  );
   const photoButton = (
     <Button
       kind="standard"
@@ -228,6 +240,7 @@ function Details({ plant }: { plant: PlantRow }) {
           options={[
             ['jobs', jobs.length ? `Jobs ${jobs.length}` : 'Jobs'],
             ['schedule', 'Schedule'],
+            ['log', 'Log'],
             ['light', 'Light'],
             ['details', 'Details'],
           ]}
@@ -242,6 +255,7 @@ function Details({ plant }: { plant: PlantRow }) {
           </View>
         )}
         {part === 'schedule' && <CareSchedule plant={plant} today={today} />}
+        {part === 'log' && careLog}
         {part === 'light' && lightNeeds}
         {part === 'details' && (
           <>
@@ -272,6 +286,7 @@ function Details({ plant }: { plant: PlantRow }) {
           </View>
         )}
         <CareSchedule plant={plant} today={today} />
+        {careLog}
         {lightNeeds}
         {details}
       </View>

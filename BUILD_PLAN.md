@@ -17,11 +17,12 @@ Full plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY. Details: `docs/RUL
 - Care schedule editor, and a fertiliser plan for each plant with amounts
 - Light needs for each plant, and a note when its spot doesn't suit it
 - Shorter phone screens: Today as a photo board, a Schedule tab, compact Plants and plant pages
+- Care log: every plant's history, on its own tab and on the plant's page, with entries that can be changed or deleted
 - The Frosted look, with a placeholder logo (`src/ui/Logo.tsx`) and the aonbuilds footer
 
 ### Next action
 
-Step 7d, Plant page and Log.
+Step 7h, Ask about a plant, with a photo. It needs an Anthropic Console key with a $5 monthly limit and a Pl@ntNet key, kept as Edge Function secrets.
 
 ### Remaining steps
 
@@ -58,6 +59,7 @@ See BUILD.md for the list, and `BACKLOG.md` for the build order and details of t
 | `fertilisers` table                                                     | The label's dose is typed once and used by every plant                                                                                            | A dose on each plan                       |
 | The schedule is edited in a sheet from the plant's page                 | Same pattern as Edit plant, so no new kind of screen                                                                                              | —                                         |
 | Phone screens are short: photo board, Schedule tab, tabs on a plant     | Aon chose mock-up A, "Photo board", on 2026-12-23, to avoid long scrolling. No new packages: GSAP, Lenis, Three.js and React Bits don't help here | One long Today page on phones             |
+| Icons sit above the words in the phones' bottom bar                     | Log is the fourth place, and four don't fit side by side                                                                                          | Icons beside the words                    |
 
 ### Open items / risks
 
@@ -69,7 +71,7 @@ See BUILD.md for the list, and `BACKLOG.md` for the build order and details of t
 
 ### Working files & links
 
-Tracker: https://claude.ai/artifact/4ZGFqWGG4HZLA5uQpjfwvm. Live test site: https://sabza.aonraza235.workers.dev. Supabase: `sabza-test`. No production project yet.
+Tracker: https://claude.ai/artifact/4ZGFqWGG4HZLA5uQpjfwvm. Live test site: https://sabza.aonbuilds.com (backup: https://sabza.aonraza235.workers.dev). Supabase: `sabza-test`. No production project yet.
 
 ### How to start a session
 

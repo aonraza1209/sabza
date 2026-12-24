@@ -31,6 +31,18 @@ export const careForm = (today: IsoDate) =>
     })
     .transform((v) => ({ ...v, amount_ml: v.amount_ml === '' ? null : Number(v.amount_ml) }));
 export type CareFormInput = z.input<ReturnType<typeof careForm>>;
+export type CareFormOutput = z.output<ReturnType<typeof careForm>>;
+
+/** Splits a log, newest first, into one group for each day. */
+export function byDay<E extends { done_on: IsoDate }>(log: readonly E[]) {
+  const days: { day: IsoDate; entries: E[] }[] = [];
+  for (const entry of log) {
+    const last = days.at(-1);
+    if (last?.day === entry.done_on) last.entries.push(entry);
+    else days.push({ day: entry.done_on, entries: [entry] });
+  }
+  return days;
+}
 
 // ---- the tracker's log: Log > Copy as CSV, newest entry first ----
 

@@ -13,15 +13,47 @@ export const TASK_NAMES: Record<TaskType, string> = {
   custom: 'Other care',
 };
 
+const DONE_NAMES: Record<TaskType, string> = {
+  water: 'Watered',
+  fertilise: 'Fertilised',
+  clean: 'Leaves cleaned',
+  pest_check: 'Checked for pests',
+  prune: 'Pruned',
+  repot: 'Repotted or soil refreshed',
+  custom: 'Other care',
+};
+
+/** What an entry in the log says was done. `ownName` is the person's own name for it. */
+export function entryWords(
+  entry: Pick<CareEventRow, 'task_type' | 'outcome'>,
+  ownName: string | null,
+): string {
+  const task = entry.task_type === 'job' ? 'custom' : entry.task_type;
+  if (entry.outcome === 'still_wet') return 'Soil still wet';
+  if (entry.outcome === 'skipped') return `Skipped: ${(ownName ?? TASK_NAMES[task]).toLowerCase()}`;
+  return ownName ?? DONE_NAMES[task];
+}
+
 /** A planned task's name: what the person called it, if it is their own. */
 export const taskName = (task: { taskType: TaskType; label?: string | null }) =>
   task.label || TASK_NAMES[task.taskType];
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+const weekday = (day: IsoDate) =>
+  new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'UTC' }).format(
+    new Date(`${day}T00:00:00Z`),
+  );
+
 /** 'Wed 23 Dec' */
-export const formatToday = (today: IsoDate) =>
-  `${new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${today}T00:00:00Z`))} ${formatDay(today, today)}`;
+export const formatToday = (today: IsoDate) => `${weekday(today)} ${formatDay(today, today)}`;
+
+/** The heading above a day in the log. */
+export function dayWords(day: IsoDate, today: IsoDate): string {
+  const days = daysBetween(day, today);
+  const near = days === 0 ? 'Today, ' : days === 1 ? 'Yesterday, ' : '';
+  return `${near}${weekday(day)} ${formatDay(day, today)}`;
+}
 
 export function ago(day: IsoDate, today: IsoDate): string {
   const days = daysBetween(day, today);
@@ -73,4 +105,17 @@ export function loggedWords(
   if (entry.outcome === 'skipped') return `${name}: ${task.toLowerCase()} skipped`;
   if (entry.task_type !== 'water') return `${name}: ${task.toLowerCase()} done`;
   return `${name} watered${nextCheck && nextCheck > today ? `. Next check ${formatDay(nextCheck, today)}` : ''}`;
+}
+
+/** The message after changing or deleting an entry in the log. */
+export function changedWords(
+  what: 'updated' | 'deleted',
+  entry: Pick<CareEventRow, 'task_type'>,
+  nextCheck: IsoDate | null,
+  today: IsoDate,
+): string {
+  if (what === 'deleted' && entry.task_type === 'job')
+    return 'Entry deleted. The job is back on the list.';
+  if (!nextCheck) return `Entry ${what}`;
+  return `Entry ${what}. Next check ${nextCheck > today ? formatDay(nextCheck, today) : 'today'}`;
 }
