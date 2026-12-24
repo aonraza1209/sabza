@@ -1,4 +1,4 @@
-# Sabza: chat handoff (2026-12-23)
+# Sabza: chat handoff (2026-12-24)
 
 ## State
 
@@ -10,7 +10,9 @@ Sabza is a plant care app for Aon's household: what needs care today, and a log 
 
 **The Frosted look is built (7f).** The logo is a placeholder in `src/ui/Logo.tsx` until Aon supplies the real one.
 
-**Next: light needs (BUILD.md 7g).**
+**Light needs are built (7g).** They need migration `0008_light.sql`.
+
+**Next: plant page and Log (BUILD.md 7d).**
 
 ## Done, in order
 
@@ -23,12 +25,14 @@ Sabza is a plant care app for Aon's household: what needs care today, and a log 
 7. Today, Log care and the tracker's log
 8. Care schedule editor and the fertiliser plan
 9. The Frosted look
+10. Shorter phone screens
+11. Light needs
 
 ## Where things live
 
 | What              | Where                                                                                                              |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Live test site    | https://sabza.aonraza235.workers.dev                                                                               |
+| Live test site    | https://sabza.aonbuilds.com (backup: https://sabza.aonraza235.workers.dev)                                         |
 | Code              | https://github.com/aonraza1209/sabza, on Aon's PC in `C:\Projects\plant-care`                                      |
 | Database, logins  | Supabase project `sabza-test` (`aafxksjolmfxyxzhxybn`). No production project yet                                  |
 | Hosting           | Cloudflare Workers, `sabza`. Publishes when a pull request is merged                                               |
@@ -45,7 +49,7 @@ Sabza is a plant care app for Aon's household: what needs care today, and a log 
 
 ## Remaining steps
 
-1. 7g Light needs, 7d Plant page and Log, 7e Schedule
+1. 7d Plant page and Log, 7e Schedule
 2. 8 Settings and household members, 9 invitations, export, delete account, privacy policy
 3. 10 Install on phones, 11 daily email
 4. 12-14 Design pass, release checks, production
@@ -54,7 +58,7 @@ Sabza is a plant care app for Aon's household: what needs care today, and a log 
 
 - **Before anyone else signs up (6b):** bot protection (Turnstile), an email sender and leaked-password protection. For now Supabase only emails members of Aon's Supabase team, two an hour.
 - **app-starter still has a serious hole:** any signed-in user can make themselves an owner of any household or organisation. It is fixed in Sabza only. Hisab is live and hasn't been checked. Aon has been offered a read-only check and hasn't answered.
-- Aon wants the address `sabza.aonbuilds.com` later. Add it in Cloudflare, then in Supabase's redirect URLs.
+- `sabza.aonbuilds.com` is live. Check that Supabase's Site URL and redirect URLs have it too, or email links go to the old address.
 - Not tested yet: a real iPhone.
 - The reference test (4b) waits for 2-3 weeks of tracker entries.
 - Replaced photos stay in storage. Step 9 must delete them with the account.

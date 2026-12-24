@@ -54,15 +54,15 @@ Brand colours, same in both themes: deep #113C2B, raised #1B5139, lime #D9EC7A.
 
 ## Screens
 
-| Screen                                                                              | Phone                                                        | Desktop                                   | States                                                          |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------- | --------------------------------------------------------------- |
-| Today                                                                               | Photo board: tap plants, log together; other jobs in a sheet | Tasks beside the 14-day timeline          | Loading, nothing due, failed to load, offline                   |
-| Plants                                                                              | Three-column photos, search, fair or poor marked             | Wider grid                                | No plants, no match, archived                                   |
-| Plant                                                                               | Small photo, soil check, then Jobs, Schedule or Details      | Photo beside the details                  | Not found, archived                                             |
-| Schedule                                                                            | 7 days, then other care                                      | 21 days, then other care                  | No plants                                                       |
-| Log                                                                                 | Filter by plant, grouped by day                              | Same                                      | Empty                                                           |
-| Account: welcome, log in, sign up, check email, reset, new password, name household | Green name band, then one short form                         | Green panel with the mark beside the form | Field errors, wrong details, unconfirmed, expired link, offline |
-| Log care, Edit plant                                                                | Bottom sheet                                                 | Dialog                                    | Field errors, delete, undo                                      |
+| Screen                                                                              | Phone                                                          | Desktop                                   | States                                                          |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------------- |
+| Today                                                                               | Photo board: tap plants, log together; other jobs in a sheet   | Tasks beside the 14-day timeline          | Loading, nothing due, failed to load, offline                   |
+| Plants                                                                              | Three-column photos, search, fair or poor marked               | Wider grid                                | No plants, no match, archived                                   |
+| Plant                                                                               | Small photo, soil check, then Jobs, Schedule, Light or Details | Photo beside the details                  | Not found, archived                                             |
+| Schedule                                                                            | 7 days, then other care                                        | 21 days, then other care                  | No plants                                                       |
+| Log                                                                                 | Filter by plant, grouped by day                                | Same                                      | Empty                                                           |
+| Account: welcome, log in, sign up, check email, reset, new password, name household | Green name band, then one short form                           | Green panel with the mark beside the form | Field errors, wrong details, unconfirmed, expired link, offline |
+| Log care, Edit plant                                                                | Bottom sheet                                                   | Dialog                                    | Field errors, delete, undo                                      |
 
 ## Anti-patterns
 

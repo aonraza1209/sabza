@@ -2,7 +2,7 @@
 
 Full plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY. Details: `docs/RULES.md`, `docs/SCHEMA.md`, `docs/security.md`, `docs/TEST_PLAN.md`.
 
-## Project status (updated 2026-12-23)
+## Project status (updated 2026-12-24)
 
 ### Done
 
@@ -15,12 +15,13 @@ Full plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY. Details: `docs/RUL
 - Plants: list, search, add, edit, archive, photos, import from a file
 - Today: care due, one-tap logging with Undo, Log care, the days ahead, and the tracker's log by paste
 - Care schedule editor, and a fertiliser plan for each plant with amounts
+- Light needs for each plant, and a note when its spot doesn't suit it
 - Shorter phone screens: Today as a photo board, a Schedule tab, compact Plants and plant pages
 - The Frosted look, with a placeholder logo (`src/ui/Logo.tsx`) and the aonbuilds footer
 
 ### Next action
 
-Step 7g, Light needs (`BACKLOG.md`, item 3).
+Step 7d, Plant page and Log.
 
 ### Remaining steps
 

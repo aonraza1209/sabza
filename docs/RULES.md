@@ -16,3 +16,5 @@ Implemented in `packages/core/src/care.ts` and tested in `packages/core/src/__te
 12. Fertiliser per litre of water = the label's dose x the plan's strength. The label's dose is kept once for each fertiliser.
 13. The amount of mixed feed comes from the pot's width (`feedAmount`), about 15% of its volume, halved without a drainage hole. An amount typed on the plan wins.
 14. New plants start with the feeding plan for their type (`feedingPlanFor`). Plants already here are offered it; it never applies itself.
+15. Light needs come from the plant's type (`lightNeedsFor`) unless someone set its own. They are not stored until then.
+16. A spot darker than the darkest or stronger than the strongest light a plant copes with shows a note on its page (`lightFit`). It never becomes a task.

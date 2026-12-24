@@ -4,5 +4,7 @@ export * from './household';
 export * from './plant';
 export * from './today';
 export * from './careLog';
+export * from './plantType';
 export * from './feeding';
+export * from './light';
 export * from './schedule';

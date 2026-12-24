@@ -5,6 +5,7 @@ const typed: PlantFormInput = {
   name: ' Curly ivy ',
   species: 'English ivy',
   location: '',
+  light: '',
   pot: '',
   pot_width_cm: '',
   notes: '',

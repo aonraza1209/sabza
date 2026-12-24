@@ -9,6 +9,8 @@ import { useHousehold } from '@/lib/data/HouseholdProvider';
 import { chooseFile, toPhoto } from '@/lib/data/image';
 import type { PlantRow } from '@/lib/data/rows';
 import { useToday } from '@/lib/data/useToday';
+import { LIGHT_NAMES, needsOf, needsWords, spotNote } from '@/lib/plants/light';
+import { LightForm } from '@/lib/plants/LightForm';
 import { PlantForm } from '@/lib/plants/PlantForm';
 import { PlantPhoto } from '@/lib/plants/PlantPhoto';
 import { formatDay, soilCheck } from '@/lib/plants/words';
@@ -24,7 +26,7 @@ import { Segments } from '@/ui/Segments';
 import { Heading, Text } from '@/ui/Text';
 
 /** On phones the lower half shows one of these at a time. */
-type Part = 'jobs' | 'schedule' | 'details';
+type Part = 'jobs' | 'schedule' | 'light' | 'details';
 const CONDITION = { good: 'Good', fair: 'Fair', poor: 'Poor' } as const;
 
 export default function PlantScreen() {
@@ -63,6 +65,7 @@ function Details({ plant }: { plant: PlantRow }) {
   const care = useSelector(() => store.care());
   const jobs = useSelector(() => store.jobsOf(plant.id));
   const [editing, setEditing] = useState(false);
+  const [lighting, setLighting] = useState(false);
   const [logging, setLogging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [watered, setWatered] = useState(false);
@@ -102,6 +105,13 @@ function Details({ plant }: { plant: PlantRow }) {
       : []),
   ];
 
+  const needs = needsOf(plant);
+  const spot = spotNote(plant);
+  const light: [string, string][] = [
+    ...(needs ? needsWords(needs) : [['Best', 'Not known yet'] as [string, string]]),
+    ['Light here', plant.light ? LIGHT_NAMES[plant.light] : 'Not chosen yet'],
+  ];
+
   const name = (
     <View style={{ gap: space.xs, flexShrink: 1 }}>
       <Heading style={!wide && { fontSize: 26, lineHeight: 29 }}>{plant.name}</Heading>
@@ -119,6 +129,7 @@ function Details({ plant }: { plant: PlantRow }) {
           </Text>
         </View>
       )}
+      {spot?.mismatch && !plant.archived_at && <Text>{spot.text}</Text>}
     </View>
   );
   const notes = !!plant.notes && <Text>{plant.notes}</Text>;
@@ -172,12 +183,18 @@ function Details({ plant }: { plant: PlantRow }) {
         <Heading level={2}>Details</Heading>
         <Button kind="text" label="Edit" onPress={() => setEditing(true)} />
       </View>
-      {facts.map(([fact, value]) => (
-        <View key={fact} style={styles.fact}>
-          <Text style={{ color: c.muted, width: 130 }}>{fact}</Text>
-          <Text style={{ flex: 1 }}>{value}</Text>
-        </View>
-      ))}
+      <Facts facts={facts} />
+    </View>
+  );
+  const lightNeeds = (
+    <View style={{ gap: space.sm }}>
+      <View style={styles.title}>
+        <Heading level={2}>Light</Heading>
+        <Button kind="text" label="Change" about="light" onPress={() => setLighting(true)} />
+      </View>
+      <Facts facts={light} />
+      {spot && !spot.mismatch && <Text>{spot.text}.</Text>}
+      {!!needs?.tip && <Text style={{ color: c.muted }}>{needs.tip}</Text>}
     </View>
   );
   const photoButton = (
@@ -191,6 +208,7 @@ function Details({ plant }: { plant: PlantRow }) {
   const forms = (
     <>
       {logging && <LogCareForm plantId={plant.id} onClose={() => setLogging(false)} />}
+      {lighting && <LightForm plant={plant} onClose={() => setLighting(false)} />}
       {editing && <PlantForm plant={plant} onClose={() => setEditing(false)} />}
     </>
   );
@@ -210,6 +228,7 @@ function Details({ plant }: { plant: PlantRow }) {
           options={[
             ['jobs', jobs.length ? `Jobs ${jobs.length}` : 'Jobs'],
             ['schedule', 'Schedule'],
+            ['light', 'Light'],
             ['details', 'Details'],
           ]}
           value={part}
@@ -223,6 +242,7 @@ function Details({ plant }: { plant: PlantRow }) {
           </View>
         )}
         {part === 'schedule' && <CareSchedule plant={plant} today={today} />}
+        {part === 'light' && lightNeeds}
         {part === 'details' && (
           <>
             {details}
@@ -252,11 +272,22 @@ function Details({ plant }: { plant: PlantRow }) {
           </View>
         )}
         <CareSchedule plant={plant} today={today} />
+        {lightNeeds}
         {details}
       </View>
       {forms}
     </View>
   );
+}
+
+function Facts({ facts }: { facts: readonly (readonly [string, string])[] }) {
+  const c = useTheme();
+  return facts.map(([fact, value]) => (
+    <View key={fact} style={styles.fact}>
+      <Text style={{ color: c.muted, width: 130 }}>{fact}</Text>
+      <Text style={{ flex: 1 }}>{value}</Text>
+    </View>
+  ));
 }
 
 const styles = StyleSheet.create({

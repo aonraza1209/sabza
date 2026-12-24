@@ -57,7 +57,10 @@ export function Segments<T extends string>({
 const styles = StyleSheet.create({
   all: { flexDirection: 'row', gap: space.xs, padding: space.xs, borderRadius: radius.md },
   one: {
-    flex: 1,
+    // Room by the length of the word, so four fit a very small phone.
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 'auto',
     minHeight: minTapTarget,
     alignItems: 'center',
     justifyContent: 'center',

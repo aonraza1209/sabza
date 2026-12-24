@@ -131,7 +131,12 @@ for (const colorScheme of ['light', 'dark'] as const)
   test(`eleven plants without a long scroll, in ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     for (let i = 1; i <= 11; i++) {
-      plant(`p${i}`, `Trailing pothos ${i}`, { condition: 'fair', notes: 'New leaves.' });
+      plant(`p${i}`, `Trailing pothos ${i}`, {
+        species: 'Golden pothos',
+        light: 'low',
+        condition: 'fair',
+        notes: 'New leaves.',
+      });
       if (i > 8) plan(`p${i}`, 'water', { start_on: '2026-12-27' }); // 8 due today
       job(`j${i}`, `p${i}`, 'Check for mites');
     }
@@ -159,6 +164,8 @@ for (const colorScheme of ['light', 'dark'] as const)
     await page.getByRole('link', { name: 'Trailing pothos 1 ' }).or(page.getByRole('link', { name: /pothos 1\D/ })).first().click(); // prettier-ignore
     await expect(button(page, 'Done, Check for mites')).toBeVisible();
     await fitsOneScreen(button(page, 'Done, Check for mites'));
+    await part(page, 'Light');
+    await fitsOneScreen(page.getByText('Patterned leaves may lose colour in low light.'));
     await part(page, 'Details');
     await fitsOneScreen(button(page, 'Add photo'));
   });

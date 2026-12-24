@@ -1,6 +1,6 @@
 # Backlog
 
-What Aon asked for on 2026-12-23, in the order given. Tick steps in BUILD.md; keep the detail here. Item 1 is built; the rest isn't yet.
+What Aon asked for on 2026-12-23, in the order given. Tick steps in BUILD.md; keep the detail here. Items 1 to 3 are built.
 
 ## Build order
 
@@ -89,6 +89,8 @@ Our own choices, not the sources':
 
 ## 3. Light needs (7g)
 
+**Built.** On a plant's page, under Light. The needs come from its type, so nothing has to be filled in; "Change" sets the light where it stands, or different needs. Needs migration `0008_light.sql`.
+
 **Build**
 
 - For each plant: the light it needs, what it tolerates, and what to avoid. Filled in by type and editable.
@@ -102,6 +104,12 @@ Our own choices, not the sources':
 | Golden pothos | Bright, indirect               | Low, with less colour   | Intense light                            | [Clemson][pothos] |
 | Money tree    | Bright, indirect               | –                       | Direct sun, and low light (leggy growth) | [Almanac][money]  |
 | Rubber plant  | Bright, ideally an east window | Low                     | –                                        | [Clemson][rubber] |
+
+Our own choices, not the sources':
+
+- The money tree copes with medium light. Its page only says low light makes it leggy.
+- The rubber plant copes with direct sun, because its best spot is an east window. The tip warns that strong sun can scorch.
+- The help for judging a spot follows the window guidance on [Clemson's light page][general].
 
 **Done when:** every plant shows its light needs, and a mismatch shows a note.
 

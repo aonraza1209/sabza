@@ -1,6 +1,6 @@
 -- The database refuses entries the care rules don't allow.
 begin;
-select plan(12);
+select plan(16);
 set local role postgres;
 insert into orgs (id, name, created_by) values ('44444444-4444-4444-4444-444444444444','Home D','userD');
 insert into memberships (org_id, user_id, role, created_by) values ('44444444-4444-4444-4444-444444444444','userD','owner','userD');
@@ -43,5 +43,9 @@ select throws_ok($$ update care_plans set feed_strength = 50 where task_type = '
 select throws_ok(
   $$ insert into fertilisers (org_id, name, label_dose) values ('44444444-4444-4444-4444-444444444444','Feed',0) $$,
   '23514', NULL, 'a dose is more than nothing');
+select lives_ok($$ update plants set light = 'low', light_best = 'bright', light_lowest = 'medium', light_strongest = 'bright', light_tip = 'Turn it' where name = 'One' $$, 'a plant has a spot and its own light needs');
+select throws_ok($$ update plants set light = 'dark' where name = 'One' $$, '23514', NULL, 'only the four light levels');
+select throws_ok($$ update plants set light_lowest = null where name = 'One' $$, '23514', NULL, 'light needs are set together');
+select throws_ok($$ update plants set light_lowest = 'direct' where name = 'One' $$, '23514', NULL, 'the darkest is never brighter than the best');
 select * from finish();
 rollback;
