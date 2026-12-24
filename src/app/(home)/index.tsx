@@ -4,7 +4,6 @@ import { useSelector } from '@legendapp/state/react';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { LogOut } from '@/lib/auth/LogOut';
 import { keyOf, useLeaving, withLeaving, type Row } from '@/lib/care/leaving';
 import { PhotoBoard } from '@/lib/care/PhotoBoard';
 import { LongerCheck } from '@/lib/care/LongerCheck';
@@ -18,6 +17,7 @@ import type { PlantRow } from '@/lib/data/rows';
 import { useOnline } from '@/lib/data/useOnline';
 import { useToday } from '@/lib/data/useToday';
 import { PlantPhoto } from '@/lib/plants/PlantPhoto';
+import { SettingsLink } from '@/lib/settings/SettingsLink';
 import { breakpoint, radius, space, type } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 import { Button } from '@/ui/Button';
@@ -171,7 +171,7 @@ export default function Today() {
           </View>
         </View>
       )}
-      <LogOut />
+      <SettingsLink />
     </Page>
   );
 }
@@ -205,7 +205,7 @@ function FirstLoad({ online, retry }: { online: boolean; retry: () => void }) {
           />
         </View>
       )}
-      <LogOut />
+      <SettingsLink />
     </Page>
   );
 }

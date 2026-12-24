@@ -6,6 +6,7 @@ Email and password, through Supabase Auth. Code in `src/lib/auth`, screens in `s
 - **Opens offline.** The household's name and id are remembered on the device, without password or token. The login is checked behind it.
 - **Email links** work in any browser (implicit flow), because phones often open them in a different one.
 - **No hints.** Sign-up and reset give the same answer whether or not an address has an account.
+- **Left or removed from a household:** the next check of the login deletes this device's copy and asks for a new household.
 - **Logging out** clears this device's copy of the data and leaves other devices signed in. It warns if changes haven't been sent.
 - Passwords need 10 characters: `MIN_PASSWORD` and Supabase's own setting must match.
 

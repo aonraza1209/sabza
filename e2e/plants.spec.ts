@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { FakeSupabase } from './support/fakeSupabase';
-import { accessible, button, fits, part, title } from './support/page';
+import { accessible, button, fits, openSettings, part, title } from './support/page';
 
 const EMAIL = 'aon@example.com';
 const PASSWORD = 'pothos-ivy-lily';
@@ -183,8 +183,9 @@ test('plants added offline are sent later, and log-out warns about them', async 
     .getByRole('navigation')
     .getByRole('link', { name: /^Today/ })
     .click();
+  await openSettings(page);
   await button(page, 'Log out').click();
-  await expect(page.getByRole('alert')).toContainText('haven’t been sent yet');
+  await expect(page.getByRole('alert').filter({ hasText: 'haven’t been sent yet' })).toBeVisible(); // prettier-ignore
   await button(page, 'Stay logged in').click();
   fake.offline = false;
   await expect.poll(() => saved().length, { timeout: 40_000 }).toBe(1);

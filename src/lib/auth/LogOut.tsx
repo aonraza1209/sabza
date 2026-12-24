@@ -1,4 +1,4 @@
-// Who is logged in, and the way out. Moves to Settings (BUILD.md 8).
+// Who is logged in, and the way out.
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useHousehold } from '@/lib/data/HouseholdProvider';
@@ -25,17 +25,8 @@ export function LogOut() {
     else void leave();
   };
   return (
-    <View
-      style={{
-        borderTopWidth: 1,
-        borderColor: c.line,
-        paddingTop: space.lg,
-        marginTop: space.md,
-        gap: space.sm,
-        alignItems: 'flex-start',
-      }}
-    >
-      <Heading level={2}>{session.home.name}</Heading>
+    <View style={{ gap: space.sm, alignItems: 'flex-start' }}>
+      <Heading level={2}>Your account</Heading>
       <Text style={{ color: c.muted }}>You’re logged in as {session.home.email}.</Text>
       {unsent > 0 ? (
         <>

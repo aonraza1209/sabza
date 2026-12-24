@@ -3,6 +3,7 @@ import { createContext, use, useCallback, useEffect, useMemo, useRef, useState }
 import type { PropsWithChildren } from 'react';
 import { AppState } from 'react-native';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { forgetHousehold } from '@/lib/data/storage';
 import { emailLink, supabase } from '@/lib/supabase';
 import { isOffline, type AuthFailure } from './messages';
 
@@ -70,6 +71,11 @@ async function findHome(client: SupabaseClient, userId: string, email: string): 
   if (error) return known?.userId === userId ? { status: 'ready', home: known } : { status: 'failed' }; // prettier-ignore
   const row = data[0] as unknown as
     { org_id: string; orgs: { name: string; time_zone: string } } | undefined;
+  // They left or were removed: this device must not keep that household's plants.
+  if (known?.userId === userId && known.orgId !== row?.org_id) {
+    remembered.write(null);
+    forgetHousehold(userId, known.orgId);
+  }
   if (!row) return { status: 'no-household', email };
   const home = { userId, email, orgId: row.org_id, name: row.orgs.name, timeZone: row.orgs.time_zone }; // prettier-ignore
   remembered.write(home);

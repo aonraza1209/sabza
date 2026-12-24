@@ -1,5 +1,5 @@
 // The household's data: what screens read, and the only way they change it.
-import { syncState } from '@legendapp/state';
+import { observable, syncState } from '@legendapp/state';
 import type { ObservablePersistPlugin } from '@legendapp/state/sync';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
@@ -18,6 +18,7 @@ import {
   type PlanInput,
   type TaskType,
 } from '@core';
+import { changeHousehold, changeRole, listMembers, removeMember, type Role } from './members';
 import type { PhotoStore } from './photos';
 import { askPlant, draftPlan, identifyPlant, type NewPlantAsk } from './questions';
 import { collection, packLists, unpackLists, type SaveRefusedError } from './sync';
@@ -112,7 +113,7 @@ const live = <R extends { deleted_at: string | null }>(rows: Record<string, R> |
   Object.values(rows ?? {}).filter((r) => r && !r.deleted_at);
 
 export function openHousehold(options: HouseholdOptions) {
-  const { client, orgId, timeZone, photos, now = () => new Date() } = options;
+  const { client, orgId, photos, now = () => new Date() } = options;
   const shared = { onRefused: () => undefined, ...options };
   const plants = collection('plants', shared);
   const fertilisers = collection('fertilisers', shared);
@@ -126,7 +127,8 @@ export function openHousehold(options: HouseholdOptions) {
   const plant_questions = collection('plant_questions', shared);
   const tables = { plants, fertilisers, care_plans, plant_jobs, care_events, plant_questions };
   const names = Object.keys(tables) as TableName[];
-  const today = () => todayIn(timeZone, now());
+  const zone = observable(options.timeZone);
+  const today = () => todayIn(zone.get(), now());
 
   /**
    * created_at stays empty until the server has the row: that is how sync knows it is new.
@@ -342,6 +344,16 @@ export function openHousehold(options: HouseholdOptions) {
     /** Also the Undo for logCare. */
     removeEvent: (id: string) => change('care_events', id, { deleted_at: stamp() }),
     restoreEvent: (id: string) => change('care_events', id, { deleted_at: null }),
+
+    // ---- the household and its people (these need a connection) ----
+    members: () => listMembers(client, orgId),
+    changeRole: (memberId: string, role: Role) => changeRole(client, memberId, role),
+    /** Also how someone leaves. */
+    removeMember: (memberId: string) => removeMember(client, memberId),
+    changeHousehold: (fields: { name: string; timeZone: string }) =>
+      changeHousehold(client, orgId, fields),
+    /** Every due date follows. */
+    setTimeZone: (timeZone: string) => zone.set(timeZone),
 
     // ---- sync ----
     /** Resolves when the copy on this device has loaded. Doesn't need a connection. */

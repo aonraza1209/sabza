@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { FakeSupabase } from './support/fakeSupabase';
-import { accessible, button, fits, title, home } from './support/page';
+import { accessible, button, fits, home, openSettings, title } from './support/page';
 
 const EMAIL = 'aon@example.com';
 const PASSWORD = 'pothos-ivy-lily';
@@ -73,6 +73,8 @@ test('log in, stay logged in, log out', async ({ page }) => {
   await page.reload();
   await expect(home(page, 'Our home')).toBeVisible();
 
+  await openSettings(page);
+  await expect(page.getByText(`You’re logged in as ${EMAIL}.`)).toBeVisible();
   await button(page, 'Log out').click();
   await expect(title(page, 'Know which plants need you today')).toBeVisible();
   await page.goto('/');

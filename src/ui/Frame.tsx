@@ -30,6 +30,12 @@ const PLACES: { href: Href; label: string; icon: IconName; here: (path: string) 
   },
   { href: '/plants', label: 'Plants', icon: 'leaf', here: (path) => path.startsWith('/plants') },
   { href: '/log', label: 'Log', icon: 'list', here: (path) => path === '/log' },
+  {
+    href: '/settings',
+    label: 'Settings',
+    icon: 'settings',
+    here: (path) => path === '/settings',
+  },
 ];
 
 const ActionsContext = createContext<(actions: ReactNode) => void>(() => undefined);
@@ -64,7 +70,9 @@ export function Frame({
   const wide = width >= breakpoint.wide;
   const [focused, setFocused] = useState('');
   const [actions, setActions] = useState<ReactNode>(null);
-  const places = PLACES.map(({ href, label, icon, here }) => {
+  // Settings joins the bar only where there is room. It is also at the end of Today.
+  const shown = PLACES.filter((p) => p.label !== 'Settings' || width >= breakpoint.twoColumn);
+  const places = shown.map(({ href, label, icon, here }) => {
     const current = here(path);
     const count = href === '/' ? due : 0;
     const ink = current ? brand.onLime : c.text;

@@ -6,6 +6,12 @@ export const title = (page: Page, name: string) => page.getByRole('heading', { l
 /** The household's name, on Today. */
 export const home = (page: Page, name: string) => page.getByRole('heading', { level: 2, name });
 
+/** Settings, from Today. */
+export async function openSettings(page: Page) {
+  await page.getByRole('main').getByRole('link', { name: 'Settings' }).click();
+  await expect(title(page, 'Settings')).toBeVisible();
+}
+
 /** Until sheets, pages and messages have finished moving: half-faded text has too little contrast. */
 export const settled = (page: Page) =>
   page.waitForFunction(() =>
