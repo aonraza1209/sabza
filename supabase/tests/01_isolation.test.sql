@@ -1,6 +1,6 @@
 -- Household isolation: a member of household A can never reach household B's rows.
 begin;
-select plan(29);
+select plan(30);
 
 set local role postgres;
 insert into orgs (id, name, created_by) values
@@ -89,7 +89,9 @@ select lives_ok(
 select throws_ok(
   $$ insert into memberships (org_id, user_id, role) values ('11111111-1111-1111-1111-111111111111','friend','owner') $$,
   '42501', NULL, 'a member cannot add an owner');
-update memberships set role = 'owner' where user_id = 'memberA';
+select throws_ok(
+  $$ update memberships set role = 'owner' where user_id = 'memberA' $$,
+  '42501', NULL, 'nobody changes memberships directly');
 update orgs set name = 'renamed' where id = '11111111-1111-1111-1111-111111111111';
 
 -- Someone removed from a household loses access at once.

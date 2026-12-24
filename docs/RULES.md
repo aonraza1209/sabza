@@ -22,3 +22,4 @@ Implemented in `packages/core/src/care.ts` and tested in `packages/core/src/__te
 18. Questions and photos of new plants stop when the month's spending (UTC), with 0.25 dollars set aside for the next one, would pass the household's limit. Deleted questions count.
 19. A new plant from a photo is named by Claude and checked by Pl@ntNet. Only when both put the same species first is it chosen beforehand; otherwise the person chooses, and the draft repeats the doubt (`combineNames`).
 20. A drafted plan is saved only when the person presses "Add plant". For the types with sources, feeding and light come from Sabza's tables, not from the AI (`draftFrom`).
+21. A household always has an owner. The last one can't leave or become a member. What someone logged stays when they go.

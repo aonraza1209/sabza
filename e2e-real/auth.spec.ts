@@ -4,7 +4,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
-import { part } from '../e2e/support/page';
+import { openSettings, part } from '../e2e/support/page';
 
 const MAIL = process.env.MAILPIT_URL ?? 'http://127.0.0.1:54324';
 const title = (page: Page, name: string) => page.getByRole('heading', { level: 1, name });
@@ -97,6 +97,11 @@ test('sign up, confirm by email, reset the password and log in', async ({ page, 
   await page.getByRole('link', { name: /Real ivy/ }).click();
   await expect(page.getByRole('img', { name: 'Real ivy' })).toBeVisible({ timeout: 20_000 });
   await page.getByRole('navigation').getByRole('link', { name: 'Today' }).click();
+  await openSettings(page);
+  await expect(page.getByRole('listitem')).toContainText(`${email}Owner, you`); // the real list of members
+  await page.getByLabel('Household name').fill('Renamed home');
+  await button(page, 'Save').click();
+  await expect(page.getByText('Household saved')).toBeVisible();
   await button(page, 'Log out').click();
   await expect(title(page, 'Know which plants need you today')).toBeVisible();
 
@@ -109,7 +114,7 @@ test('sign up, confirm by email, reset the password and log in', async ({ page, 
     await email$(page).fill(email);
     await page.getByLabel('Password', { exact: true }).fill(password);
     await button(page, 'Log in').click();
-    if (works) await expect(home(page, 'Real home')).toBeVisible();
+    if (works) await expect(home(page, 'Renamed home')).toBeVisible();
     else await expect(page.getByRole('alert')).toContainText('don’t match');
   }
 });

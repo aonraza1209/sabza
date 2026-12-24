@@ -1,5 +1,6 @@
 // Plant photos: kept on this device first, then sent to private storage. Works offline.
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { photosOf } from './storage';
 import { isTemporary } from './sync';
 
 export const PHOTO_BUCKET = 'plant-photos';
@@ -28,7 +29,7 @@ export function openPhotos({
   onRefused,
   retryDelayMs = 2000,
 }: PhotoOptions) {
-  const disk = photoDisk(`sabza-photos-${userId}-${orgId}`);
+  const disk = photoDisk(photosOf(userId, orgId));
   const kept = new Map<string, Kept>();
   const urls = new Map<string, Promise<string | null>>();
   let timer: ReturnType<typeof setTimeout> | undefined;

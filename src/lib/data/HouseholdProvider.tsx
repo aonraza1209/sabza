@@ -52,7 +52,9 @@ export function HouseholdProvider({
       onRefused: () => say('A change couldn’t be saved, so it was undone. Try again.'),
     });
     return household;
-  }, [userId, orgId, timeZone, say]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new time zone is set below, so unsent changes stay in one place
+  }, [userId, orgId, say]);
+  useEffect(() => store.setTimeZone(timeZone), [store, timeZone]);
   const [ready, setReady] = useState<HouseholdStore | null>(null);
   const [stuck, setStuck] = useState(false);
 

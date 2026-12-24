@@ -16,6 +16,7 @@ Full plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY. Details: `docs/RUL
 - Today: care due, one-tap logging with Undo, Log care, the days ahead, and the tracker's log by paste
 - Care schedule editor, and a fertiliser plan for each plant with amounts
 - Schedule: the days ahead for every plant, then all other care grouped by task and date
+- Settings: the household's name and time zone, its members and their roles, leaving, and log out
 - Light needs for each plant, and a note when its spot doesn't suit it
 - Shorter phone screens: Today as a photo board, a Schedule tab, compact Plants and plant pages
 - Care log: every plant's history, on its own tab and on the plant's page, with entries that can be changed or deleted
@@ -25,7 +26,7 @@ Full plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY. Details: `docs/RUL
 
 ### Next action
 
-Step 8, Settings and household members.
+Step 9: invitations, export, delete account and the privacy policy. Step 6b (sign-up protection and an email sender) comes before anyone is invited.
 
 ### Remaining steps
 
@@ -60,12 +61,14 @@ See BUILD.md for the list, and `BACKLOG.md` for the build order and details of t
 | Implicit email links                                                          | They must work when a phone opens them in another browser                                                                                         | PKCE                                      |
 | Today and Log care (7c) before the schedule editor (7b)                       | Lets Aon stop using the tracker sooner                                                                                                            | The order in BUILD.md                     |
 | The tracker's log comes in by pasting its "Copy as CSV"                       | Works any day, also twice, without touching the tracker's data                                                                                    | A one-off copy by Claude                  |
-| Log out sits at the bottom of Today until Settings (step 8)                   | Today replaced the placeholder Home that held it                                                                                                  | Placeholder Home                          |
+| Settings opens from the end of Today, and from the top bar on wide screens    | It is rarely needed, and a fifth place doesn't fit the phones' bottom bar                                                                         | Placeholder Home                          |
 | Photo identification and AI questions are planned steps                       | Aon asked for them on 2026-12-23; spending still needs a yes                                                                                      | "Not in v1" in PRODUCT.md                 |
 | `fertilisers` table                                                           | The label's dose is typed once and used by every plant                                                                                            | A dose on each plan                       |
 | The schedule is edited in a sheet from the plant's page                       | Same pattern as Edit plant, so no new kind of screen                                                                                              | —                                         |
 | Phone screens are short: photo board, Schedule tab, tabs on a plant           | Aon chose mock-up A, "Photo board", on 2026-12-23, to avoid long scrolling. No new packages: GSAP, Lenis, Three.js and React Bits don't help here | One long Today page on phones             |
 | Icons sit above the words in the phones' bottom bar                           | Log is the fourth place, and four don't fit side by side                                                                                          | Icons beside the words                    |
+| Members are shown by email                                                    | Names would be one more thing to fill in, and an email can't be mistaken for someone else                                                         | Display names                             |
+| Members are changed only through database functions                           | Nobody can be added without agreeing, and a household always keeps an owner                                                                       | Direct access for owners                  |
 
 ### Open items / risks
 

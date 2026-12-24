@@ -6,7 +6,9 @@ const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
 
 export class FakeSupabase {
   users = new Map<string, { password: string; confirmed: boolean }>();
-  households = new Map<string, { id: string; name: string }>();
+  households = new Map<string, { id: string; name: string; timeZone?: string }>();
+  /** Who shares a household. Anyone in one without a list here is its only owner. */
+  members = new Map<string, { id: string; email: string; role: string }[]>();
   emails: { to: string; kind: 'signup' | 'recovery' }[] = [];
   offline = false;
   /** Tables whose changes are refused. */
@@ -46,6 +48,14 @@ export class FakeSupabase {
   private whoami(route: Route) {
     const token = route.request().headers()['authorization']?.split('.')[1] ?? '';
     return JSON.parse(Buffer.from(token, 'base64url').toString() || '{}').email as string;
+  }
+  /** The members of this person's household. */
+  private membersOf(email: string) {
+    const home = this.households.get(email);
+    if (!home) return [];
+    if (!this.members.has(home.id))
+      this.members.set(home.id, [{ id: 'm-1', email, role: 'owner' }]);
+    return this.members.get(home.id)!;
   }
   /** One table's API. Access rules are tested in supabase/tests, not here. */
   private rows(table: string, method: string, body: any, url: URL) {
@@ -134,7 +144,23 @@ export class FakeSupabase {
         return send('home-1');
       case '/rest/v1/memberships': {
         const home = this.households.get(this.whoami(route));
-        return send(home ? [{ org_id: home.id, orgs: { name: home.name, time_zone: 'Asia/Dubai' } }] : []); // prettier-ignore
+        return send(home ? [{ org_id: home.id, orgs: { name: home.name, time_zone: home.timeZone ?? 'Asia/Dubai' } }] : []); // prettier-ignore
+      }
+      case '/rest/v1/orgs': {
+        const home = this.households.get(this.whoami(route))!;
+        Object.assign(home, { name: body.name, timeZone: body.time_zone });
+        return send([{ id: home.id }]);
+      }
+      case '/rest/v1/rpc/household_members':
+        return send(this.membersOf(this.whoami(route)).map((m) => ({ ...m, user_id: `id-${m.email}`, created_at: '2026-12-01T00:00:00Z' }))); // prettier-ignore
+      case '/rest/v1/rpc/set_member_role':
+        this.membersOf(this.whoami(route)).find((m) => m.id === body.p_member)!.role = body.p_role;
+        return route.fulfill({ status: 204, headers });
+      case '/rest/v1/rpc/remove_member': {
+        const all = this.membersOf(this.whoami(route));
+        const [gone] = all.splice(all.findIndex((m) => m.id === body.p_member), 1); // prettier-ignore
+        this.households.delete(gone!.email);
+        return route.fulfill({ status: 204, headers });
       }
       default:
         return send([]);

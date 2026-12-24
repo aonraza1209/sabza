@@ -319,6 +319,50 @@ it("never shows one household another's plants", async () => {
   await eventually(() => expect(spy.store.plants()).toEqual([]));
 });
 
+// Another member can only be put there with the admin key, which the bare local API has no use for.
+(jwtSecret ? it.skip : it)(
+  'an owner changes members, and a removed one is locked out',
+  async () => {
+    const [owner, guest] = [await newUser(), await newUser()];
+    const mine = await connect(owner, { online: true, dropReplies: false });
+    const { data: home } = await mine.rpc('create_org', { p_name: 'Shared' });
+    const admin = createClient(url, process.env.SYNC_TEST_ADMIN_KEY ?? '', {
+      auth: { persistSession: false },
+    });
+    const { error } = await admin
+      .from('memberships')
+      .insert({ org_id: home, user_id: guest.id, created_by: owner.id });
+    expect(error).toBeNull();
+    const [a, b] = [await new Device(owner, home).open(), await new Device(guest, home).open()];
+    const people = async (d: Device) => {
+      const found = await d.store.members();
+      return 'members' in found ? found.members : [];
+    };
+    const [first, second] = await people(b);
+    expect([first?.email, first?.role, second?.email, second?.role]).toEqual([owner.email, 'owner', guest.email, 'member']); // prettier-ignore
+
+    expect(await b.store.changeHousehold({ name: 'Mine', timeZone: 'Asia/Dubai' })).toBe('failed');
+    expect(await b.store.changeRole(second!.id, 'owner')).toBe('failed');
+    expect(await a.store.removeMember(first!.id)).toBe('last_owner');
+    expect(await a.store.changeHousehold({ name: 'Ours', timeZone: 'Europe/London' })).toBeNull();
+    expect(await a.store.changeRole(second!.id, 'owner')).toBeNull();
+    expect((await people(a)).map((m) => m.role)).toEqual(['owner', 'owner']);
+    expect(await a.store.removeMember(second!.id)).toBeNull();
+    expect(await people(b)).toEqual([]);
+    a.network.online = false;
+    expect(await a.store.members()).toEqual({ problem: 'offline' });
+  },
+);
+
+it('moves due dates when the household’s time zone changes', async () => {
+  const device = await new Device(user, orgId).open(); // 12:00 in Dubai on the 23rd
+  expect(device.store.today()).toBe('2026-12-23');
+  device.store.setTimeZone('Pacific/Kiritimati'); // 22:00
+  expect(device.store.today()).toBe('2026-12-23');
+  device.store.setTimeZone('Pacific/Pago_Pago'); // 21:00 the day before
+  expect(device.store.today()).toBe('2026-12-22');
+});
+
 it('leaves nothing on the device after sign-out', async () => {
   await phone.store.clearDevice();
   phone.network.online = false;

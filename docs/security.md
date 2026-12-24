@@ -12,15 +12,20 @@ The offensive companion is `docs/SECURITY_TESTING.md`. CI proves these on every 
 
 ## Per-table access matrix
 
-| Table                                                    | member may read | member may write           | owner only                  |
-| -------------------------------------------------------- | --------------- | -------------------------- | --------------------------- |
-| orgs                                                     | own household   | —                          | rename, time zone           |
-| memberships                                              | own household's | —                          | add, change, remove members |
-| plants, fertilisers, care_plans, plant_jobs, care_events | own household's | own household's            | —                           |
-| plant_questions                                          | own household's | delete only (`deleted_at`) | —                           |
-| ai_drafts                                                | own household's | —                          | —                           |
-| ai_access                                                | own household's | —                          | —                           |
-| plant-photos (storage)                                   | own household's | add only                   | —                           |
+| Table                                                    | member may read | member may write           | owner only                   |
+| -------------------------------------------------------- | --------------- | -------------------------- | ---------------------------- |
+| orgs                                                     | own household   | —                          | name, time zone only         |
+| memberships                                              | own household's | leave                      | change roles, remove members |
+| plants, fertilisers, care_plans, plant_jobs, care_events | own household's | own household's            | —                            |
+| plant_questions                                          | own household's | delete only (`deleted_at`) | —                            |
+| ai_drafts                                                | own household's | —                          | —                            |
+| ai_access                                                | own household's | —                          | —                            |
+| plant-photos (storage)                                   | own household's | add only                   | —                            |
+
+Members are changed only through `set_member_role()` and `remove_member()`, which never leave a household
+without an owner. No role can write to `memberships` directly, so nobody can be added without agreeing:
+step 9's invitations need their own function. `household_members()` shows members each other's email.
+Someone who left or was removed loses access at once; their device deletes its copy the next time it checks the login.
 
 Households are created only through `create_org()`, which makes the caller the owner. Never add a policy
 that lets users insert their own membership row: anyone could then take over any household.
