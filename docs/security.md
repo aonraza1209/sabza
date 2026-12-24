@@ -52,10 +52,14 @@ No table allows hard deletes, and the signed-out role has no table rights.
 
 ## Auth
 
-- Leaked-password protection on, email confirmation on (prod), Turnstile on auth screens,
+- New passwords are checked against Pwned Passwords in the app: only the first 5 characters of the hash
+  leave the device. Someone calling Supabase directly can skip it, which only weakens their own account.
+  Turn on Supabase's own check too if the project moves to the paid plan.
+- Supabase itself refuses a login, sign-up or reset without a Turnstile token.
+- Email confirmation on (prod),
   redirect URLs limited to own domains, rate limits on login and Edge Functions.
 
 ## Web
 
-- `public/_headers` sets CSP (self + Supabase/Turnstile/Clerk only), HSTS, nosniff, Referrer-Policy,
+- `public/_headers` sets CSP (self + Supabase, Turnstile and Pwned Passwords only), HSTS, nosniff, Referrer-Policy,
   Permissions-Policy, frame-ancestors none. Never render user/AI content as raw HTML.

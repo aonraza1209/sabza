@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { logIn, resendConfirmation } from '@/lib/auth/actions';
 import { useForm } from '@/lib/auth/useForm';
+import { useRobotCheck } from '@/lib/auth/useRobotCheck';
 import { logInForm } from '@/lib/auth/validation';
 import { AccountPage } from '@/ui/AccountPage';
 import { Button } from '@/ui/Button';
@@ -8,7 +9,10 @@ import { Field } from '@/ui/Field';
 import { Notice } from '@/ui/Notice';
 
 export default function LogIn() {
-  const form = useForm(logInForm, { email: '', password: '' }, (v) => logIn(v.email, v.password));
+  const { checked, robotBox } = useRobotCheck();
+  const form = useForm(logInForm, { email: '', password: '' }, (v) =>
+    checked((token) => logIn(v.email, v.password, token)),
+  );
   const email = String(form.field('email').value).trim();
   return (
     <AccountPage title="Log in">
@@ -18,8 +22,9 @@ export default function LogIn() {
           kind="standard"
           label="Send the link again"
           onPress={async () => {
-            await resendConfirmation(email);
-            router.push({ pathname: '/check-email', params: { email } });
+            const failure = await checked((token) => resendConfirmation(email, token));
+            if (failure) form.fail(failure);
+            else router.push({ pathname: '/check-email', params: { email } });
           }}
         />
       )}
@@ -31,6 +36,7 @@ export default function LogIn() {
         {...form.field('email')}
       />
       <Field secret label="Password" autoComplete="current-password" {...form.field('password')} />
+      {robotBox}
       <Button label="Log in" busy={form.busy} onPress={form.submit} />
       <Button
         link

@@ -17,6 +17,7 @@ Full plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY. Details: `docs/RUL
 - Care schedule editor, and a fertiliser plan for each plant with amounts
 - Schedule: the days ahead for every plant, then all other care grouped by task and date
 - Settings: the household's name and time zone, its members and their roles, leaving, and log out
+- Sign-up protection: a robot check, a leaked-password check, and Sabza's own email sender
 - Light needs for each plant, and a note when its spot doesn't suit it
 - Shorter phone screens: Today as a photo board, a Schedule tab, compact Plants and plant pages
 - Care log: every plant's history, on its own tab and on the plant's page, with entries that can be changed or deleted
@@ -26,7 +27,7 @@ Full plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY. Details: `docs/RUL
 
 ### Next action
 
-Step 9: invitations, export, delete account and the privacy policy. Step 6b (sign-up protection and an email sender) comes before anyone is invited.
+Finish 6b's settings (`docs/AUTH.md`): Resend, Turnstile, then CAPTCHA protection in Supabase once the app is live. Then step 9, starting with invitations.
 
 ### Remaining steps
 
@@ -69,10 +70,12 @@ See BUILD.md for the list, and `BACKLOG.md` for the build order and details of t
 | Icons sit above the words in the phones' bottom bar                           | Log is the fourth place, and four don't fit side by side                                                                                          | Icons beside the words                    |
 | Members are shown by email                                                    | Names would be one more thing to fill in, and an email can't be mistaken for someone else                                                         | Display names                             |
 | Members are changed only through database functions                           | Nobody can be added without agreeing, and a household always keeps an owner                                                                       | Direct access for owners                  |
+| The app looks up leaked passwords itself                                      | Supabase's check needs the paid plan; Pwned Passwords is free                                                                                     | Leaked-password protection in Supabase    |
+| Email goes through Resend, from sabza@aonbuilds.com                           | Free up to 100 a day, and the daily email can use it too                                                                                          | Supabase's own sender                     |
 
 ### Open items / risks
 
-- **Before anyone else signs up:** Turnstile, an SMTP provider and leaked-password protection.
+- **Before anyone else signs up:** the settings in `docs/AUTH.md` must be on (Resend, CAPTCHA protection).
 - **Fix app-starter:** its `memberships_insert` policy has the same hole. Check Hisab and any other app made from it.
 - Check that the Supabase plan has room for two more projects.
 - Reference test waits for 2-3 weeks of tracker entries.

@@ -65,7 +65,7 @@ Sabza is a plant care app for Aon's household: what needs care today, and a log 
 
 ## Watch
 
-- **Before anyone else signs up (6b):** bot protection (Turnstile), an email sender and leaked-password protection. For now Supabase only emails members of Aon's Supabase team, two an hour.
+- **Before anyone else signs up (6b):** the code is built. Check with Aon that Resend and CAPTCHA protection are on in Supabase (`docs/AUTH.md`).
 - **app-starter still has a serious hole:** any signed-in user can make themselves an owner of any household or organisation. It is fixed in Sabza only. Hisab is live and hasn't been checked. Aon has been offered a read-only check and hasn't answered.
 - `sabza.aonbuilds.com` is live. Check that Supabase's Site URL and redirect URLs have it too, or email links go to the old address.
 - Not tested yet: a real iPhone.

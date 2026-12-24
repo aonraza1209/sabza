@@ -14,6 +14,8 @@ const BY_CODE: Record<string, string> = {
   over_request_rate_limit: 'Too many tries. Wait a few minutes, then try again.',
   email_address_not_authorized: 'We can’t send email to that address yet. Ask the person who runs Sabza.', // prettier-ignore
   email_address_invalid: 'We can’t send email to that address. Check it, or use another.',
+  captcha_failed: 'We couldn’t check that you’re not a robot. Reload the page and try again. If you block ads or scripts, allow them here.', // prettier-ignore
+  robot_box: 'Tick the box above the button, then try again.',
   signup_disabled: 'New accounts are closed at the moment.',
   otp_expired: 'That link has expired or was already used. Ask for a new one.',
 };

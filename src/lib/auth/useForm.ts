@@ -34,6 +34,8 @@ export function useForm<S extends z.ZodType<object>>(
     failure,
     message: failure && authMessage(failure),
     submit,
+    /** Shows a problem with something other than submitting. */
+    fail: setFailure,
     /** Props for the Field with this name. */
     field: (name: keyof z.input<S> & string) => ({
       value: (values as Record<string, string>)[name],

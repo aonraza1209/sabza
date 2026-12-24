@@ -94,6 +94,7 @@ jobs:
           EXPO_PUBLIC_APP_ENV: test
           EXPO_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
           EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_placeholder
+          EXPO_PUBLIC_TURNSTILE_SITE_KEY: stand-in # the tests answer for Cloudflare
       - name: Run E2E against the local build
         run: npm run e2e
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

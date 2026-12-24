@@ -6,10 +6,12 @@ const schema = z.object({
   EXPO_PUBLIC_APP_ENV: z.enum(['dev', 'test', 'prod']).default('dev'),
   EXPO_PUBLIC_SUPABASE_URL: z.url().optional(),
   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1).optional(),
+  EXPO_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional(),
 });
 
 export const env = schema.parse({
   EXPO_PUBLIC_APP_ENV: process.env.EXPO_PUBLIC_APP_ENV,
   EXPO_PUBLIC_SUPABASE_URL: process.env.EXPO_PUBLIC_SUPABASE_URL,
   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  EXPO_PUBLIC_TURNSTILE_SITE_KEY: process.env.EXPO_PUBLIC_TURNSTILE_SITE_KEY,
 });
