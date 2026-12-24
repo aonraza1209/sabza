@@ -13,6 +13,7 @@ import { Field } from '@/ui/Field';
 import { useSay } from '@/ui/Messages';
 import { Notice } from '@/ui/Notice';
 import { Sheet } from '@/ui/Sheet';
+import { SpotChoice } from './LightForm';
 
 interface Props {
   /** Leave out to add one. */
@@ -26,6 +27,7 @@ const BLANK: PlantFormInput = {
   name: '',
   species: '',
   location: '',
+  light: '',
   pot: '',
   pot_width_cm: '',
   notes: '',
@@ -47,6 +49,7 @@ export function PlantForm({ plant, onClose, onAdded, onUndoAdd }: Props) {
           name: plant.name,
           species: plant.species ?? '',
           location: plant.location ?? '',
+          light: plant.light ?? '',
           pot: plant.pot ?? '',
           pot_width_cm: String(plant.pot_width_cm ?? ''),
           notes: plant.notes ?? '',
@@ -75,9 +78,9 @@ export function PlantForm({ plant, onClose, onAdded, onUndoAdd }: Props) {
     error: errors[name],
   });
 
-  const add = ({ winterDays, summerDays, ...fields }: PlantFormValues) => {
+  const add = ({ winterDays, summerDays, light, ...fields }: PlantFormValues) => {
     const id = store.addPlant(
-      { ...fields, condition_on: fields.condition && store.today() },
+      { ...fields, ...(light ? { light } : {}), condition_on: fields.condition && store.today() },
       { winterDays, summerDays },
     );
     onClose();
@@ -132,6 +135,7 @@ export function PlantForm({ plant, onClose, onAdded, onUndoAdd }: Props) {
       <Field label="Name" autoComplete="off" autoFocus {...field('name')} />
       <Field label="Type" hint="Such as golden pothos" autoComplete="off" {...field('species')} />
       <Field label="Place" hint="Such as living room" autoComplete="off" {...field('location')} />
+      <SpotChoice value={values.light} onChange={set('light')} />
       <Field label="Pot" autoComplete="off" {...field('pot')} />
       <Field
         label="Pot width (cm)"

@@ -1,5 +1,6 @@
 // The fertiliser plan: a starting plan by plant type, how much to mix, and how much to give.
 // Where the numbers come from: BACKLOG.md, item 1.
+import { plantTypeOf, type PlantType } from './plantType';
 
 /** 15% of a pot's volume, as mixed feed. Between these widths the amount is in proportion. */
 const FEED_BY_WIDTH: readonly (readonly [cm: number, ml: number])[] = [
@@ -25,18 +26,18 @@ export interface FeedingPlan {
 }
 
 const SPRING_SUMMER = [3, 4, 5, 6, 7, 8];
-/** The first match wins. "Devil's ivy" is a pothos and "baby rubber plant" isn't a rubber plant. */
-const TYPES: readonly (readonly [match: RegExp, plan: FeedingPlan])[] = [
-  [/pothos|epipremnum|devil.?s ivy/i, { strength: 50, days: 60, months: SPRING_SUMMER, tip: '' }],
-  [/english ivy|hedera|^\s*ivy\s*$/i, { strength: 50, days: 30, months: [3, 4, 5, 10], tip: 'Stop if it stops growing in the heat.' }], // prettier-ignore
-  [/peace lil|spathiphyllum/i, { strength: 25, days: 49, months: SPRING_SUMMER, tip: 'Brown leaf tips can mean too much feed.' }], // prettier-ignore
-  [/money tree|pachira/i, { strength: 50, days: 30, months: SPRING_SUMMER, tip: '' }],
-  [/^(?!.*baby).*rubber (plant|tree)|ficus elastica/i, { strength: 50, days: 30, months: SPRING_SUMMER, tip: 'In bright light and growing well, every 14 days is fine.' }], // prettier-ignore
-];
+const PLANS: Record<PlantType, FeedingPlan> = {
+  pothos: { strength: 50, days: 60, months: SPRING_SUMMER, tip: '' },
+  ivy: { strength: 50, days: 30, months: [3, 4, 5, 10], tip: 'Stop if it stops growing in the heat.' }, // prettier-ignore
+  peace_lily: { strength: 25, days: 49, months: SPRING_SUMMER, tip: 'Brown leaf tips can mean too much feed.' }, // prettier-ignore
+  money_tree: { strength: 50, days: 30, months: SPRING_SUMMER, tip: '' },
+  rubber_plant: { strength: 50, days: 30, months: SPRING_SUMMER, tip: 'In bright light and growing well, every 14 days is fine.' }, // prettier-ignore
+};
 
 /** The starting plan for a plant's type. Null when the type isn't one we have a source for. */
 export function feedingPlanFor(species: string): FeedingPlan | null {
-  return TYPES.find(([match]) => match.test(species))?.[1] ?? null;
+  const type = plantTypeOf(species);
+  return type && PLANS[type];
 }
 
 /** About how much mixed feed a pot takes, in ml. Null when its width isn't known. */

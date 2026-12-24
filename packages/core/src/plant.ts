@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { TASK_TYPES } from './care';
 import { addDays, type IsoDate } from './dates';
+import { lightSpot } from './light';
 
 export const MAX_SOIL_DAYS = 90;
 export const MAX_INTERVAL_DAYS = 730;
@@ -51,6 +52,7 @@ const details = {
 export const plantForm = (today: IsoDate) =>
   z.object({
     ...details,
+    light: lightSpot,
     pot_width_cm: potWidth,
     winterDays: soilDays,
     summerDays: soilDays,

@@ -6,7 +6,7 @@ Migrations in `supabase/migrations` are the source of truth. The starter's `org`
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | orgs        | Household name and time zone                                                                                                                                            |
 | memberships | Who belongs, as owner or member                                                                                                                                         |
-| plants      | Name, type, pot, pot width, location, condition, drainage, photo path, archived date                                                                                    |
+| plants      | Name, type, pot, pot width, location, condition, drainage, light (the spot, and its own needs if changed), photo path, archived date                                    |
 | care_plans  | One row per plant and task: summer and winter intervals, start date, active months, optional shorter interval, and the feeding plan (fertiliser, strength, amount, tip) |
 | fertilisers | Name and the label's dose for one litre of water, once for each product                                                                                                 |
 | plant_jobs  | One-off jobs, such as "Remove the yellow leaf"                                                                                                                          |

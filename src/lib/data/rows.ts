@@ -1,5 +1,5 @@
 // Rows as the database returns them. Keep in step with supabase/migrations.
-import type { DoseUnit, Outcome, TaskType } from '@core';
+import type { DoseUnit, LightLevel, Outcome, TaskType } from '@core';
 
 /** Columns every household table has. The server fills them in. */
 interface Shared {
@@ -22,6 +22,13 @@ export interface PlantRow extends Shared {
   has_drainage: boolean | null;
   pot_width_cm: number | null;
   dry_to: 'top' | 'half';
+  /** The light where it stands. */
+  light: LightLevel | null;
+  /** Its own light needs, all three or none. None means the usual for its type. */
+  light_best: LightLevel | null;
+  light_lowest: LightLevel | null;
+  light_strongest: LightLevel | null;
+  light_tip: string;
   repotted_on: string | null;
   main_photo_path: string | null;
   sort_order: number;
