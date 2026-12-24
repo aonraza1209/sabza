@@ -212,3 +212,39 @@ test('the Schedule tab shows the days ahead', async ({ page }) => {
   await accessible(page);
   await fits(page);
 });
+
+test('the Schedule tab lists other care, with plants that share a task together', async ({
+  page,
+}) => {
+  plant('ivy', 'Curly ivy', 'English ivy');
+  plant('lily', 'Lily', 'Peace lily');
+  const task = (id: string, plant_id: string, change: object) =>
+    row('care_plans', { id, plant_id, summer_days: 14, winter_days: 14, active_months: [], ...change }); // prettier-ignore
+  task('ivy-pest', 'ivy', { task_type: 'pest_check', start_on: '2026-12-21' });
+  task('lily-turn', 'lily', { task_type: 'custom', custom_label: 'Turn the pot', start_on: '2026-12-24' }); // prettier-ignore
+  row('plant_jobs', { id: 'mites', plant_id: 'ivy', label: 'Check for mites' });
+  await open(page);
+  await page.getByRole('navigation').getByRole('link', { name: 'Schedule' }).click();
+  if (onPhone(page)) {
+    await expect(page.getByRole('listitem')).toHaveCount(0);
+    await button(page, 'Other care').click();
+    await expect(title(page, 'Other care')).toBeVisible();
+  } else await expect(page.getByRole('heading', { level: 2, name: 'Other care' })).toBeVisible();
+  await expect(page.getByRole('listitem')).toHaveText([
+    'Pest checkCurly ivy2 days late',
+    'Turn the potLilyTomorrow',
+    'Clean leavesAll plants15 Jan 2027',
+    'FertiliseAll plants1 Mar 2027',
+  ]);
+  await accessible(page);
+  await fits(page);
+
+  // Logging it moves it to its next date.
+  await button(page, 'Log care').click();
+  await page.getByLabel('Plant', { exact: true }).selectOption('Curly ivy');
+  await page.getByLabel('What you did').selectOption('Pest check');
+  await button(page, 'Save').click();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Pest check' })).toContainText(
+    'In 14 days',
+  );
+});
