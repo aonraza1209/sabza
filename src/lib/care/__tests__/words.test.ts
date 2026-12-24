@@ -1,7 +1,7 @@
 import { expect, it } from '@jest/globals';
 import type { PlanItem } from '@core';
 import type { PlantRow } from '@/lib/data/rows';
-import { checkedWords, dryQuestion, dueWords, formatToday, guidance, loggedWords } from '../words';
+import { changedWords, checkedWords, dayWords, dryQuestion, dueWords, entryWords, formatToday, guidance, loggedWords } from '../words'; // prettier-ignore
 
 const TODAY = '2026-12-23';
 const item = (
@@ -59,4 +59,26 @@ it('asks about the soil under each photo', () => {
 it('says what was logged for several plants', () => {
   expect(checkedWords(3, 'done')).toBe('3 plants watered');
   expect(checkedWords(1, 'still_wet')).toBe('1 plant: check again in 2 days');
+});
+
+it('words the log', () => {
+  const entry = (task_type: 'water' | 'clean' | 'custom' | 'job', outcome: 'done' | 'still_wet' | 'skipped' = 'done') => ({ task_type, outcome }); // prettier-ignore
+  expect(entryWords(entry('water'), null)).toBe('Watered');
+  expect(entryWords(entry('water', 'still_wet'), null)).toBe('Soil still wet');
+  expect(entryWords(entry('clean', 'skipped'), null)).toBe('Skipped: clean leaves');
+  expect(entryWords(entry('custom'), 'Turn the pot')).toBe('Turn the pot');
+  expect(entryWords(entry('job'), 'Check for mites')).toBe('Check for mites');
+  expect(entryWords(entry('job'), null)).toBe('Other care');
+
+  expect(dayWords(TODAY, TODAY)).toBe('Today, Wed 23 Dec');
+  expect(dayWords('2026-12-22', TODAY)).toBe('Yesterday, Tue 22 Dec');
+  expect(dayWords('2025-12-31', TODAY)).toBe('Wed 31 Dec 2025');
+});
+
+it('says what a changed entry does to the next check', () => {
+  const water = { task_type: 'water' } as const;
+  expect(changedWords('updated', water, '2026-12-30', TODAY)).toBe('Entry updated. Next check 30 Dec'); // prettier-ignore
+  expect(changedWords('deleted', water, '2026-12-20', TODAY)).toBe('Entry deleted. Next check today'); // prettier-ignore
+  expect(changedWords('updated', { task_type: 'clean' }, null, TODAY)).toBe('Entry updated');
+  expect(changedWords('deleted', { task_type: 'job' }, null, TODAY)).toBe('Entry deleted. The job is back on the list.'); // prettier-ignore
 });

@@ -9,7 +9,7 @@ What Aon asked for on 2026-12-23, in the order given. Tick steps in BUILD.md; ke
 | 1     | Fertiliser plan, with the schedule editor  | 7b       | Each plant needs its own feeding plan, and the editor is where it is set    |
 | 2     | Brand refresh                              | 7f       | Before more screens are built, so they aren't styled twice                  |
 | 3     | Light needs                                | 7g       | Small, and the AI plans use it                                              |
-| –     | Plant page and Log (already planned)       | 7d       | Feeding, light and "Ask" all need a place on the plant page                 |
+| –     | Plant page and Log (built)                 | 7d       | Feeding, light and "Ask" all need a place on the plant page                 |
 | 4     | Ask about a plant, with a photo            | 7h       | Sets up the AI service, its limits and its costs                            |
 | 5     | Add a plant from a photo                   | 7i       | Reuses item 4, and fills in the fields from items 1 and 3                   |
 | –     | Schedule, settings and the rest, unchanged | 7e, 8-14 | Item 4 brings a privacy notice forward; step 9 still writes the full policy |

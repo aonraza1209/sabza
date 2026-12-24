@@ -39,7 +39,7 @@ export async function check(page: Page, name: string, how: 'Watered' | 'Still we
   await button(page, how === 'Watered' ? 'Watered 1' : 'Still wet, 1 plant').click();
 }
 /** Opens a part of the plant's page. On desktop they are all on screen. */
-export async function part(page: Page, name: 'Jobs' | 'Schedule' | 'Light' | 'Details') {
+export async function part(page: Page, name: 'Jobs' | 'Schedule' | 'Log' | 'Light' | 'Details') {
   if (onPhone(page))
     await page.getByRole('group', { name: 'Show' }).getByRole('button', { name }).click();
 }

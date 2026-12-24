@@ -12,7 +12,9 @@ Sabza is a plant care app for Aon's household: what needs care today, and a log 
 
 **Light needs are built (7g).** They need migration `0008_light.sql`.
 
-**Next: plant page and Log (BUILD.md 7d).**
+**The care log is built (7d).** A Log tab for every plant, and each plant's own on its page. Entries can be changed or deleted.
+
+**Next: ask about a plant, with a photo (BUILD.md 7h).** It needs Aon's two service keys first.
 
 ## Done, in order
 
@@ -27,6 +29,7 @@ Sabza is a plant care app for Aon's household: what needs care today, and a log 
 9. The Frosted look
 10. Shorter phone screens
 11. Light needs
+12. Care log
 
 ## Where things live
 
@@ -49,7 +52,7 @@ Sabza is a plant care app for Aon's household: what needs care today, and a log 
 
 ## Remaining steps
 
-1. 7d Plant page and Log, 7e Schedule
+1. 7h Ask about a plant, 7i Add a plant from a photo, 7e Schedule
 2. 8 Settings and household members, 9 invitations, export, delete account, privacy policy
 3. 10 Install on phones, 11 daily email
 4. 12-14 Design pass, release checks, production

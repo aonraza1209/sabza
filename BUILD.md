@@ -14,7 +14,7 @@ Details of 7b and 7f to 7i, and the order to build them: `BACKLOG.md`.
 - [x] 7a Plants list, add and edit plant, photos, import the 11 plants
 - [x] 7b Care schedule editor, with a fertiliser plan for each plant (backlog 1)
 - [x] 7c Today and Log care, and bring over the tracker's log
-- [ ] 7d Plant page and Log
+- [x] 7d Plant page and Log
 - [ ] 7e Schedule (the tab with the days ahead is built; "then other care" is left)
 - [x] 7f Brand refresh: aonbuilds, in green (backlog 2)
 - [x] 7g Light needs (backlog 3)

@@ -178,6 +178,30 @@ describe('two devices', () => {
     expect(waterDue(laptop, ivy).next.dueOn).toBe('2026-12-30');
   });
 
+  it('moves an entry to another plant, with the plan it counts towards, and back', async () => {
+    const lily = laptop.store.addPlant({ name: 'Peace lily' });
+    await allSent(laptop);
+    await phone.store.refresh();
+    await eventually(() => expect(phone.store.plansOf(lily)).toHaveLength(6));
+    const entry = phone.store.log(ivy)[0]!;
+    const undo = phone.store.updateEvent(entry.id, { plantId: lily, taskType: 'clean' });
+    await allSent(phone);
+    await laptop.store.refresh();
+    const clean = phone.store.plansOf(lily).find((p) => p.task_type === 'clean')!;
+    await eventually(() =>
+      expect(laptop.store.log(lily)[0]).toMatchObject({ id: entry.id, care_plan_id: clean.id }),
+    );
+    undo();
+    await allSent(phone);
+    await laptop.store.refresh();
+    await eventually(() =>
+      expect(laptop.store.log(ivy)[0]).toMatchObject({ care_plan_id: entry.care_plan_id }),
+    );
+    expect(phone.refused).toEqual([]);
+    laptop.store.removePlant(lily);
+    await allSent(laptop);
+  });
+
   it('undoes on both devices', async () => {
     const entry = phone.store.log(ivy)[0]!;
     phone.store.removeEvent(entry.id);

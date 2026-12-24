@@ -170,7 +170,7 @@ for (const colorScheme of ['light', 'dark'] as const)
     await fitsOneScreen(button(page, 'Add photo'));
   });
 
-test('three places fit the bar on a very small phone', async ({ page }) => {
+test('four places fit the bar on a very small phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   for (let i = 0; i < 12; i++) plant(`p${i}`, `Plant ${i}`);
   await logIn(page);

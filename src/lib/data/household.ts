@@ -59,6 +59,10 @@ export type PlanFields = Partial<
 export type FertiliserFields = Pick<FertiliserRow, 'name' | 'label_dose' | 'dose_unit'>;
 type EventFields = Partial<Pick<CareEventRow, 'done_on' | 'outcome' | 'amount_ml' | 'notes'>>;
 
+/** Set `taskType` to say it was another plant or task; the plan it counts towards follows. */
+type EventChange = EventFields &
+  ({ taskType?: never } | { plantId: string; taskType: TaskType; planId?: string | undefined });
+
 /**
  * Say what was done with a planId, a jobId or a taskType. A taskType that the plant has a plan
  * for counts towards that plan, so its next date moves.
@@ -128,6 +132,20 @@ export function openHousehold(options: HouseholdOptions) {
     row.assign(packLists(fields));
   }
   const stamp = () => now().toISOString();
+  /** The plan that care counts towards. Tasks of the person's own need the plan's id. */
+  function planFor({
+    plantId,
+    planId,
+    taskType,
+  }: Pick<LogCare, 'plantId' | 'planId' | 'taskType'>) {
+    const plan = planId
+      ? tables.care_plans[planId]?.peek()
+      : live(tables.care_plans.peek()).find(
+          (p) => p.plant_id === plantId && p.task_type === taskType && taskType !== 'custom',
+        );
+    if (planId && !plan) throw new Error(`No care plan ${planId}`);
+    return plan;
+  }
   /** Nothing was on this device when the app opened: it is new, or was logged out. */
   let empty = false;
 
@@ -162,6 +180,11 @@ export function openHousehold(options: HouseholdOptions) {
       live(tables.care_events.get())
         .filter((e) => !plantId || e.plant_id === plantId)
         .sort((a, b) => b.done_on.localeCompare(a.done_on) || order(b).localeCompare(order(a))),
+    /** What the person called the job or the task of their own. Also after it was removed. */
+    ownName: (entry: Pick<CareEventRow, 'care_plan_id' | 'plant_job_id'>): string | null =>
+      (entry.plant_job_id
+        ? tables.plant_jobs[entry.plant_job_id]?.get()?.label
+        : entry.care_plan_id && tables.care_plans[entry.care_plan_id]?.get()?.custom_label) || null,
     care: (): CareItem[] =>
       careItems(
         {
@@ -237,12 +260,7 @@ export function openHousehold(options: HouseholdOptions) {
     addJob: (plantId: string, label: string) => add('plant_jobs', { plant_id: plantId, label }),
 
     logCare({ plantId, planId, jobId, taskType, ...fields }: LogCare): string {
-      const plan = planId
-        ? tables.care_plans[planId]?.peek()
-        : live(tables.care_plans.peek()).find(
-            (p) => p.plant_id === plantId && p.task_type === taskType && taskType !== 'custom',
-          );
-      if (planId && !plan) throw new Error(`No care plan ${planId}`);
+      const plan = planFor({ plantId, planId, taskType });
       const task = jobId ? 'job' : (plan?.task_type ?? taskType);
       if (!task) throw new Error('Say what was done: a plan, a job or a task type');
       return add('care_events', {
@@ -257,7 +275,23 @@ export function openHousehold(options: HouseholdOptions) {
         ...fields,
       });
     },
-    updateEvent: (id: string, fields: EventFields) => change('care_events', id, fields),
+    /** Hands back its Undo. */
+    updateEvent: (id: string, { taskType, ...rest }: EventChange) => {
+      const { plantId, planId, ...fields } = rest as Partial<LogCare>;
+      const after: Partial<CareEventRow> = { ...fields };
+      if (taskType && plantId)
+        Object.assign(after, {
+          plant_id: plantId,
+          care_plan_id: planFor({ plantId, planId, taskType })?.id ?? null,
+          task_type: taskType,
+        });
+      const row = tables.care_events[id]?.peek();
+      const before = Object.fromEntries(
+        Object.keys(after).map((k) => [k, row?.[k as keyof CareEventRow] ?? (k === 'notes' ? '' : null)]), // prettier-ignore
+      );
+      change('care_events', id, after);
+      return () => change('care_events', id, before);
+    },
     /** Also the Undo for logCare. */
     removeEvent: (id: string) => change('care_events', id, { deleted_at: stamp() }),
     restoreEvent: (id: string) => change('care_events', id, { deleted_at: null }),

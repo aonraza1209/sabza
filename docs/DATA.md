@@ -13,6 +13,7 @@ Screens use `openHousehold()` from `src/lib/data/household.ts` and never call Su
 - **Sign-out** must call `clearDevice()`.
 - **New device.** `waiting()` is true until the household has arrived, so a screen never says "no plants" too early.
 - **Logging.** `logCare` with a task type counts towards the plant's plan for that task, so its next date moves.
+- **Changing the log.** `updateEvent` sends only the fields given and hands back its Undo. Give `plantId` and `taskType` together to move an entry.
 - `created_at` stays empty until the server has a row. Don't fill it in.
 - Adding a table: add it to `rows.ts`, `household.ts` and `storage.ts`, and raise `VERSION` there.
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import {
+  byDay,
   careForm,
   careItems,
   newCare,
@@ -141,4 +142,14 @@ describe('fitting the log to the household', () => {
       ['lily', '2026-12-30'],
     ]);
   });
+});
+
+it('groups a log by day, in the order it comes', () => {
+  const on = (id: string, done_on: string) => ({ id, done_on });
+  const log = [on('c', '2026-12-23'), on('b', '2026-12-23'), on('a', '2026-12-20')];
+  expect(byDay(log).map((d) => [d.day, d.entries.map((e) => e.id)])).toEqual([
+    ['2026-12-23', ['c', 'b']],
+    ['2026-12-20', ['a']],
+  ]);
+  expect(byDay([])).toEqual([]);
 });
