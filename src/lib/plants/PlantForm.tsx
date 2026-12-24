@@ -1,5 +1,5 @@
 // Add or edit a plant.
-import { plantForm, type PlantFormInput, type PlantFormValues } from '@core';
+import { plantDetailsForm, type PlantDetails, type PlantDetailsInput } from '@core';
 import { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { fieldErrors } from '@/lib/auth/validation';
@@ -13,17 +13,21 @@ import { Field } from '@/ui/Field';
 import { useSay } from '@/ui/Messages';
 import { Notice } from '@/ui/Notice';
 import { Sheet } from '@/ui/Sheet';
+import { Text } from '@/ui/Text';
+import { useTheme } from '@/theme/useTheme';
 import { SpotChoice } from './LightForm';
 
 interface Props {
   /** Leave out to add one. */
   plant?: PlantRow;
   onClose: () => void;
+  /** Offers to start from a photo. */
+  onUsePhoto?: () => void;
   onAdded?: (id: string) => void;
   onUndoAdd?: () => void;
 }
 
-const BLANK: PlantFormInput = {
+const BLANK: PlantDetailsInput = {
   name: '',
   species: '',
   location: '',
@@ -37,13 +41,25 @@ const BLANK: PlantFormInput = {
   repotted_on: '',
   has_drainage: '',
   condition: '',
+  about: '',
+  safety: '',
+  soil: '',
+  pruning: '',
 };
+/** The longer texts, which a plan drafted from a photo fills in. */
+const GUIDE = [
+  ['about', 'About this plant'],
+  ['safety', 'Children and pets'],
+  ['soil', 'Soil and repotting'],
+  ['pruning', 'Pruning'],
+] as const;
 
-export function PlantForm({ plant, onClose, onAdded, onUndoAdd }: Props) {
+export function PlantForm({ plant, onClose, onUsePhoto, onAdded, onUndoAdd }: Props) {
+  const c = useTheme();
   const store = useHousehold();
   const say = useSay();
   const water = plant && store.plansOf(plant.id).find((p) => p.task_type === 'water');
-  const [values, setValues] = useState<PlantFormInput>(() =>
+  const [values, setValues] = useState<PlantDetailsInput>(() =>
     plant
       ? {
           name: plant.name,
@@ -59,6 +75,10 @@ export function PlantForm({ plant, onClose, onAdded, onUndoAdd }: Props) {
           repotted_on: plant.repotted_on ?? '',
           has_drainage: plant.has_drainage == null ? '' : plant.has_drainage ? 'yes' : 'no',
           condition: plant.condition ?? '',
+          about: plant.about ?? '',
+          safety: plant.safety ?? '',
+          soil: plant.soil ?? '',
+          pruning: plant.pruning ?? '',
         }
       : BLANK,
   );
@@ -70,15 +90,16 @@ export function PlantForm({ plant, onClose, onAdded, onUndoAdd }: Props) {
       document.querySelector<HTMLElement>('[role=dialog] [aria-invalid=true]')?.focus();
   }, [errors]);
 
-  const set = (name: keyof PlantFormInput) => (value: string) =>
+  const set = (name: keyof PlantDetailsInput) => (value: string) =>
     setValues((v) => ({ ...v, [name]: value }));
-  const field = (name: keyof PlantFormInput) => ({
+  const field = (name: keyof PlantDetailsInput) => ({
     value: values[name],
     onChangeText: set(name),
     error: errors[name],
   });
 
-  const add = ({ winterDays, summerDays, light, ...fields }: PlantFormValues) => {
+  const add = ({ winterDays, summerDays, light, ...typed }: PlantDetails) => {
+    const { about, safety, soil, pruning, ...fields } = typed; // not asked here
     const id = store.addPlant(
       { ...fields, ...(light ? { light } : {}), condition_on: fields.condition && store.today() },
       { winterDays, summerDays },
@@ -90,7 +111,7 @@ export function PlantForm({ plant, onClose, onAdded, onUndoAdd }: Props) {
       store.removePlant(id);
     });
   };
-  const edit = (row: PlantRow, { winterDays, summerDays, ...typed }: PlantFormValues) => {
+  const edit = (row: PlantRow, { winterDays, summerDays, ...typed }: PlantDetails) => {
     const after: Partial<PlantRow> = { ...typed };
     if (typed.condition !== (row.condition ?? null))
       after.condition_on = typed.condition && store.today();
@@ -99,7 +120,9 @@ export function PlantForm({ plant, onClose, onAdded, onUndoAdd }: Props) {
       (key) => (after[key] ?? '') !== (row[key] ?? ''),
     );
     const pick = (from: Partial<PlantRow>) =>
-      Object.fromEntries(changed.map((key) => [key, from[key] ?? null]));
+      Object.fromEntries(
+        changed.map((key) => [key, from[key] ?? (GUIDE.some(([g]) => g === key) ? '' : null)]),
+      );
     const before = pick(row);
     if (changed.length) store.updatePlant(row.id, pick(after));
     const days =
@@ -115,7 +138,7 @@ export function PlantForm({ plant, onClose, onAdded, onUndoAdd }: Props) {
     });
   };
   const save = () => {
-    const checked = plantForm(store.today()).safeParse(values);
+    const checked = plantDetailsForm(store.today()).safeParse(values);
     setErrors(checked.success ? {} : fieldErrors(checked.error));
     if (!checked.success) return;
     if (plant) edit(plant, checked.data);
@@ -132,6 +155,14 @@ export function PlantForm({ plant, onClose, onAdded, onUndoAdd }: Props) {
 
   return (
     <Sheet title={plant ? 'Edit plant' : 'Add plant'} onClose={onClose}>
+      {onUsePhoto && (
+        <View style={{ gap: space.xs }}>
+          <Button kind="standard" icon="leaf" label="Use a photo" onPress={onUsePhoto} />
+          <Text style={{ color: c.muted }}>
+            Sabza suggests which plant it is and drafts its care plan. Or fill it in yourself:
+          </Text>
+        </View>
+      )}
       <Field label="Name" autoComplete="off" autoFocus {...field('name')} />
       <Field label="Type" hint="Such as golden pothos" autoComplete="off" {...field('species')} />
       <Field label="Place" hint="Such as living room" autoComplete="off" {...field('location')} />
@@ -180,6 +211,8 @@ export function PlantForm({ plant, onClose, onAdded, onUndoAdd }: Props) {
       />
       <DateField label="Last repotted" max={store.today()} {...field('repotted_on')} />
       <Field label="Notes" multiline {...field('notes')} />
+      {plant &&
+        GUIDE.map(([key, label]) => <Field key={key} label={label} multiline {...field(key)} />)}
       {Object.keys(errors).length > 0 && (
         <Notice problem>Some details need fixing. See the notes above.</Notice>
       )}

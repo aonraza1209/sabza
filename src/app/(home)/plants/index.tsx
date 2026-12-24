@@ -3,8 +3,9 @@ import { Link, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { ImportLog } from '@/lib/care/ImportLog';
-import { useHousehold } from '@/lib/data/HouseholdProvider';
+import { useHousehold, useUserId } from '@/lib/data/HouseholdProvider';
 import type { PlantRow } from '@/lib/data/rows';
+import { AddFromPhoto } from '@/lib/plants/AddFromPhoto';
 import { ImportPlants } from '@/lib/plants/ImportPlants';
 import { PlantForm } from '@/lib/plants/PlantForm';
 import { PhotoGrid, PhotoTile, tileLine } from '@/lib/plants/PhotoTile';
@@ -35,7 +36,8 @@ export default function Plants() {
   const care = useSelector(() => store.care());
   const [search, setSearch] = useState('');
   const [archived, setArchived] = useState(false);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState<'form' | 'photo' | null>(null);
+  const userId = useUserId();
 
   const anyArchived = plants.some((p) => p.archived_at);
   const inArchive = archived && anyArchived;
@@ -71,7 +73,7 @@ export default function Plants() {
                 <Field hideLabel placeholder="Search" {...find} />
               </View>
             ) : (
-              <Button kind="lime" icon="plus" label="Add plant" onPress={() => setAdding(true)} />
+              <Button kind="lime" icon="plus" label="Add plant" onPress={() => setAdding('form')} />
             )
           }
         >
@@ -100,7 +102,7 @@ export default function Plants() {
           plants={shown}
           across={photosAcross(width, shown.length + SMALL_PHOTOS)}
           tile={(plant) => <SmallCard plant={plant} check={checkOf(plant)} />}
-          after={!wanted && !inArchive && <AddTile onPress={() => setAdding(true)} />}
+          after={!wanted && !inArchive && <AddTile onPress={() => setAdding('form')} />}
         />
       ) : shown.length > 0 ? (
         <View role="list" style={styles.grid}>
@@ -133,9 +135,18 @@ export default function Plants() {
           {plants.length > 0 && <ImportLog />}
         </View>
       )}
-      {adding && (
+      {adding === 'form' && (
         <PlantForm
-          onClose={() => setAdding(false)}
+          onClose={() => setAdding(null)}
+          onUsePhoto={() => setAdding('photo')}
+          onAdded={(id) => router.push(`/plants/${id}`)}
+          onUndoAdd={() => router.replace('/plants')}
+        />
+      )}
+      {adding === 'photo' && (
+        <AddFromPhoto
+          userId={userId}
+          onClose={() => setAdding(null)}
           onAdded={(id) => router.push(`/plants/${id}`)}
           onUndoAdd={() => router.replace('/plants')}
         />

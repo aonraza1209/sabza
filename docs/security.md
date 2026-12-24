@@ -18,6 +18,7 @@ The offensive companion is `docs/SECURITY_TESTING.md`. CI proves these on every 
 | memberships                                              | own household's | —                          | add, change, remove members |
 | plants, fertilisers, care_plans, plant_jobs, care_events | own household's | own household's            | —                           |
 | plant_questions                                          | own household's | delete only (`deleted_at`) | —                           |
+| ai_drafts                                                | own household's | —                          | —                           |
 | ai_access                                                | own household's | —                          | —                           |
 | plant-photos (storage)                                   | own household's | add only                   | —                           |
 
@@ -38,7 +39,10 @@ No table allows hard deletes, and the signed-out role has no table rights.
 - `ask-plant` checks the login, then `start_question` checks the household and its monthly limit and sets money aside, and only then is the AI asked. `finish_question` puts in the real cost. Only the service role can call these two.
 - A household can ask only with a row in `ai_access`. Until step 6b, that is one household. The $5 limit on the Anthropic workspace is the backstop.
 - Answers are checked with `readAnswer` on the server and again in the app, and shown as plain text. They only ever offer changes.
-- The app shows a notice about where the data goes before the first question on each device.
+- `new-plant` works the same way with `start_draft` and `finish_draft`. Both functions share one monthly limit (`ai_spent`).
+- The Pl@ntNet key is the secret `PLANTNET_API_KEY`. It goes in the address of the request, so that address is never logged. Leave "expose my API key" off at Pl@ntNet.
+- A photo of a new plant goes to Anthropic and Pl@ntNet and isn't stored by the function. The app stores it only when the plant is added.
+- The app shows a notice about where the data goes before the first question, and before the first photo of a new plant, on each device.
 - No question, answer or key is written to the function's log.
 
 ## Auth

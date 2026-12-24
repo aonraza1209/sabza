@@ -46,6 +46,8 @@ export function factsAbout(facts: PlantFacts, today: string): string {
     ...line('Watering rule', waterRule(plant)),
     ...line('Repotted before the log began', plant.repotted_on),
     ...line('Notes', plant.notes),
+    ...line('Soil and repotting', plant.soil),
+    ...line('Pruning', plant.pruning),
     ...list(
       'Care schedule:',
       plans.map((p) => {

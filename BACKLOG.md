@@ -1,6 +1,6 @@
 # Backlog
 
-What Aon asked for on 2026-12-23, in the order given. Tick steps in BUILD.md; keep the detail here. Items 1 to 4 are built.
+What Aon asked for on 2026-12-23, in the order given. Tick steps in BUILD.md; keep the detail here. All five are built.
 
 ## Build order
 
@@ -136,6 +136,10 @@ Our own choices, not the sources':
 **Done when:** a question with a photo gets a useful answer on a phone, the limit stops further questions politely, and tests cover a bad answer, no connection and the limit.
 
 ## 5. Add a plant from a photo (7i)
+
+**Built.** Add plant, then "Use a photo". Needs migration `0010_new_plant.sql`, the `new-plant` Edge Function and the secret `PLANTNET_API_KEY`; without that key it works, but names go without a second check. Two requests to Claude for each plant, roughly 5 to 7 US cents together. Still to do: try real photos, and measure the real cost.
+
+Our own choices: watering, soil, pruning and the description always come from the AI, because Sabza has no tables for them. A photo is stored only when the plant is added.
 
 **Build**
 

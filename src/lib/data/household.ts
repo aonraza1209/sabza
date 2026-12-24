@@ -19,7 +19,7 @@ import {
   type TaskType,
 } from '@core';
 import type { PhotoStore } from './photos';
-import { askPlant } from './questions';
+import { askPlant, draftPlan, identifyPlant, type NewPlantAsk } from './questions';
 import { collection, packLists, unpackLists, type SaveRefusedError } from './sync';
 import type {
   CareEventRow,
@@ -35,7 +35,7 @@ import type {
 type PlantFields = Partial<
   Omit<PlantRow, 'id' | 'org_id' | 'created_at' | 'updated_at' | 'deleted_at' | 'created_by'>
 >;
-/** Changes to the schedule a new plant starts with. */
+/** Changes to the schedule a new plant starts with. Null leaves the task out. */
 export type PlanChanges = Partial<
   Record<
     TaskType,
@@ -43,8 +43,10 @@ export type PlanChanges = Partial<
       summerDays?: number | undefined;
       winterDays?: number | undefined;
       startOn?: string | undefined;
+      activeMonths?: number[] | undefined;
       boost?: { days: number; until: string } | undefined;
-    }
+      feeding?: Pick<PlanFields, 'fertiliser_id' | 'feed_strength' | 'feed_tip'> | undefined;
+    } | null
   >
 >;
 /** What the schedule editor can change. */
@@ -232,16 +234,18 @@ export function openHousehold(options: HouseholdOptions) {
       const plantId = add('plants', { sort_order: last + 1, ...fields });
       for (const p of defaultPlans(today(), water, fields.species)) {
         const own = changes[p.taskType];
+        if (own === null) continue;
         add('care_plans', {
           plant_id: plantId,
           task_type: p.taskType,
           summer_days: own?.summerDays ?? p.summerDays,
           winter_days: own?.winterDays ?? p.winterDays,
           start_on: own?.startOn ?? p.startOn,
-          active_months: p.activeMonths,
+          active_months: own?.activeMonths ?? p.activeMonths,
           ...('feeding' in p && p.feeding
             ? { feed_strength: p.feeding.strength, feed_tip: p.feeding.tip }
             : {}),
+          ...own?.feeding,
           ...(own?.boost ? { boost_days: own.boost.days, boost_until: own.boost.until } : {}),
         });
       }
@@ -295,6 +299,10 @@ export function openHousehold(options: HouseholdOptions) {
       if (!problem) void syncState(tables.plant_questions).sync();
       return problem;
     },
+    /** Names the plant in a photo. Like `ask`, trying again with the same id never costs twice. */
+    identifyPlant: (request: NewPlantAsk<'identify'>) => identifyPlant(client, orgId, request),
+    /** Drafts a care plan. Nothing is saved until the person approves it with `addPlant`. */
+    draftPlan: (request: NewPlantAsk<'plan'>) => draftPlan(client, orgId, request),
     removeQuestion: (id: string) => change('plant_questions', id, { deleted_at: stamp() }),
     restoreQuestion: (id: string) => change('plant_questions', id, { deleted_at: null }),
 

@@ -29,6 +29,12 @@ export interface PlantRow extends Shared {
   light_lowest: LightLevel | null;
   light_strongest: LightLevel | null;
   light_tip: string;
+  about: string;
+  /** Harm to children and pets. */
+  safety: string;
+  /** The mix, and when to repot. */
+  soil: string;
+  pruning: string;
   repotted_on: string | null;
   main_photo_path: string | null;
   sort_order: number;

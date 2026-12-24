@@ -19,11 +19,12 @@ Full plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY. Details: `docs/RUL
 - Shorter phone screens: Today as a photo board, a Schedule tab, compact Plants and plant pages
 - Care log: every plant's history, on its own tab and on the plant's page, with entries that can be changed or deleted
 - Ask about a plant, with a photo: answered by Claude, with a monthly limit kept on the server
+- Add a plant from a photo: named by Claude, checked by Pl@ntNet, with a drafted care plan to approve
 - The Frosted look, with a placeholder logo (`src/ui/Logo.tsx`) and the aonbuilds footer
 
 ### Next action
 
-Step 7i, Add a plant from a photo. It reuses the AI service from 7h, and needs a Pl@ntNet key as the Edge Function secret `PLANTNET_API_KEY`.
+Step 7e, the rest of Schedule ("then other care"), then step 8, Settings and household members.
 
 ### Remaining steps
 
@@ -44,6 +45,7 @@ See BUILD.md for the list, and `BACKLOG.md` for the build order and details of t
 | App name is Sabza; the folder stays `C:\Projects\plant-care`                  | "Greenery" in Urdu and Persian; chosen before the first commit                                                                                    | Plant Care                                |
 | The look is "Frosted", from mock-up A; the logo is a placeholder              | Aon chose it on 2026-12-23 and will supply a proper logo later                                                                                    | Gabarito, Figtree and the side rail       |
 | Questions are answered by Claude Opus 5.6, at most $5 a month                 | Aon agreed on 2026-12-24. One service can answer questions and draft care plans                                                                   | —                                         |
+| Plant names get a second check from Pl@ntNet, and share the $5 a month        | Aon agreed on 2026-12-24. Pl@ntNet is free up to 500 a day and names plants only                                                                  | —                                         |
 | "Ask" sits beside Watered and Still wet, with a speech-bubble icon on desktop | It is about the plant in front of you, and a sixth segment doesn't fit a phone                                                                    | Not in the mock-ups                       |
 | CI: Postgres 17, pinned tool versions, `overrides` for plist and parse5       | Starter settings were out of date; the overrides clear known security holes until Expo updates                                                    | Starter CI settings                       |
 | Host on Cloudflare Workers static assets                                      | Cloudflare points new projects there; `wrangler.jsonc` replaces the `_redirects` file                                                             | Cloudflare Pages                          |
@@ -71,6 +73,7 @@ See BUILD.md for the list, and `BACKLOG.md` for the build order and details of t
 - Check that the Supabase plan has room for two more projects.
 - Reference test waits for 2-3 weeks of tracker entries.
 - App icons are placeholders.
+- Closing the window before "Add plant" loses the draft, though it was paid for.
 
 ### Working files & links
 
