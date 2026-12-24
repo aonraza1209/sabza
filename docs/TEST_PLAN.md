@@ -27,3 +27,14 @@ End-to-end, at phone and desktop width, each added with its screen:
 3. `npm run e2e:real`
 
 `e2e/auth.spec.ts` covers the same screens and the error cases with a stand-in Supabase, so it runs anywhere.
+
+## The AI service
+
+`tests/integration/ask.test.ts` runs the real `ask-plant` function against a local Supabase, with a stand-in for Anthropic, so tests never cost money. Before `supabase start`, create `supabase/functions/.env` (git-ignored) with:
+
+```
+ANTHROPIC_API_KEY=stand-in
+ANTHROPIC_BASE_URL=http://host.docker.internal:54390
+```
+
+It runs with `npm run test:sync`, which also needs `SYNC_TEST_ADMIN_KEY`, the local secret key. How good real answers are is checked by hand, on the test project.

@@ -21,6 +21,10 @@ export function useHousehold(): HouseholdStore {
   return store;
 }
 
+const UserContext = createContext('');
+/** The signed-in person's id. */
+export const useUserId = () => use(UserContext);
+
 export function HouseholdProvider({
   home: { userId, orgId, timeZone },
   children,
@@ -75,5 +79,9 @@ export function HouseholdProvider({
         </Text>
       </Page>
     ) : null;
-  return <HouseholdContext value={store}>{children}</HouseholdContext>;
+  return (
+    <UserContext value={userId}>
+      <HouseholdContext value={store}>{children}</HouseholdContext>
+    </UserContext>
+  );
 }

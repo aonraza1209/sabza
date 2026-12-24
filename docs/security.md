@@ -12,12 +12,14 @@ The offensive companion is `docs/SECURITY_TESTING.md`. CI proves these on every 
 
 ## Per-table access matrix
 
-| Table                                                    | member may read | member may write | owner only                  |
-| -------------------------------------------------------- | --------------- | ---------------- | --------------------------- |
-| orgs                                                     | own household   | —                | rename, time zone           |
-| memberships                                              | own household's | —                | add, change, remove members |
-| plants, fertilisers, care_plans, plant_jobs, care_events | own household's | own household's  | —                           |
-| plant-photos (storage)                                   | own household's | add only         | —                           |
+| Table                                                    | member may read | member may write           | owner only                  |
+| -------------------------------------------------------- | --------------- | -------------------------- | --------------------------- |
+| orgs                                                     | own household   | —                          | rename, time zone           |
+| memberships                                              | own household's | —                          | add, change, remove members |
+| plants, fertilisers, care_plans, plant_jobs, care_events | own household's | own household's            | —                           |
+| plant_questions                                          | own household's | delete only (`deleted_at`) | —                           |
+| ai_access                                                | own household's | —                          | —                           |
+| plant-photos (storage)                                   | own household's | add only                   | —                           |
 
 Households are created only through `create_org()`, which makes the caller the owner. Never add a policy
 that lets users insert their own membership row: anyone could then take over any household.
@@ -29,6 +31,15 @@ No table allows hard deletes, and the signed-out role has no table rights.
 
 - Only `EXPO_PUBLIC_*` (publishable/anon keys) may reach the browser. Service-role and provider keys
   live only in Edge Function secrets / Cloudflare env. gitleaks runs in CI. Rotate anything ever committed.
+
+## The AI service
+
+- The Anthropic key is the Edge Function secret `ANTHROPIC_API_KEY`. The app never sees it.
+- `ask-plant` checks the login, then `start_question` checks the household and its monthly limit and sets money aside, and only then is the AI asked. `finish_question` puts in the real cost. Only the service role can call these two.
+- A household can ask only with a row in `ai_access`. Until step 6b, that is one household. The $5 limit on the Anthropic workspace is the backstop.
+- Answers are checked with `readAnswer` on the server and again in the app, and shown as plain text. They only ever offer changes.
+- The app shows a notice about where the data goes before the first question on each device.
+- No question, answer or key is written to the function's log.
 
 ## Auth
 

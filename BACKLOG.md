@@ -1,6 +1,6 @@
 # Backlog
 
-What Aon asked for on 2026-12-23, in the order given. Tick steps in BUILD.md; keep the detail here. Items 1 to 3 are built.
+What Aon asked for on 2026-12-23, in the order given. Tick steps in BUILD.md; keep the detail here. Items 1 to 4 are built.
 
 ## Build order
 
@@ -114,6 +114,8 @@ Our own choices, not the sources':
 **Done when:** every plant shows its light needs, and a mismatch shows a note.
 
 ## 4. Ask about a plant, with a photo (7h)
+
+**Built.** "Ask" on a plant's page. Earlier questions are on the same page (on phones, under Log). Still to do: measure the real cost of a few questions, and check the answers by hand.
 
 **Build**
 

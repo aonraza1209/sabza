@@ -80,11 +80,22 @@ export interface CareEventRow extends Shared {
   logged_at: string;
 }
 
+/** Only the server adds these. The app can delete them. */
+export interface PlantQuestionRow extends Shared {
+  plant_id: string;
+  question: string;
+  photo_path: string | null;
+  status: 'asking' | 'answered' | 'failed';
+  /** Read it with `readAnswer`: it was written by an AI. */
+  answer: unknown;
+}
+
 export interface Tables {
   plants: PlantRow;
   fertilisers: FertiliserRow;
   care_plans: CarePlanRow;
   plant_jobs: PlantJobRow;
   care_events: CareEventRow;
+  plant_questions: PlantQuestionRow;
 }
 export type TableName = keyof Tables;

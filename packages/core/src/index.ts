@@ -8,3 +8,4 @@ export * from './plantType';
 export * from './feeding';
 export * from './light';
 export * from './schedule';
+export * from './ask';

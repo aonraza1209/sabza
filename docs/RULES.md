@@ -18,3 +18,5 @@ Implemented in `packages/core/src/care.ts` and tested in `packages/core/src/__te
 14. New plants start with the feeding plan for their type (`feedingPlanFor`). Plants already here are offered it; it never applies itself.
 15. Light needs come from the plant's type (`lightNeedsFor`) unless someone set its own. They are not stored until then.
 16. A spot darker than the darkest or stronger than the strongest light a plant copes with shows a note on its page (`lightFit`). It never becomes a task.
+17. An AI answer never changes anything by itself. It can offer a job, a new interval for a task already in the schedule, or text for the notes. An offer the app couldn't save is dropped (`readAnswer`).
+18. Questions stop when the month's spending (UTC), with 0.25 dollars set aside for the next one, would pass the household's limit. Deleted questions count.

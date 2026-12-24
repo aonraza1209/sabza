@@ -20,16 +20,16 @@ export class SaveRefusedError extends Error {
 
 /**
  * Lists are kept on the device as text. The library compares and merges lists item by item, so a
- * shorter list could be left unsent, or keep its old end.
+ * shorter list could be left unsent, or keep its old end. The same goes for the parts of an answer.
  */
-const LIST_COLUMNS = ['active_months'] as const;
+const LIST_COLUMNS = ['active_months', 'answer'] as const;
 const eachList = <R extends object>(row: R, change: (value: unknown) => unknown): R => {
   const out = { ...row } as Record<string, unknown>;
   for (const key of LIST_COLUMNS) if (key in out) out[key] = change(out[key]);
   return out as R;
 };
 export const packLists = <R extends object>(row: R): R =>
-  eachList(row, (v) => (Array.isArray(v) ? JSON.stringify(v) : v));
+  eachList(row, (v) => (v !== null && typeof v === 'object' ? JSON.stringify(v) : v));
 /** Also takes rows saved on the device before lists were packed. */
 export const unpackLists = <R extends object>(row: R): R =>
   eachList(row, (v) => (typeof v === 'string' ? JSON.parse(v) : v));
@@ -160,7 +160,7 @@ export function collection<T extends TableName>(
         // The library counts every list as changed. One the person changed is packed, so a real
         // list here is an old copy, and sending it could undo another device's change.
         for (const key of LIST_COLUMNS)
-          if (Array.isArray((fields as any)[key])) delete (fields as any)[key];
+          if (typeof (fields as any)[key] === 'object') delete (fields as any)[key];
         // A change can point at a new row too, such as a fertiliser added a moment ago.
         const res: Result =
           (await waitForParents(fields as Tables[T])) === 'missing'

@@ -6,8 +6,15 @@ import {
 import type { TableName } from './rows';
 
 // Raise this when a table is added, so existing devices create it.
-const VERSION = 2;
-const TABLES: TableName[] = ['plants', 'fertilisers', 'care_plans', 'plant_jobs', 'care_events'];
+const VERSION = 3;
+const TABLES: TableName[] = [
+  'plants',
+  'fertilisers',
+  'care_plans',
+  'plant_jobs',
+  'care_events',
+  'plant_questions',
+];
 
 export function deviceStorage(userId: string, orgId: string): ObservablePersistIndexedDB {
   return observablePersistIndexedDB({
