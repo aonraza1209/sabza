@@ -26,12 +26,12 @@ export function Hero({
     <View
       style={{
         backgroundColor: brand.deep,
-        paddingTop: insets.top + bar.height + (wide ? 44 : 20),
-        paddingBottom: wide ? space.xl : space.lg,
+        paddingTop: insets.top + bar.height + (wide ? 44 : space.md),
+        paddingBottom: wide ? space.xl : space.md,
       }}
     >
       <View style={[styles.head, { paddingHorizontal: side }]}>
-        <View style={{ flex: 1, minWidth: 0, gap: space.sm }}>
+        <View style={{ flex: 1, minWidth: 0, gap: wide ? space.sm : space.xs }}>
           <Heading style={{ color: brand.onDeep }}>{title}</Heading>
           {intro && <Text style={{ color: brand.onDeepMuted }}>{intro}</Text>}
         </View>

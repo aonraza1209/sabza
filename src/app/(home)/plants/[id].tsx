@@ -20,8 +20,11 @@ import { Button } from '@/ui/Button';
 import { Icon } from '@/ui/Icon';
 import { useSay } from '@/ui/Messages';
 import { Page } from '@/ui/Page';
+import { Segments } from '@/ui/Segments';
 import { Heading, Text } from '@/ui/Text';
 
+/** On phones the lower half shows one of these at a time. */
+type Part = 'jobs' | 'schedule' | 'details';
 const CONDITION = { good: 'Good', fair: 'Fair', poor: 'Poor' } as const;
 
 export default function PlantScreen() {
@@ -63,6 +66,7 @@ function Details({ plant }: { plant: PlantRow }) {
   const [logging, setLogging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [watered, setWatered] = useState(false);
+  const [part, setPart] = useState<Part>(jobs.length || plant.notes ? 'jobs' : 'schedule');
   const still = useStill();
   const logCare = useLogCare();
   const today = useToday();
@@ -98,103 +102,167 @@ function Details({ plant }: { plant: PlantRow }) {
       : []),
   ];
 
-  return (
-    <View style={wide ? styles.beside : { gap: space.lg }}>
-      <View style={[{ gap: space.sm }, wide && styles.picture]}>
-        <PlantPhoto plant={plant} alt={plant.name} ratio={wide ? 4 / 5 : 1.3} corners={radius.lg} />
-        <Button
-          kind="standard"
-          label={plant.main_photo_path ? 'Change photo' : 'Add photo'}
-          busy={busy}
-          onPress={() => void changePhoto()}
-        />
+  const name = (
+    <View style={{ gap: space.xs, flexShrink: 1 }}>
+      <Heading style={!wide && { fontSize: 26, lineHeight: 29 }}>{plant.name}</Heading>
+      {!!(plant.species || plant.pot) && (
+        <Text style={{ color: c.muted }}>
+          {[plant.species, plant.pot].filter(Boolean).join(' · ')}
+        </Text>
+      )}
+      {plant.condition && (
+        <View style={styles.condition}>
+          <Icon name={good ? 'check' : 'warn'} color={good ? c.primary : c.warning} />
+          <Text strong style={{ color: good ? c.primary : c.warning, flexShrink: 1 }}>
+            {CONDITION[plant.condition]} condition
+            {plant.condition_on ? `, ${formatDay(plant.condition_on, today)}` : ''}
+          </Text>
+        </View>
+      )}
+    </View>
+  );
+  const notes = !!plant.notes && <Text>{plant.notes}</Text>;
+  const next = (
+    <View style={[styles.next, { backgroundColor: c.surface }]}>
+      <Heading level={2} style={check?.late ? { color: c.danger } : undefined}>
+        {plant.archived_at ? 'Archived' : (check?.text ?? 'No soil check set')}
+      </Heading>
+      {!plant.archived_at && (
+        <View style={styles.actions}>
+          {water && (
+            <>
+              <Button
+                icon="drop"
+                label="Watered"
+                done={watered}
+                onPress={() => giveWater(water.id)}
+              />
+              <Button
+                kind="standard"
+                label="Still wet"
+                onPress={() =>
+                  logCare({ plantId: plant.id, planId: water.id, outcome: 'still_wet' })
+                }
+              />
+            </>
+          )}
+          {/* On phones, Log care at the top of the screen does the same for this plant. */}
+          {wide && (
+            <Button kind="standard" label="Log other care" onPress={() => setLogging(true)} />
+          )}
+        </View>
+      )}
+    </View>
+  );
+  const jobRows = jobs.map((job) => (
+    <View key={job.id} style={[styles.job, { borderColor: c.line }]}>
+      <Text style={{ flex: 1, minWidth: 0 }}>{job.label}</Text>
+      <Button
+        kind="standard"
+        icon="check"
+        label="Done"
+        about={job.label}
+        onPress={() => logCare({ plantId: plant.id, jobId: job.id })}
+      />
+    </View>
+  ));
+  const details = (
+    <View style={{ gap: space.sm }}>
+      <View style={styles.title}>
+        <Heading level={2}>Details</Heading>
+        <Button kind="text" label="Edit" onPress={() => setEditing(true)} />
       </View>
-      <View style={[{ gap: space.lg }, wide && { flex: 1, minWidth: 0 }]}>
+      {facts.map(([fact, value]) => (
+        <View key={fact} style={styles.fact}>
+          <Text style={{ color: c.muted, width: 130 }}>{fact}</Text>
+          <Text style={{ flex: 1 }}>{value}</Text>
+        </View>
+      ))}
+    </View>
+  );
+  const photoButton = (
+    <Button
+      kind="standard"
+      label={plant.main_photo_path ? 'Change photo' : 'Add photo'}
+      busy={busy}
+      onPress={() => void changePhoto()}
+    />
+  );
+  const forms = (
+    <>
+      {logging && <LogCareForm plantId={plant.id} onClose={() => setLogging(false)} />}
+      {editing && <PlantForm plant={plant} onClose={() => setEditing(false)} />}
+    </>
+  );
+
+  if (!wide)
+    return (
+      <View style={{ gap: space.md }}>
+        <View style={styles.who}>
+          <View style={{ width: 104 }}>
+            <PlantPhoto plant={plant} alt={plant.name} ratio={1} corners={radius.lg} />
+          </View>
+          {name}
+        </View>
+        {next}
+        <Segments<Part>
+          label="Show"
+          options={[
+            ['jobs', jobs.length ? `Jobs ${jobs.length}` : 'Jobs'],
+            ['schedule', 'Schedule'],
+            ['details', 'Details'],
+          ]}
+          value={part}
+          onChange={setPart}
+        />
+        {part === 'jobs' && (
+          <View style={{ gap: space.sm }}>
+            {notes}
+            {jobRows}
+            {!jobs.length && <Text style={{ color: c.muted }}>No one-off jobs to do.</Text>}
+          </View>
+        )}
+        {part === 'schedule' && <CareSchedule plant={plant} today={today} />}
+        {part === 'details' && (
+          <>
+            {details}
+            {photoButton}
+          </>
+        )}
+        {forms}
+      </View>
+    );
+
+  return (
+    <View style={styles.beside}>
+      <View style={styles.picture}>
+        <PlantPhoto plant={plant} alt={plant.name} ratio={4 / 5} corners={radius.lg} />
+        {photoButton}
+      </View>
+      <View style={{ gap: space.lg, flex: 1, minWidth: 0 }}>
         <View style={{ gap: space.xs }}>
-          <Heading>{plant.name}</Heading>
-          {!!(plant.species || plant.pot) && (
-            <Text style={{ color: c.muted }}>
-              {[plant.species, plant.pot].filter(Boolean).join(' · ')}
-            </Text>
-          )}
-          {plant.condition && (
-            <View style={styles.condition}>
-              <Icon name={good ? 'check' : 'warn'} color={good ? c.primary : c.warning} />
-              <Text strong style={{ color: good ? c.primary : c.warning }}>
-                {CONDITION[plant.condition]} condition
-                {plant.condition_on ? `, ${formatDay(plant.condition_on, today)}` : ''}
-              </Text>
-            </View>
-          )}
-          {!!plant.notes && <Text>{plant.notes}</Text>}
+          {name}
+          {notes}
         </View>
-        <View style={[styles.next, { backgroundColor: c.surface }]}>
-          <Heading level={2} style={check?.late ? { color: c.danger } : undefined}>
-            {plant.archived_at ? 'Archived' : (check?.text ?? 'No soil check set')}
-          </Heading>
-          {!plant.archived_at && (
-            <View style={styles.actions}>
-              {water && (
-                <>
-                  <Button
-                    icon="drop"
-                    label="Watered"
-                    done={watered}
-                    onPress={() => giveWater(water.id)}
-                  />
-                  <Button
-                    kind="standard"
-                    label="Still wet"
-                    onPress={() =>
-                      logCare({ plantId: plant.id, planId: water.id, outcome: 'still_wet' })
-                    }
-                  />
-                </>
-              )}
-              <Button kind="standard" label="Log other care" onPress={() => setLogging(true)} />
-            </View>
-          )}
-        </View>
+        {next}
         {jobs.length > 0 && (
           <View style={{ gap: space.sm }}>
             <Heading level={2}>To do first</Heading>
-            {jobs.map((job) => (
-              <View key={job.id} style={[styles.job, { borderColor: c.line }]}>
-                <Text style={{ flex: 1, minWidth: 0 }}>{job.label}</Text>
-                <Button
-                  kind="standard"
-                  icon="check"
-                  label="Done"
-                  about={job.label}
-                  onPress={() => logCare({ plantId: plant.id, jobId: job.id })}
-                />
-              </View>
-            ))}
+            {jobRows}
           </View>
         )}
         <CareSchedule plant={plant} today={today} />
-        <View style={{ gap: space.sm }}>
-          <View style={styles.title}>
-            <Heading level={2}>Details</Heading>
-            <Button kind="text" label="Edit" onPress={() => setEditing(true)} />
-          </View>
-          {facts.map(([name, value]) => (
-            <View key={name} style={styles.fact}>
-              <Text style={{ color: c.muted, width: 130 }}>{name}</Text>
-              <Text style={{ flex: 1 }}>{value}</Text>
-            </View>
-          ))}
-        </View>
+        {details}
       </View>
-      {logging && <LogCareForm plantId={plant.id} onClose={() => setLogging(false)} />}
-      {editing && <PlantForm plant={plant} onClose={() => setEditing(false)} />}
+      {forms}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   beside: { flexDirection: 'row', gap: 48, alignItems: 'flex-start' },
-  picture: { width: '36%', maxWidth: 380 },
+  picture: { width: '36%', maxWidth: 380, gap: space.sm },
+  who: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   condition: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   next: { borderRadius: radius.md, padding: space.md, gap: space.md },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },

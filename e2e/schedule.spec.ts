@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { FakeSupabase } from './support/fakeSupabase';
-import { accessible, button, fits, title } from './support/page';
+import { accessible, button, fits, onPhone, tile, title } from './support/page';
 
 const EMAIL = 'aon@example.com';
 const PASSWORD = 'pothos-ivy-lily';
@@ -89,13 +89,27 @@ test('Today and Log care say what to mix and how much to give', async ({ page })
   await open(page, '2027-03-01T08:00:00Z');
   await page.getByRole('navigation').getByRole('link', { name: /Today/ }).click();
   const mix = 'Mix 1.25 ml of GreenGrow into 1 litre of water. Give about 300 ml, on damp soil.';
+  // On phones the jobs are behind the plant's photo.
+  const openJobs = async () => {
+    if (!onPhone(page)) return;
+    await page.getByRole('button', { name: /^Other jobs/ }).click();
+    await tile(page, 'Lily').click();
+    await expect(page.getByRole('dialog', { name: 'Lily' })).toContainText('Clean leaves');
+  };
+  await openJobs();
   await expect(page.getByRole('listitem').filter({ hasText: mix })).toBeVisible();
+  if (onPhone(page)) await button(page, 'Close this window').click();
   await button(page, 'Log care').click();
   await page.getByLabel('What you did').selectOption('Fertilise');
   await expect(page.getByRole('dialog').getByText(mix)).toBeVisible();
   await button(page, 'Save').click();
   await expect(page.getByText('Lily: fertilise done')).toBeVisible();
+  if (onPhone(page)) {
+    await tile(page, 'Lily').click();
+    await expect(page.getByRole('dialog', { name: 'Lily' })).toContainText('Clean leaves');
+  }
   await expect(page.getByRole('listitem').filter({ hasText: mix })).toBeHidden();
+  if (onPhone(page)) await button(page, 'Close this window').click();
   await page.getByRole('navigation').getByRole('link', { name: 'Plants' }).click();
   await expect(title(page, 'Plants')).toBeVisible();
   await page.getByRole('link', { name: /Lily/ }).click();
@@ -147,7 +161,7 @@ test('a task of your own: add it, log it, remove it', async ({ page }) => {
   await expect(page.getByText('Curly ivy: turn the pot added')).toBeVisible();
   await expect(schedule(page, 'Turn the pot: today')).toBeVisible();
 
-  await button(page, 'Log other care').click();
+  await button(page, onPhone(page) ? 'Log care' : 'Log other care').click();
   await page.getByLabel('What you did').selectOption('Turn the pot');
   await button(page, 'Save').click();
   await expect(page.getByText('Curly ivy: turn the pot done')).toBeVisible();
@@ -178,4 +192,19 @@ test('a feeding plan the server refuses is undone completely', async ({ page }) 
   await expect(page.getByText('A change couldn’t be saved, so it was undone.')).toBeVisible();
   await expect(schedule(page, 'Fertilise')).toContainText('Every 30 days, March to October');
   await expect(button(page, 'Use this feeding plan')).toBeVisible();
+});
+
+test('the Schedule tab shows the days ahead', async ({ page }) => {
+  await open(page);
+  const tab = page.getByRole('navigation').getByRole('link', { name: 'Schedule' });
+  await tab.click();
+  await expect(page.getByText('Add a plant to see its care in the days ahead.')).toBeVisible();
+  plant('ivy', 'Curly ivy', 'English ivy');
+  await page.reload();
+  await expect(title(page, onPhone(page) ? 'Next 7 days' : 'Next 21 days')).toBeVisible();
+  await expect(tab).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('main')).toContainText('Curly ivy');
+  await expect(page.getByText('Soil check, estimate')).toBeVisible();
+  await accessible(page);
+  await fits(page);
 });

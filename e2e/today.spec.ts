@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { FakeSupabase } from './support/fakeSupabase';
-import { accessible, button, fits, title } from './support/page';
+import { accessible, button, check, fits, onPhone, title, toCheck } from './support/page';
 
 const EMAIL = 'aon@example.com';
 const PASSWORD = 'pothos-ivy-lily';
@@ -38,51 +38,54 @@ test.beforeEach(async ({ page }) => {
   fake.households.set(EMAIL, { id: 'home-1', name: 'Our home' });
 });
 
-test('mark care done in one tap, see the next date, and undo', async ({ page }) => {
-  plant('ivy', 'Curly ivy');
-  plant('lily', 'Peace lily', { condition: 'fair', notes: 'Brown tips.' });
-  event('lily', '2026-12-14');
-  plan('ivy', 'clean', { start_on: '2026-12-23' });
-  row('plant_jobs', { id: 'job', plant_id: 'ivy', label: 'Check for mites' });
-  await logIn(page);
+test.describe('the task list on wider screens', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+  test('mark care done in one tap, see the next date, and undo', async ({ page }) => {
+    plant('ivy', 'Curly ivy');
+    plant('lily', 'Peace lily', { condition: 'fair', notes: 'Brown tips.' });
+    event('lily', '2026-12-14');
+    plan('ivy', 'clean', { start_on: '2026-12-23' });
+    row('plant_jobs', { id: 'job', plant_id: 'ivy', label: 'Check for mites' });
+    await logIn(page);
 
-  await expect(title(page, 'Check the soil of 2 plants today')).toBeVisible();
-  await expect(page.getByText('Wed 23 Dec, plus 2 other jobs, 1 late')).toBeVisible();
-  await expect(page.getByRole('link', { name: /^Today ?4$/ })).toBeVisible();
-  await expect(task(page, 'Peace lily')).toContainText('Last watered 9 days ago');
-  await expect(task(page, 'Peace lily')).toContainText('2 days late');
-  await expect(page.getByText('Fair condition. Brown tips.')).toBeVisible();
-  await accessible(page);
-  await fits(page);
+    await expect(toCheck(page, 2)).toBeVisible();
+    await expect(page.getByText('Wed 23 Dec, plus 2 other jobs, 1 late')).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Today ?4$/ })).toBeVisible();
+    await expect(task(page, 'Peace lily')).toContainText('Last watered 9 days ago');
+    await expect(task(page, 'Peace lily')).toContainText('2 days late');
+    await expect(page.getByText('Fair condition. Brown tips.')).toBeVisible();
+    await accessible(page);
+    await fits(page);
 
-  await button(page, 'Watering').click();
-  await expect(page.getByRole('listitem')).toHaveCount(2);
-  await button(page, 'Everything').click();
+    await button(page, 'Watering').click();
+    await expect(page.getByRole('listitem')).toHaveCount(2);
+    await button(page, 'Everything').click();
 
-  await button(page, 'Watered, Peace lily').click();
-  await expect(page.getByText('Peace lily watered. Next check 30 Dec')).toBeVisible();
-  await expect(title(page, 'Check the soil of 1 plant today')).toBeVisible();
-  await expect.poll(() => log().length).toBe(2);
-  await button(page, 'Undo').click();
-  await expect(title(page, 'Check the soil of 2 plants today')).toBeVisible();
-  await expect.poll(() => log().length).toBe(1);
+    await button(page, 'Watered, Peace lily').click();
+    await expect(page.getByText('Peace lily watered. Next check 30 Dec')).toBeVisible();
+    await expect(toCheck(page, 1)).toBeVisible();
+    await expect.poll(() => log().length).toBe(2);
+    await button(page, 'Undo').click();
+    await expect(toCheck(page, 2)).toBeVisible();
+    await expect.poll(() => log().length).toBe(1);
 
-  await button(page, 'Watered, Peace lily').click();
-  await button(page, 'Still wet, Curly ivy').click();
-  await expect(page.getByText('Curly ivy: check again in 2 days')).toBeVisible();
-  await expect(title(page, '2 jobs to do today')).toBeVisible();
-  await button(page, 'Done, Check for mites, Curly ivy').click();
-  await button(page, 'Skip, Clean leaves, Curly ivy').click();
-  await expect(title(page, 'All your plants are looked after today')).toBeVisible();
-  await expect(page.getByText('Next is Curly ivy: soil check in 2 days.')).toBeVisible();
-  await expect
-    .poll(() =>
-      log()
-        .map((e) => `${e.task_type} ${e.outcome}`)
-        .sort(),
-    )
-    .toEqual(['clean skipped', 'job done', 'water done', 'water done', 'water still_wet']);
-  await accessible(page);
+    await button(page, 'Watered, Peace lily').click();
+    await button(page, 'Still wet, Curly ivy').click();
+    await expect(page.getByText('Curly ivy: check again in 2 days')).toBeVisible();
+    await expect(title(page, '2 jobs to do today')).toBeVisible();
+    await button(page, 'Done, Check for mites, Curly ivy').click();
+    await button(page, 'Skip, Clean leaves, Curly ivy').click();
+    await expect(title(page, 'All your plants are looked after today')).toBeVisible();
+    await expect(page.getByText('Next is Curly ivy: soil check in 2 days.')).toBeVisible();
+    await expect
+      .poll(() =>
+        log()
+          .map((e) => `${e.task_type} ${e.outcome}`)
+          .sort(),
+      )
+      .toEqual(['clean skipped', 'job done', 'water done', 'water done', 'water still_wet']);
+    await accessible(page);
+  });
 });
 
 test('the list moves on when the day changes', async ({ page }) => {
@@ -93,7 +96,7 @@ test('the list moves on when the day changes', async ({ page }) => {
   await expect(title(page, 'All your plants are looked after today')).toBeVisible();
   await page.clock.setFixedTime('2026-12-24T08:00:00Z');
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await expect(title(page, 'Check the soil of 1 plant today')).toBeVisible();
+  await expect(toCheck(page, 1)).toBeVisible();
 });
 
 test('log care for an earlier day', async ({ page }) => {
@@ -145,13 +148,17 @@ test('log care from the plant’s page', async ({ page }) => {
   plant('ivy', 'Curly ivy');
   row('plant_jobs', { id: 'job', plant_id: 'ivy', label: 'Check for mites' });
   await logIn(page);
-  await main(page).getByRole('link', { name: 'Curly ivy' }).first().click();
+  await page.getByRole('navigation').getByRole('link', { name: 'Plants' }).click();
+  await main(page)
+    .getByRole('link', { name: /Curly ivy/ })
+    .click();
   await expect(title(page, 'Curly ivy')).toBeVisible();
   await button(page, 'Watered').click();
   await expect(page.getByRole('heading', { name: 'Check soil 30 Dec' })).toBeVisible();
   await button(page, 'Done, Check for mites').click();
+  await expect(button(page, 'Done, Check for mites')).toBeHidden();
   await expect(page.getByText('To do first')).toBeHidden();
-  await button(page, 'Log other care').click();
+  await button(page, onPhone(page) ? 'Log care' : 'Log other care').click();
   await expect(page.getByLabel('Plant', { exact: true })).toHaveValue('ivy');
   await accessible(page);
 });
@@ -159,11 +166,11 @@ test('log care from the plant’s page', async ({ page }) => {
 test('care logged offline is kept and sent later', async ({ page, context }) => {
   plant('ivy', 'Curly ivy');
   await logIn(page);
-  await expect(title(page, 'Check the soil of 1 plant today')).toBeVisible();
+  await expect(toCheck(page, 1)).toBeVisible();
   fake.offline = true;
   await context.setOffline(true);
   await expect(page.getByText('You’re offline.')).toBeVisible();
-  await button(page, 'Watered, Curly ivy').click();
+  await check(page, 'Curly ivy');
   await expect(title(page, 'All your plants are looked after today')).toBeVisible();
   expect(log()).toHaveLength(0);
   fake.offline = false;
@@ -182,7 +189,7 @@ test('a new device never says there are no plants before it has looked', async (
   await accessible(page);
   block = false;
   await button(page, 'Try again').click();
-  await expect(title(page, 'Check the soil of 1 plant today')).toBeVisible();
+  await expect(toCheck(page, 1)).toBeVisible();
 });
 
 test('bring over the tracker’s log, once', async ({ page }) => {
@@ -217,23 +224,28 @@ test('bring over the tracker’s log, once', async ({ page }) => {
   await expect.poll(() => log().length).toBe(0);
 });
 
-test('the row closes after the drop fills, and Undo brings it back meanwhile', async ({ page }) => {
-  plant('ivy', 'Curly ivy');
-  plant('lily', 'Peace lily');
-  await logIn(page);
-  await expect(title(page, 'Check the soil of 2 plants today')).toBeVisible();
-  const watered = button(page, 'Watered, Curly ivy');
-  await watered.click();
-  // Still there, but it can't be logged twice.
-  await expect(watered).toBeDisabled();
-  await button(page, 'Undo').click();
-  await expect(watered).toBeEnabled();
-  await expect.poll(() => log().length).toBe(0);
+test.describe('the closing row on wider screens', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+  test('the row closes after the drop fills, and Undo brings it back meanwhile', async ({
+    page,
+  }) => {
+    plant('ivy', 'Curly ivy');
+    plant('lily', 'Peace lily');
+    await logIn(page);
+    await expect(toCheck(page, 2)).toBeVisible();
+    const watered = button(page, 'Watered, Curly ivy');
+    await watered.click();
+    // Still there, but it can't be logged twice.
+    await expect(watered).toBeDisabled();
+    await button(page, 'Undo').click();
+    await expect(watered).toBeEnabled();
+    await expect.poll(() => log().length).toBe(0);
 
-  await watered.click();
-  await expect(watered).toBeHidden();
-  await expect(button(page, 'Watered, Peace lily')).toBeEnabled();
-  await expect.poll(() => log().length).toBe(1);
+    await watered.click();
+    await expect(watered).toBeHidden();
+    await expect(button(page, 'Watered, Peace lily')).toBeEnabled();
+    await expect.poll(() => log().length).toBe(1);
+  });
 });
 
 test('nothing moves with reduced motion on', async ({ page }) => {
@@ -246,7 +258,7 @@ test('nothing moves with reduced motion on', async ({ page }) => {
     page.evaluate(() => document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).length); // prettier-ignore
   expect(await moving()).toBe(0);
   await button(page, 'Close this window').click();
-  await button(page, 'Watered, Curly ivy').click();
+  await check(page, 'Curly ivy');
   expect(await moving()).toBe(0);
   await expect(title(page, 'All your plants are looked after today')).toBeVisible();
 });

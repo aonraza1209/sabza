@@ -6,22 +6,25 @@ import { useStill } from '@/theme/useMotion';
 
 /** `filled`: the drop fills first. `closing`: the row closes straight away. */
 export type Leaving = 'filled' | 'closing';
-export interface Gone {
+export interface Gone<How = Leaving> {
   item: CareItem;
   /** Where it was in the list. */
   at: number;
-  how: Leaving;
+  how: How;
 }
-export interface Row {
+export interface Row<How = Leaving> {
   item: CareItem;
-  leaving?: Leaving;
+  leaving?: How;
 }
 
 export const keyOf = (item: CareItem) => (item.kind === 'job' ? item.jobId : item.planId);
 
 /** The list, with rows that are on their way out still in their places. */
-export function withLeaving(items: readonly CareItem[], gone: readonly Gone[]): Row[] {
-  const rows: Row[] = items.map((item) => ({ item }));
+export function withLeaving<How>(
+  items: readonly CareItem[],
+  gone: readonly Gone<How>[],
+): Row<How>[] {
+  const rows: Row<How>[] = items.map((item) => ({ item }));
   const here = new Set(items.map(keyOf));
   for (const { item, at, how } of [...gone].sort((a, b) => a.at - b.at))
     // One that is due again came back with Undo.

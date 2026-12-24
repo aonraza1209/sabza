@@ -1,7 +1,7 @@
 import { expect, it } from '@jest/globals';
 import type { PlanItem } from '@core';
 import type { PlantRow } from '@/lib/data/rows';
-import { dueWords, formatToday, guidance, loggedWords } from '../words';
+import { checkedWords, dryQuestion, dueWords, formatToday, guidance, loggedWords } from '../words';
 
 const TODAY = '2026-12-23';
 const item = (
@@ -49,4 +49,14 @@ it('says what was logged and what comes next', () => {
   expect(said('water', 'still_wet')).toBe('Ivy: check again in 2 days');
   expect(said('clean', 'skipped')).toBe('Ivy: clean leaves skipped');
   expect(said('job', 'done')).toBe('Ivy: job done');
+});
+
+it('asks about the soil under each photo', () => {
+  expect(dryQuestion({ dry_to: 'top' })).toBe('Top 2–3 cm dry?');
+  expect(dryQuestion({ dry_to: 'half' })).toBe('Top half dry?');
+});
+
+it('says what was logged for several plants', () => {
+  expect(checkedWords(3, 'done')).toBe('3 plants watered');
+  expect(checkedWords(1, 'still_wet')).toBe('1 plant: check again in 2 days');
 });

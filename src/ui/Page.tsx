@@ -34,7 +34,7 @@ export function Page({ header, children }: PropsWithChildren<{ header?: ReactNod
             style={{
               gap: space.md,
               paddingHorizontal: side,
-              paddingTop: (header ? 0 : top) + (wide ? space.xl : header ? space.lg : space.md),
+              paddingTop: (header ? 0 : top) + (wide ? space.xl : space.md),
               paddingBottom: space.xl,
             }}
           >

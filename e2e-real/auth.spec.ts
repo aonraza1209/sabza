@@ -4,6 +4,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
+import { part } from '../e2e/support/page';
 
 const MAIL = process.env.MAILPIT_URL ?? 'http://127.0.0.1:54324';
 const title = (page: Page, name: string) => page.getByRole('heading', { level: 1, name });
@@ -68,6 +69,7 @@ test('sign up, confirm by email, reset the password and log in', async ({ page, 
   await other.getByLabel('Name', { exact: true }).fill('Real ivy');
   await button(other, 'Save').click();
   await expect(title(other, 'Real ivy')).toBeVisible();
+  await part(other, 'Details');
   const uploaded = other.waitForResponse(
     (r) => r.url().includes('/object/plant-photos/') && r.request().method() === 'POST',
   );
