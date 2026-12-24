@@ -149,6 +149,43 @@ test('no connection while logging in is explained', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Check your connection');
 });
 
+test('a leaked password is refused, for a new account and a reset', async ({ page }) => {
+  member();
+  fake.leaked.add('password1234');
+  await page.goto('/sign-up');
+  await page.getByRole('textbox', { name: 'Email' }).fill('new@example.com');
+  await page.getByLabel('Password', { exact: true }).fill('password1234');
+  await button(page, 'Sign up').click();
+  await expect(page.getByRole('alert')).toContainText('appeared in a data leak');
+  expect(fake.users.has('new@example.com')).toBe(false);
+
+  await openLink(page, `/new-password${fake.link(EMAIL, 'recovery')}`);
+  await page.getByLabel('New password', { exact: true }).fill('password1234');
+  await button(page, 'Save and continue').click();
+  await expect(page.getByRole('alert')).toContainText('appeared in a data leak');
+  expect(fake.users.get(EMAIL)!.password).toBe(PASSWORD);
+  // Only the start of the password's hash is sent.
+  expect(fake.leakChecks).toEqual(['E6B6A', 'E6B6A']);
+});
+
+test('someone asked to prove they are human can still log in', async ({ page }) => {
+  member();
+  fake.robots = 'ask';
+  await logIn(page);
+  await expect(page.getByRole('alert')).toContainText('Tick the box');
+  await accessible(page);
+  await button(page, 'I am human').click();
+  await button(page, 'Log in').click();
+  await expect(home(page, 'Our home')).toBeVisible();
+});
+
+test('a blocked robot check says what to do', async ({ page }) => {
+  member();
+  fake.robots = 'blocked';
+  await logIn(page);
+  await expect(page.getByRole('alert')).toContainText('Reload the page and try again');
+});
+
 test('every account screen fits, and signed-out people can’t skip the login', async ({ page }) => {
   for (const path of ['/welcome', '/log-in', '/sign-up', '/check-email', '/forgot-password']) {
     await page.goto(path);

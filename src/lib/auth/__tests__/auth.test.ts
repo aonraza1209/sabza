@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import { readEmailLink } from '../link';
+import { isListed } from '../leaked';
 import { authMessage } from '../messages';
 import { fieldErrors, logInForm, signUpForm } from '../validation';
 
@@ -30,4 +31,9 @@ it('reads links from emails', () => {
   expect(readEmailLink('#access_token=a&type=recovery')).toEqual({ type: 'recovery' });
   expect(readEmailLink('#access_token=a&type=signup')).toEqual({ type: 'other' });
   expect(readEmailLink('#error=x&error_code=otp_expired')).toEqual({ error: 'otp_expired' });
+});
+
+it('finds a password in the leaked list, and ignores padding', () => {
+  const list = 'AAA:3\r\nBBB:0\r\nCCC:12';
+  expect(['AAA', 'BBB', 'CCC', 'DDD'].map((rest) => isListed(list, rest))).toEqual([true, false, true, false]); // prettier-ignore
 });

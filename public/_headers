@@ -1,8 +1,10 @@
 # Cloudflare Workers security headers (copied into dist/ by `expo export`).
 # img-src includes Supabase for the private plant photos (signed links).
+# challenges.cloudflare.com is the robot check (Turnstile): a script and a frame.
+# api.pwnedpasswords.com says whether a new password has leaked (src/lib/auth/leaked.ts).
 # CSP: add only the origins this app really uses (Supabase project, Turnstile, Clerk) and record why.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.pwnedpasswords.com; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

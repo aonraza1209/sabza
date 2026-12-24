@@ -1,7 +1,27 @@
-// A stand-in for Supabase, so these tests run anywhere. e2e-real/ checks the real one.
+// Stand-ins for Supabase, the robot check and the leaked-password list, so these tests run anywhere. e2e-real/ checks the real Supabase.
+import { createHash } from 'node:crypto';
 import type { Page, Route } from '@playwright/test';
 
 const HOST = 'https://placeholder.supabase.co';
+/** Cloudflare's script: tokens that work once, and a button when it asks for proof. */
+const robotScript = (ask: boolean) => `(() => {
+  let count = 0;
+  const widgets = {};
+  const pass = (w) => setTimeout(() => w.options.callback('human-' + crypto.randomUUID()), 20);
+  const run = (w) => {
+    if (!${ask}) return pass(w);
+    w.options['before-interactive-callback']();
+    const button = document.createElement('button');
+    button.textContent = 'I am human';
+    button.onclick = () => { button.remove(); w.options['after-interactive-callback'](); pass(w); };
+    w.box.replaceChildren(button);
+  };
+  window.turnstile = {
+    render(box, options) { const id = 'w' + ++count; run((widgets[id] = { box, options })); return id; },
+    reset(id) { run(widgets[id]); },
+    remove(id) { widgets[id].box.replaceChildren(); },
+  };
+})()`;
 const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
 
 export class FakeSupabase {
@@ -11,6 +31,12 @@ export class FakeSupabase {
   members = new Map<string, { id: string; email: string; role: string }[]>();
   emails: { to: string; kind: 'signup' | 'recovery' }[] = [];
   offline = false;
+  /** How the robot check behaves. Supabase refuses anything without a fresh token from it. */
+  robots: 'pass' | 'ask' | 'blocked' = 'pass';
+  private readonly usedTokens = new Set<string>();
+  /** Passwords found in data leaks, and what the app sent to find out. */
+  leaked = new Set<string>();
+  leakChecks: string[] = [];
   /** Tables whose changes are refused. */
   refuses = new Set<string>();
   /** How long a login lasts. It can't be renewed here, so a test that moves the clock needs longer. */
@@ -29,6 +55,24 @@ export class FakeSupabase {
 
   async start() {
     await this.page.route(`${HOST}/**`, (route) => this.answer(route));
+    await this.page.route('https://challenges.cloudflare.com/**', (route) =>
+      this.offline || this.robots === 'blocked'
+        ? route.abort()
+        : route.fulfill({
+            contentType: 'text/javascript',
+            body: robotScript(this.robots === 'ask'),
+          }),
+    );
+    await this.page.route('https://api.pwnedpasswords.com/range/*', (route) => {
+      const prefix = route.request().url().split('/').pop()!;
+      this.leakChecks.push(prefix);
+      const hashes = [...this.leaked].map((p) => createHash('sha1').update(p).digest('hex').toUpperCase()); // prettier-ignore
+      const found = hashes.filter((h) => h.startsWith(prefix)).map((h) => `${h.slice(5)}:42`);
+      return route.fulfill({
+        headers: { 'access-control-allow-origin': '*' },
+        body: ['0'.repeat(35) + ':7', ...found].join('\r\n'),
+      });
+    });
     return this;
   }
   /** The address a link in an email opens. */
@@ -112,6 +156,13 @@ export class FakeSupabase {
     if (table && request.method() !== 'GET' && this.refuses.has(table))
       return fail(400, 'PGRST204');
     if (table) return send(this.rows(table, request.method(), body, new URL(request.url())));
+
+    const guarded = ['/auth/v1/signup', '/auth/v1/resend', '/auth/v1/recover'].includes(path);
+    if (guarded || (path === '/auth/v1/token' && body.password)) {
+      const token = body.gotrue_meta_security?.captcha_token;
+      if (!token || this.usedTokens.has(token)) return fail(400, 'captcha_failed');
+      this.usedTokens.add(token);
+    }
 
     switch (path) {
       case '/auth/v1/signup':

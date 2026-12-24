@@ -28,6 +28,10 @@ End-to-end, at phone and desktop width, each added with its screen:
 
 `e2e/auth.spec.ts` covers the same screens and the error cases with a stand-in Supabase, so it runs anywhere.
 
+## The robot check
+
+The browser tests answer for Cloudflare and refuse a login without a fresh token, so build with any `EXPO_PUBLIC_TURNSTILE_SITE_KEY` for `npm run e2e`. The real-login tests run without one. To try the real widget, use Cloudflare's test key `1x00000000000000000000AA`.
+
 ## The AI service
 
 `ask.test.ts` and `newPlant.test.ts` in `tests/integration` run the real functions against a local Supabase, with stand-ins for Anthropic and Pl@ntNet, so tests never cost money. Before `supabase start`, create `supabase/functions/.env` (git-ignored) with:
