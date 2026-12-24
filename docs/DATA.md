@@ -15,7 +15,7 @@ Screens use `openHousehold()` from `src/lib/data/household.ts` and never call Su
 - **Logging.** `logCare` with a task type counts towards the plant's plan for that task, so its next date moves.
 - **Changing the log.** `updateEvent` sends only the fields given and hands back its Undo. Give `plantId` and `taskType` together to move an entry.
 - **Asking the AI** needs a connection. `ask` calls the `ask-plant` Edge Function, which saves the answer itself; it then arrives like any other row. The id is made on the device, so trying again after a lost connection never asks, or costs, twice.
-- **The household and its members** (`members.ts`) need a connection too, and aren't kept on the device. `setTimeZone` moves every due date at once.
+- **The household, its members and invitations** (`members.ts`, `invitations.ts`) need a connection too, and aren't kept on the device. `setTimeZone` moves every due date at once.
 - **A new plant from a photo** also needs a connection. `identifyPlant` and `draftPlan` call the `new-plant` Edge Function and hand back the result; nothing is saved until `addPlant`. They use device-made ids in the same way.
 - `created_at` stays empty until the server has a row. Don't fill it in.
 - Adding a table: add it to `rows.ts`, `household.ts` and `storage.ts`, and raise `VERSION` there.

@@ -12,10 +12,17 @@ const memberRow = z.object({
 });
 export type Member = z.output<typeof memberRow>;
 export type Role = Member['role'];
-export type MemberProblem = 'offline' | 'last_owner' | 'failed';
+export type MemberProblem =
+  | 'offline'
+  | 'last_owner'
+  | 'too_many_invitations'
+  | 'other_household'
+  | 'invitation_over'
+  | 'failed';
 
-const problemOf = (error: { message: string }, status: number): MemberProblem =>
-  isTemporary(status) ? 'offline' : error.message === 'last_owner' ? 'last_owner' : 'failed';
+const KNOWN = ['last_owner', 'too_many_invitations', 'other_household', 'invitation_over'] as const;
+export const problemOf = (error: { message: string }, status: number): MemberProblem =>
+  isTemporary(status) ? 'offline' : (KNOWN.find((k) => k === error.message) ?? 'failed');
 
 /** The people in the household, longest here first. */
 export async function listMembers(

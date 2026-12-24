@@ -5,6 +5,7 @@ import { LogOut } from '@/lib/auth/LogOut';
 import { useSession } from '@/lib/auth/session';
 import { useHousehold, useUserId } from '@/lib/data/HouseholdProvider';
 import { HouseholdSettings } from '@/lib/settings/HouseholdSettings';
+import { Invitations } from '@/lib/settings/Invitations';
 import { Members } from '@/lib/settings/Members';
 import { breakpoint, space } from '@/theme/tokens';
 import { Hero } from '@/ui/Hero';
@@ -36,6 +37,7 @@ export default function Settings() {
           problem={problem}
           reload={async () => setFound(await store.members())}
         />
+        {owner && <Invitations household={session.home.name} />}
         <LogOut />
       </View>
     </Page>

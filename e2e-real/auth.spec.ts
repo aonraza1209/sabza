@@ -118,3 +118,55 @@ test('sign up, confirm by email, reset the password and log in', async ({ page, 
     else await expect(page.getByRole('alert')).toContainText('don’t match');
   }
 });
+
+test('invite someone, who signs up from the link and joins', async ({ page, browser }) => {
+  test.setTimeout(120_000);
+  const password = 'pothos-ivy-lily-21';
+  const [owner, sam] = [`${randomUUID()}@test.local`, `${randomUUID()}@test.local`];
+  const signUp = async (p: Page, email: string) => {
+    await email$(p).fill(email);
+    await p.getByLabel('Password', { exact: true }).fill(password);
+    await button(p, 'Sign up').click();
+    await expect(title(p, 'Check your email')).toBeVisible();
+  };
+
+  await page.goto('/sign-up');
+  await signUp(page, owner);
+  await page.goto(await linkFor(owner));
+  await page.getByLabel('Household name').fill('Shared home');
+  await button(page, 'Continue').click();
+  await expect(home(page, 'Shared home')).toBeVisible();
+  await page.getByRole('navigation').getByRole('link', { name: 'Plants' }).click();
+  await button(page, 'Add plant').click();
+  await page.getByLabel('Name', { exact: true }).fill('Shared ivy');
+  await button(page, 'Save').click();
+  await expect(title(page, 'Shared ivy')).toBeVisible();
+  await page.getByRole('navigation').getByRole('link', { name: 'Today' }).click();
+  await openSettings(page);
+  await button(page, 'Invite someone').click();
+  await page.getByLabel('Who is it for?').fill('Sam');
+  await button(page, 'Make a link').click();
+  const invitation = (await page.getByText('/join?i=').textContent())!;
+
+  // Sam opens it in one browser, and the email in another.
+  const first = await (await browser.newContext()).newPage();
+  await first.goto(invitation);
+  await expect(title(first, 'Join Shared home')).toBeVisible();
+  await first.getByRole('link', { name: 'Sign up' }).click();
+  await signUp(first, sam);
+  const second = await (await browser.newContext()).newPage();
+  await second.goto(await linkFor(sam));
+  await expect(second.getByText(`You’re logged in as ${sam}.`)).toBeVisible();
+  await button(second, 'Join').click();
+  await expect(home(second, 'Shared home')).toBeVisible();
+  await second.getByRole('navigation').getByRole('link', { name: 'Plants' }).click();
+  await expect(title(second, 'Plants')).toBeVisible(); // Today lists the plant too
+  await expect(second.getByRole('link', { name: /Shared ivy/ })).toBeVisible({ timeout: 20_000 });
+
+  // The link is used up, and the owner sees them.
+  await first.goto(invitation);
+  await expect(title(first, 'This invitation has ended')).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('listitem').filter({ hasText: sam })).toContainText('Member');
+  await expect(page.getByText('Not joined yet')).toBeHidden();
+});

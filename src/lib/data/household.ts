@@ -18,6 +18,7 @@ import {
   type PlanInput,
   type TaskType,
 } from '@core';
+import { cancelInvitation, createInvitation, listInvitations } from './invitations';
 import { changeHousehold, changeRole, listMembers, removeMember, type Role } from './members';
 import type { PhotoStore } from './photos';
 import { askPlant, draftPlan, identifyPlant, type NewPlantAsk } from './questions';
@@ -352,6 +353,10 @@ export function openHousehold(options: HouseholdOptions) {
     removeMember: (memberId: string) => removeMember(client, memberId),
     changeHousehold: (fields: { name: string; timeZone: string }) =>
       changeHousehold(client, orgId, fields),
+    /** Only owners get any. */
+    invitations: () => listInvitations(client, orgId),
+    invite: (name: string) => createInvitation(client, orgId, name),
+    cancelInvitation: (id: string) => cancelInvitation(client, id),
     /** Every due date follows. */
     setTimeZone: (timeZone: string) => zone.set(timeZone),
 

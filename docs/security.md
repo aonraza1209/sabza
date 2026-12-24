@@ -12,20 +12,26 @@ The offensive companion is `docs/SECURITY_TESTING.md`. CI proves these on every 
 
 ## Per-table access matrix
 
-| Table                                                    | member may read | member may write           | owner only                   |
-| -------------------------------------------------------- | --------------- | -------------------------- | ---------------------------- |
-| orgs                                                     | own household   | —                          | name, time zone only         |
-| memberships                                              | own household's | leave                      | change roles, remove members |
-| plants, fertilisers, care_plans, plant_jobs, care_events | own household's | own household's            | —                            |
-| plant_questions                                          | own household's | delete only (`deleted_at`) | —                            |
-| ai_drafts                                                | own household's | —                          | —                            |
-| ai_access                                                | own household's | —                          | —                            |
-| plant-photos (storage)                                   | own household's | add only                   | —                            |
+| Table                                                    | member may read                             | member may write           | owner only                   |
+| -------------------------------------------------------- | ------------------------------------------- | -------------------------- | ---------------------------- |
+| orgs                                                     | own household                               | —                          | name, time zone only         |
+| memberships                                              | own household's                             | leave                      | change roles, remove members |
+| plants, fertilisers, care_plans, plant_jobs, care_events | own household's                             | own household's            | —                            |
+| plant_questions                                          | own household's                             | delete only (`deleted_at`) | —                            |
+| ai_drafts                                                | own household's                             | —                          | —                            |
+| ai_access                                                | own household's                             | —                          | —                            |
+| invitations                                              | own household's, owners, never `token_hash` | —                          | make, cancel                 |
+| plant-photos (storage)                                   | own household's                             | add only                   | —                            |
 
 Members are changed only through `set_member_role()` and `remove_member()`, which never leave a household
 without an owner. No role can write to `memberships` directly, so nobody can be added without agreeing:
-step 9's invitations need their own function. `household_members()` shows members each other's email.
+`accept_invitation()` is the only way in, and it always makes a plain member. `household_members()` shows members each other's email.
 Someone who left or was removed loses access at once; their device deletes its copy the next time it checks the login.
+
+Invitations: a link with a 244-bit token, made by an owner, for one use within 7 days. The table keeps only its
+hash, and owners can't read even that. `invitation_household()` is the one function signed-out people may call:
+it gives the household's name to whoever holds a working link. Joining gives up a household only when it has
+no plants and nobody else in it.
 
 Households are created only through `create_org()`, which makes the caller the owner. Never add a policy
 that lets users insert their own membership row: anyone could then take over any household.
