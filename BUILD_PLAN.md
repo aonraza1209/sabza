@@ -15,6 +15,7 @@ Full plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY. Details: `docs/RUL
 - Plants: list, search, add, edit, archive, photos, import from a file
 - Today: care due, one-tap logging with Undo, Log care, the days ahead, and the tracker's log by paste
 - Care schedule editor, and a fertiliser plan for each plant with amounts
+- Schedule: the days ahead for every plant, then all other care grouped by task and date
 - Light needs for each plant, and a note when its spot doesn't suit it
 - Shorter phone screens: Today as a photo board, a Schedule tab, compact Plants and plant pages
 - Care log: every plant's history, on its own tab and on the plant's page, with entries that can be changed or deleted
@@ -24,7 +25,7 @@ Full plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY. Details: `docs/RUL
 
 ### Next action
 
-Step 7e, the rest of Schedule ("then other care"), then step 8, Settings and household members.
+Step 8, Settings and household members.
 
 ### Remaining steps
 

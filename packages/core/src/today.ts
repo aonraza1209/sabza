@@ -1,5 +1,5 @@
 // What the Today screen shows: care due now, care coming up, and the days ahead.
-import { intoActiveMonth, intervalFor, type CarePlan } from './care';
+import { intoActiveMonth, intervalFor, TASK_TYPES, type CarePlan } from './care';
 import { addDays, type IsoDate } from './dates';
 import type { CareItem } from './household';
 
@@ -28,6 +28,32 @@ export function todaysCare(items: readonly CareItem[], plantOrder: readonly stri
     checks: plans.filter(isWater),
     late: plans.filter((i) => i.status === 'overdue').length,
   };
+}
+
+export interface CareGroup {
+  /** Any one of the group: they share the task, its name and the date. */
+  item: PlanItem;
+  plantIds: string[];
+}
+
+/** Every task except watering at its next date, soonest first. Plants with the same one share a group. */
+export function otherCare(items: readonly CareItem[], plantOrder: readonly string[]): CareGroup[] {
+  const place = new Map(plantOrder.map((id, i) => [id, i]));
+  const groups = new Map<string, CareGroup>();
+  for (const item of items) {
+    if (item.kind !== 'plan' || item.taskType === 'water') continue;
+    const key = [item.next.dueOn, TASK_TYPES.indexOf(item.taskType), item.label ?? ''].join(' ');
+    const group = groups.get(key) ?? { item, plantIds: [] };
+    // Two tasks of someone's own can share a name on one plant.
+    if (!group.plantIds.includes(item.plantId)) group.plantIds.push(item.plantId);
+    groups.set(key, group);
+  }
+  return [...groups]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, { item, plantIds }]) => ({
+      item,
+      plantIds: plantIds.sort((a, b) => (place.get(a) ?? 0) - (place.get(b) ?? 0)),
+    }));
 }
 
 export interface ComingCare {

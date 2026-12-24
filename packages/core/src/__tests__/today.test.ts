@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { careItems, comingCare, todaysCare, type PlanInput } from '../index';
+import { careItems, comingCare, otherCare, todaysCare, type PlanInput } from '../index';
 
 const today = '2026-12-23';
 const plan = (id: string, change: Partial<PlanInput> = {}): PlanInput => ({
@@ -42,6 +42,41 @@ describe('todaysCare', () => {
   it('looks a week ahead', () => expect(ids(day.soon)).toEqual(['ivy-clean']));
   it('counts late tasks, but not a plant that has never been watered', () =>
     expect(day.late).toBe(1));
+});
+
+describe('otherCare', () => {
+  it('groups plants by task and date, soonest first, without watering or jobs', () => {
+    const items = careItems(
+      {
+        plants: [plant('ivy'), plant('lily')],
+        plans: [
+          plan('ivy-water'),
+          plan('lily-clean', { plantId: 'lily', taskType: 'clean', startOn: '2027-01-15' }),
+          plan('ivy-clean', { taskType: 'clean', startOn: '2027-01-15' }),
+          plan('ivy-turn', { taskType: 'custom', label: 'Turn the pot', startOn: '2027-01-15' }),
+          plan('ivy-mist', { taskType: 'custom', label: 'Mist', startOn: '2027-01-15' }),
+          plan('ivy-repot', { taskType: 'repot', startOn: '2027-12-01' }),
+          plan('lily-pest', { plantId: 'lily', taskType: 'pest_check', startOn: '2026-12-20' }),
+        ],
+        jobs: [{ id: 'job', plantId: 'ivy', label: 'Tidy' }],
+        events: [],
+      },
+      today,
+    );
+    expect(
+      otherCare(items, ['ivy', 'lily']).map((g) => [
+        g.item.next.dueOn,
+        g.item.label ?? g.item.taskType,
+        ...g.plantIds,
+      ]),
+    ).toEqual([
+      ['2026-12-20', 'pest_check', 'lily'],
+      ['2027-01-15', 'clean', 'ivy', 'lily'],
+      ['2027-01-15', 'Mist', 'ivy'],
+      ['2027-01-15', 'Turn the pot', 'ivy'],
+      ['2027-12-01', 'repot', 'ivy'],
+    ]);
+  });
 });
 
 describe('comingCare', () => {
