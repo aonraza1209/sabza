@@ -9,3 +9,5 @@ export * from './feeding';
 export * from './light';
 export * from './schedule';
 export * from './ask';
+export * from './newPlant';
+export * from './draft';

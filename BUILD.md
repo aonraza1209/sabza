@@ -19,7 +19,7 @@ Details of 7b and 7f to 7i, and the order to build them: `BACKLOG.md`.
 - [x] 7f Brand refresh: aonbuilds, in green (backlog 2)
 - [x] 7g Light needs (backlog 3)
 - [x] 7h Ask about a plant, with a photo (backlog 4)
-- [ ] 7i Add a plant from a photo (backlog 5)
+- [x] 7i Add a plant from a photo (backlog 5)
 - [ ] 8 Settings and household members
 - [ ] 9 Invitations / export / delete account / privacy policy
 - [ ] 10 PWA (manifest, icons, service worker, install screen)

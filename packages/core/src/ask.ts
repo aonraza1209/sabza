@@ -1,5 +1,5 @@
 // Asking about a plant: what may be asked, how the AI's answer is checked, and what it costs.
-// Also used by supabase/functions/ask-plant, so import nothing here but Zod.
+// Also used by supabase/functions, so import nothing here but Zod.
 import { z } from 'zod';
 
 export const MAX_QUESTION = 500;
@@ -43,7 +43,7 @@ export const askRequest = z.object({
 export type AskRequest = z.output<typeof askRequest>;
 
 const SCHEDULE_TASKS = ['water', 'fertilise', 'clean', 'pest_check', 'prune', 'repot'] as const;
-const CONFIDENCE = ['high', 'medium', 'low'] as const;
+export const CONFIDENCE = ['high', 'medium', 'low'] as const;
 
 /** Why the ask-plant function said no. Null when the reply isn't from it. */
 export function readProblem(reply: unknown): AskProblem | null {
@@ -73,7 +73,7 @@ export const aiAnswer = z.object({
     .describe('A new interval for a task already in the schedule, or null to leave it as it is.'),
 });
 
-const clip = (text: string, max: number) =>
+export const clip = (text: string, max: number) =>
   text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
 const steps = z
   .array(z.string().trim())

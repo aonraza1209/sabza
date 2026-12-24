@@ -7,8 +7,11 @@ export const SURE: Record<Answer['confidence'], string> = {
   low: 'A guess',
 };
 
+/** After these it may have been sent, so trying again uses the same id and isn't charged twice. */
+export const MAYBE_SENT: readonly AskProblem[] = ['offline', 'busy'];
+
 /** The limit starts again on the first of the month, in UTC like the AI service's bill. */
-function nextMonth(now: Date): string {
+export function nextMonth(now: Date): string {
   const first = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
   return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(first); // prettier-ignore
 }

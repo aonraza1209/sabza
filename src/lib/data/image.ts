@@ -20,6 +20,16 @@ export async function toPhoto(file: Blob): Promise<Blob | null> {
   }
 }
 
+/** A picture's contents as base64, for sending inside a request. */
+export async function toBase64(photo: Blob): Promise<string> {
+  const bytes = new Uint8Array(await photo.arrayBuffer());
+  let text = '';
+  // In parts: a call can't take a whole photo's bytes as arguments.
+  for (let i = 0; i < bytes.length; i += 8192)
+    text += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return btoa(text);
+}
+
 /** Not fetch(): the security headers don't allow it for data addresses. */
 export function fromDataUrl(url: string): Blob {
   const [head = '', body = ''] = url.split(',');

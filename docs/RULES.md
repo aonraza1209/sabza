@@ -19,4 +19,6 @@ Implemented in `packages/core/src/care.ts` and tested in `packages/core/src/__te
 15. Light needs come from the plant's type (`lightNeedsFor`) unless someone set its own. They are not stored until then.
 16. A spot darker than the darkest or stronger than the strongest light a plant copes with shows a note on its page (`lightFit`). It never becomes a task.
 17. An AI answer never changes anything by itself. It can offer a job, a new interval for a task already in the schedule, or text for the notes. An offer the app couldn't save is dropped (`readAnswer`).
-18. Questions stop when the month's spending (UTC), with 0.25 dollars set aside for the next one, would pass the household's limit. Deleted questions count.
+18. Questions and photos of new plants stop when the month's spending (UTC), with 0.25 dollars set aside for the next one, would pass the household's limit. Deleted questions count.
+19. A new plant from a photo is named by Claude and checked by Pl@ntNet. Only when both put the same species first is it chosen beforehand; otherwise the person chooses, and the draft repeats the doubt (`combineNames`).
+20. A drafted plan is saved only when the person presses "Add plant". For the types with sources, feeding and light come from Sabza's tables, not from the AI (`draftFrom`).

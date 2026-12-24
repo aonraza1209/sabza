@@ -20,6 +20,9 @@ minimum_password_length = 10
 enable_confirmations = true
 max_frequency = "1s" # local only; real projects wait 60 seconds between emails
 
-# The function checks the login itself, which works with both old and new Supabase keys.
+# The functions check the login themselves, which works with both old and new Supabase keys.
 [functions.ask-plant]
+verify_jwt = false
+
+[functions.new-plant]
 verify_jwt = false

@@ -19,10 +19,8 @@ import { Text } from '@/ui/Text';
 import { agree, hasAgreed } from './agreed';
 import { AnswerView } from './AnswerView';
 import { factsAbout } from './facts';
-import { problemWords } from './words';
+import { MAYBE_SENT, problemWords } from './words';
 
-/** After these it may have been sent, so trying again uses the same id and isn't charged twice. */
-const MAYBE_SENT: readonly AskProblem[] = ['offline', 'busy'];
 type Photo = { blob: Blob; url: string };
 
 export function AskSheet({
@@ -37,7 +35,7 @@ export function AskSheet({
   questionId?: string | undefined;
   onClose: () => void;
 }) {
-  const [agreed, setAgreed] = useState(() => !!questionId || hasAgreed(userId));
+  const [agreed, setAgreed] = useState(() => !!questionId || hasAgreed('ask', userId));
   const [shown, setShown] = useState(questionId);
   const title = `Ask about ${plant.name}`;
   if (!agreed)
@@ -55,7 +53,7 @@ export function AskSheet({
         <Button
           label="Agree and continue"
           onPress={() => {
-            agree(userId);
+            agree('ask', userId);
             setAgreed(true);
           }}
         />

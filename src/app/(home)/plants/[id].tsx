@@ -215,6 +215,23 @@ function Details({ plant }: { plant: PlantRow }) {
       {!!needs?.tip && <Text style={{ color: c.muted }}>{needs.tip}</Text>}
     </View>
   );
+  const guide = (
+    [
+      ['About this plant', plant.about],
+      ['Children and pets', plant.safety],
+      ['Soil and repotting', plant.soil],
+      ['Pruning', plant.pruning],
+    ] as const
+  ).flatMap(([name, text]) =>
+    text
+      ? [
+          <View key={name} style={{ gap: space.xs }}>
+            <Heading level={2}>{name}</Heading>
+            <Text>{text}</Text>
+          </View>,
+        ]
+      : [],
+  );
   const careLog = (
     <View style={{ gap: space.sm }}>
       <Heading level={2}>Care log</Heading>
@@ -287,6 +304,7 @@ function Details({ plant }: { plant: PlantRow }) {
           <>
             {details}
             {photoButton}
+            {guide}
           </>
         )}
         {forms}
@@ -316,6 +334,7 @@ function Details({ plant }: { plant: PlantRow }) {
         {careLog}
         {lightNeeds}
         {details}
+        {guide}
       </View>
       {forms}
     </View>

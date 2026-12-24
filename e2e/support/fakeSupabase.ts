@@ -19,6 +19,10 @@ export class FakeSupabase {
   asked: any[] = [];
   reply: { answer: unknown } | { error: string } = { error: 'not_open' };
 
+  /** What was sent to the new-plant function, and its replies in order: a result or a problem. */
+  drafted: any[] = [];
+  drafts: ({ result: unknown } | { error: string })[] = [];
+
   constructor(private readonly page: Page) {}
 
   async start() {
@@ -85,6 +89,11 @@ export class FakeSupabase {
       const url = new URL(request.url());
       this.rows('plant_questions', 'POST', { id, org_id: 'home-1', plant_id: plantId, question, photo_path: photoPath, status: 'answered', answer: this.reply.answer }, url); // prettier-ignore
       return send({ id });
+    }
+    if (path === '/functions/v1/new-plant') {
+      this.drafted.push(body);
+      const next = this.drafts.shift() ?? { error: 'not_open' };
+      return send(next, 'error' in next ? 429 : 200);
     }
     const table =
       /^\/rest\/v1\/(plants|fertilisers|care_plans|plant_jobs|care_events|plant_questions)$/.exec(
