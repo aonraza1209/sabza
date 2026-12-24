@@ -15,6 +15,9 @@ export class FakeSupabase {
   loginSeconds = 3600;
   tables: Record<string, Map<string, Record<string, unknown>>> = {};
   photos = new Map<string, Buffer>();
+  /** What was sent to the ask-plant function, and what it replies: an answer or a problem. */
+  asked: any[] = [];
+  reply: { answer: unknown } | { error: string } = { error: 'not_open' };
 
   constructor(private readonly page: Page) {}
 
@@ -75,9 +78,18 @@ export class FakeSupabase {
     const path = new URL(request.url()).pathname;
     if (path.startsWith('/storage/v1/')) return this.storage(route, path, headers);
     const body = request.postDataJSON?.() ?? {};
-    const table = /^\/rest\/v1\/(plants|fertilisers|care_plans|plant_jobs|care_events)$/.exec(
-      path,
-    )?.[1];
+    if (path === '/functions/v1/ask-plant') {
+      this.asked.push(body);
+      if ('error' in this.reply) return send(this.reply, 429);
+      const { id, plantId, question, photoPath } = body;
+      const url = new URL(request.url());
+      this.rows('plant_questions', 'POST', { id, org_id: 'home-1', plant_id: plantId, question, photo_path: photoPath, status: 'answered', answer: this.reply.answer }, url); // prettier-ignore
+      return send({ id });
+    }
+    const table =
+      /^\/rest\/v1\/(plants|fertilisers|care_plans|plant_jobs|care_events|plant_questions)$/.exec(
+        path,
+      )?.[1];
     if (table && request.method() !== 'GET' && this.refuses.has(table))
       return fail(400, 'PGRST204');
     if (table) return send(this.rows(table, request.method(), body, new URL(request.url())));

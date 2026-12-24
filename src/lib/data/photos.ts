@@ -119,6 +119,12 @@ export function openPhotos({
       return url;
     },
     send,
+    /** Tries to send a photo now. False when it can't be reached or was refused. */
+    async sent(path: string): Promise<boolean> {
+      await send(); // may have been under way without this one
+      if (kept.get(path)?.pending) await send();
+      return kept.get(path)?.pending === false;
+    },
     unsent: () => waiting().length,
     /** Removes every photo from this device. */
     async clear() {

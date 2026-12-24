@@ -46,6 +46,8 @@ jobs:
       - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
         with:
           version: 3.8.0 # pinned: looking up "latest" hits GitHub rate limits
+      - name: Point the AI service at the stand-in in tests/integration/ask.test.ts
+        run: printf 'ANTHROPIC_API_KEY=stand-in\nANTHROPIC_BASE_URL=http://host.docker.internal:54390\n' > supabase/functions/.env
       - run: supabase start
       - run: supabase db reset # applies every migration from scratch
       - run: supabase test db # runs supabase/tests/*.test.sql (pgTAP)
@@ -54,7 +56,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Two-device sync against the local Supabase
+      - name: Two-device sync and the ask-plant function, against the local Supabase
         run: |
           eval "$(supabase status -o env)"
           SYNC_TEST_URL="$API_URL" SYNC_TEST_KEY="${PUBLISHABLE_KEY:-$ANON_KEY}" SYNC_TEST_ADMIN_KEY="${SECRET_KEY:-$SERVICE_ROLE_KEY}" npm run test:sync

@@ -32,6 +32,7 @@ async function logIn(page: Page) {
 }
 async function openPlant(page: Page, name: string) {
   await go(page, 'Plants');
+  await expect(title(page, 'Plants')).toBeVisible(); // the log links to the plant too
   await page.getByRole('main').getByRole('link', { name }).click();
   await expect(title(page, name)).toBeVisible();
 }

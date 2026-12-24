@@ -5,8 +5,12 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   careItems,
   defaultPlans,
+  readAnswer,
   TASK_TYPES,
   todayIn,
+  type Answer,
+  type AskProblem,
+  type AskRequest,
   type CareItem,
   type EventInput,
   type FeedingPlan,
@@ -15,12 +19,14 @@ import {
   type TaskType,
 } from '@core';
 import type { PhotoStore } from './photos';
+import { askPlant } from './questions';
 import { collection, packLists, unpackLists, type SaveRefusedError } from './sync';
 import type {
   CareEventRow,
   CarePlanRow,
   FertiliserRow,
   PlantJobRow,
+  PlantQuestionRow,
   PlantRow,
   TableName,
   Tables,
@@ -87,6 +93,8 @@ export interface HouseholdOptions {
   now?: () => Date;
 }
 
+export type AnsweredQuestion = Omit<PlantQuestionRow, 'answer'> & { answer: Answer };
+
 export type HouseholdStore = ReturnType<typeof openHousehold>;
 
 /** A suggested feeding plan, as the care plan's columns. */
@@ -102,7 +110,7 @@ const live = <R extends { deleted_at: string | null }>(rows: Record<string, R> |
   Object.values(rows ?? {}).filter((r) => r && !r.deleted_at);
 
 export function openHousehold(options: HouseholdOptions) {
-  const { orgId, timeZone, photos, now = () => new Date() } = options;
+  const { client, orgId, timeZone, photos, now = () => new Date() } = options;
   const shared = { onRefused: () => undefined, ...options };
   const plants = collection('plants', shared);
   const fertilisers = collection('fertilisers', shared);
@@ -113,7 +121,8 @@ export function openHousehold(options: HouseholdOptions) {
   const care_events = collection('care_events', shared, (r) =>
     sent([plants, r.plant_id], [care_plans, r.care_plan_id], [plant_jobs, r.plant_job_id]),
   );
-  const tables = { plants, fertilisers, care_plans, plant_jobs, care_events };
+  const plant_questions = collection('plant_questions', shared);
+  const tables = { plants, fertilisers, care_plans, plant_jobs, care_events, plant_questions };
   const names = Object.keys(tables) as TableName[];
   const today = () => todayIn(timeZone, now());
 
@@ -185,6 +194,15 @@ export function openHousehold(options: HouseholdOptions) {
       (entry.plant_job_id
         ? tables.plant_jobs[entry.plant_job_id]?.get()?.label
         : entry.care_plan_id && tables.care_plans[entry.care_plan_id]?.get()?.custom_label) || null,
+    /** Answered questions, newest first. */
+    questionsOf: (plantId: string): AnsweredQuestion[] =>
+      live(tables.plant_questions.get())
+        .filter((q) => q.plant_id === plantId && q.status === 'answered')
+        .flatMap((q) => {
+          const answer = readAnswer(unpackLists(q).answer);
+          return answer ? [{ ...q, answer }] : [];
+        })
+        .sort((a, b) => b.created_at.localeCompare(a.created_at)),
     care: (): CareItem[] =>
       careItems(
         {
@@ -258,6 +276,27 @@ export function openHousehold(options: HouseholdOptions) {
     /** The Undo for addFertiliser. */
     removeFertiliser: (id: string) => change('fertilisers', id, { deleted_at: stamp() }),
     addJob: (plantId: string, label: string) => add('plant_jobs', { plant_id: plantId, label }),
+    /** The Undo for addJob. */
+    removeJob: (id: string) => change('plant_jobs', id, { deleted_at: stamp() }),
+
+    /** Keeps a photo for a question. Returns its path, for `ask`. */
+    addQuestionPhoto: (plantId: string, photo: Blob): Promise<string> => {
+      if (!photos) throw new Error('No photo storage');
+      return photos.add(plantId, photo);
+    },
+    /**
+     * Asks the AI, which needs a connection. Null when it worked: the answer is then on its way to
+     * `questionsOf`. Asking again with the same id never asks, or costs, twice.
+     */
+    ask: async (request: AskRequest): Promise<AskProblem | null> => {
+      if (!tables.plants[request.plantId]?.peek()?.created_at) return 'offline';
+      if (request.photoPath && !(await photos?.sent(request.photoPath))) return 'offline';
+      const problem = await askPlant(client, request);
+      if (!problem) void syncState(tables.plant_questions).sync();
+      return problem;
+    },
+    removeQuestion: (id: string) => change('plant_questions', id, { deleted_at: stamp() }),
+    restoreQuestion: (id: string) => change('plant_questions', id, { deleted_at: null }),
 
     logCare({ plantId, planId, jobId, taskType, ...fields }: LogCare): string {
       const plan = planFor({ plantId, planId, taskType });
@@ -313,7 +352,9 @@ export function openHousehold(options: HouseholdOptions) {
      * Fetching goes on by itself until it works. A plant added meanwhile ends the wait.
      */
     waiting: (): boolean => {
-      const arrived = names.map((t) => !!syncState(tables[t]).isLoaded.get());
+      // Questions are extra: never hold up the plants for them.
+      const needed = names.filter((t) => t !== 'plant_questions');
+      const arrived = needed.map((t) => !!syncState(tables[t]).isLoaded.get());
       const addedHere = live(tables.plants.get()).some((p) => !p.created_at);
       return empty && arrived.includes(false) && !addedHere;
     },

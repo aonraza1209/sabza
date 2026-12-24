@@ -21,4 +21,5 @@ it('adds new tables to a device already in use, and keeps what it holds', async 
     ivy: { id: 'ivy', name: 'Curly ivy' },
   });
   expect(storage.getTable('fertilisers', {}, {} as never)).toEqual({});
+  expect(storage.getTable('plant_questions', {}, {} as never)).toEqual({});
 });

@@ -3,10 +3,12 @@ import { useSelector } from '@legendapp/state/react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { AskSheet } from '@/lib/ask/AskSheet';
+import { Questions } from '@/lib/ask/Questions';
 import { CareLog } from '@/lib/care/CareLog';
 import { LogCareForm } from '@/lib/care/LogCareForm';
 import { useLogCare } from '@/lib/care/useLogCare';
-import { useHousehold } from '@/lib/data/HouseholdProvider';
+import { useHousehold, useUserId } from '@/lib/data/HouseholdProvider';
 import { chooseFile, toPhoto } from '@/lib/data/image';
 import type { PlantRow } from '@/lib/data/rows';
 import { useToday } from '@/lib/data/useToday';
@@ -71,6 +73,9 @@ function Details({ plant }: { plant: PlantRow }) {
   const [editing, setEditing] = useState(false);
   const [lighting, setLighting] = useState(false);
   const [logging, setLogging] = useState(false);
+  /** A new question, or the id of an earlier one. */
+  const [asking, setAsking] = useState<'new' | (string & {}) | null>(null);
+  const userId = useUserId();
   const [busy, setBusy] = useState(false);
   const [watered, setWatered] = useState(false);
   const [part, setPart] = useState<Part>(jobs.length || plant.notes ? 'jobs' : 'schedule');
@@ -163,6 +168,13 @@ function Details({ plant }: { plant: PlantRow }) {
               />
             </>
           )}
+          <Button
+            kind="standard"
+            {...(wide ? { icon: 'ask' as const } : {})} // without it, three fit side by side
+            label="Ask"
+            about={plant.name}
+            onPress={() => setAsking('new')}
+          />
           {/* On phones, Log care at the top of the screen does the same for this plant. */}
           {wide && (
             <Button kind="standard" label="Log other care" onPress={() => setLogging(true)} />
@@ -209,6 +221,7 @@ function Details({ plant }: { plant: PlantRow }) {
       <CareLog plantId={plant.id} today={today} />
     </View>
   );
+  const questions = <Questions plantId={plant.id} today={today} onOpen={setAsking} />;
   const photoButton = (
     <Button
       kind="standard"
@@ -221,6 +234,14 @@ function Details({ plant }: { plant: PlantRow }) {
     <>
       {logging && <LogCareForm plantId={plant.id} onClose={() => setLogging(false)} />}
       {lighting && <LightForm plant={plant} onClose={() => setLighting(false)} />}
+      {asking && (
+        <AskSheet
+          plant={plant}
+          userId={userId}
+          questionId={asking === 'new' ? undefined : asking}
+          onClose={() => setAsking(null)}
+        />
+      )}
       {editing && <PlantForm plant={plant} onClose={() => setEditing(false)} />}
     </>
   );
@@ -255,7 +276,12 @@ function Details({ plant }: { plant: PlantRow }) {
           </View>
         )}
         {part === 'schedule' && <CareSchedule plant={plant} today={today} />}
-        {part === 'log' && careLog}
+        {part === 'log' && (
+          <>
+            {questions}
+            {careLog}
+          </>
+        )}
         {part === 'light' && lightNeeds}
         {part === 'details' && (
           <>
@@ -286,6 +312,7 @@ function Details({ plant }: { plant: PlantRow }) {
           </View>
         )}
         <CareSchedule plant={plant} today={today} />
+        {questions}
         {careLog}
         {lightNeeds}
         {details}
