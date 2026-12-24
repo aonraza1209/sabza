@@ -152,14 +152,15 @@ run('brings the answer to the app, which can delete it', async () => {
   });
   await store.ready();
   await until(() => store.plants().length === 1);
-  const before = store.questionsOf(mine.plantId).length;
   const id = randomUUID();
+  // The answer from the test above may arrive at any time, so look for this one.
+  const found = () => store.questionsOf(mine.plantId).find((q) => q.id === id);
   const request = { id, plantId: mine.plantId, question: 'Too wet?', photoPath: null, facts: '' };
   expect(await store.ask(request)).toBeNull();
-  await until(() => store.questionsOf(mine.plantId).length === before + 1);
-  expect(store.questionsOf(mine.plantId)[0]).toMatchObject({ id, answer: ANSWER });
+  await until(() => !!found());
+  expect(found()).toMatchObject({ id, answer: ANSWER });
   store.removeQuestion(id);
-  expect(store.questionsOf(mine.plantId)).toHaveLength(before);
+  expect(found()).toBeUndefined();
   await until(async () => !!(await saved(id)).deleted_at);
   expect(refused).toEqual([]);
 });
