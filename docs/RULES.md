@@ -23,3 +23,4 @@ Implemented in `packages/core/src/care.ts` and tested in `packages/core/src/__te
 19. A new plant from a photo is named by Claude and checked by Pl@ntNet. Only when both put the same species first is it chosen beforehand; otherwise the person chooses, and the draft repeats the doubt (`combineNames`).
 20. A drafted plan is saved only when the person presses "Add plant". For the types with sources, feeding and light come from Sabza's tables, not from the AI (`draftFrom`).
 21. A household always has an owner. The last one can't leave or become a member. What someone logged stays when they go.
+22. An invitation works once, for 7 days, and makes a member. Someone with plants of their own, or who shares another household, must leave it first; an empty one is given up for them.

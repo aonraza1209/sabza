@@ -1,5 +1,6 @@
 // What the account screens can do. Each returns null, or a failure to show.
 // `captchaToken` comes from useRobotCheck. Supabase wants it wherever it is a parameter here.
+import { startPath } from '@/lib/invite';
 import { isLeaked } from './leaked';
 import { deviceTimeZone } from './timeZone';
 import { supabase } from '@/lib/supabase';
@@ -21,13 +22,13 @@ export async function logIn(email: string, password: string, captchaToken?: stri
 export async function signUp(email: string, password: string, captchaToken?: string): Outcome {
   if (!supabase) return missing;
   if (await isLeaked(password)) return leaked;
-  const options = { emailRedirectTo: here('/'), captchaToken };
+  const options = { emailRedirectTo: here(startPath()), captchaToken };
   return (await supabase.auth.signUp({ email, password, options })).error;
 }
 
 export async function resendConfirmation(email: string, captchaToken?: string): Outcome {
   if (!supabase) return missing;
-  const options = { emailRedirectTo: here('/'), captchaToken };
+  const options = { emailRedirectTo: here(startPath()), captchaToken };
   return (await supabase.auth.resend({ type: 'signup', email, options })).error;
 }
 

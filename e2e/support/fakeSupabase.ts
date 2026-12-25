@@ -30,6 +30,10 @@ export class FakeSupabase {
   /** Who shares a household. Anyone in one without a list here is its only owner. */
   members = new Map<string, { id: string; email: string; role: string }[]>();
   emails: { to: string; kind: 'signup' | 'recovery' }[] = [];
+  /** Where the newest email's link leads. */
+  leadsTo = '';
+  /** Invitations by token. One that has ended isn't here. */
+  invitations = new Map<string, { id: string; name: string; orgId: string }>();
   offline = false;
   /** How the robot check behaves. Supabase refuses anything without a fresh token from it. */
   robots: 'pass' | 'ask' | 'blocked' = 'pass';
@@ -132,15 +136,15 @@ export class FakeSupabase {
     const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': '*' }; // prettier-ignore
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 200, headers });
     const send = (json: unknown, status = 200) => route.fulfill({ status, headers, json });
-    const fail = (status: number, code: string) => send({ code: status, error_code: code, msg: code }, status); // prettier-ignore
-    const path = new URL(request.url()).pathname;
+    const fail = (status: number, code: string) => send({ code: status, error_code: code, msg: code, message: code }, status); // prettier-ignore
+    const url = new URL(request.url());
+    const path = url.pathname;
     if (path.startsWith('/storage/v1/')) return this.storage(route, path, headers);
     const body = request.postDataJSON?.() ?? {};
     if (path === '/functions/v1/ask-plant') {
       this.asked.push(body);
       if ('error' in this.reply) return send(this.reply, 429);
       const { id, plantId, question, photoPath } = body;
-      const url = new URL(request.url());
       this.rows('plant_questions', 'POST', { id, org_id: 'home-1', plant_id: plantId, question, photo_path: photoPath, status: 'answered', answer: this.reply.answer }, url); // prettier-ignore
       return send({ id });
     }
@@ -155,7 +159,7 @@ export class FakeSupabase {
       )?.[1];
     if (table && request.method() !== 'GET' && this.refuses.has(table))
       return fail(400, 'PGRST204');
-    if (table) return send(this.rows(table, request.method(), body, new URL(request.url())));
+    if (table) return send(this.rows(table, request.method(), body, url));
 
     const guarded = ['/auth/v1/signup', '/auth/v1/resend', '/auth/v1/recover'].includes(path);
     if (guarded || (path === '/auth/v1/token' && body.password)) {
@@ -163,6 +167,8 @@ export class FakeSupabase {
       if (!token || this.usedTokens.has(token)) return fail(400, 'captcha_failed');
       this.usedTokens.add(token);
     }
+
+    if (guarded) this.leadsTo = url.searchParams.get('redirect_to') ?? '';
 
     switch (path) {
       case '/auth/v1/signup':
@@ -212,6 +218,34 @@ export class FakeSupabase {
         const [gone] = all.splice(all.findIndex((m) => m.id === body.p_member), 1); // prettier-ignore
         this.households.delete(gone!.email);
         return route.fulfill({ status: 204, headers });
+      }
+      case '/rest/v1/invitations':
+        return send([...this.invitations.values()].map(({ id, name }) => ({ id, name, expires_at: '2026-12-31T10:00:00Z' }))); // prettier-ignore
+      case '/rest/v1/rpc/create_invitation': {
+        const token = createHash('sha256').update(body.p_name).digest('hex');
+        this.invitations.set(token, { id: `i-${body.p_name}`, name: body.p_name, orgId: body.p_org }); // prettier-ignore
+        return send(token);
+      }
+      case '/rest/v1/rpc/cancel_invitation':
+        for (const [token, { id }] of this.invitations)
+          if (id === body.p_id) this.invitations.delete(token);
+        return route.fulfill({ status: 204, headers });
+      case '/rest/v1/rpc/invitation_household': {
+        const orgId = this.invitations.get(body.p_token)?.orgId;
+        return send([...this.households.values()].find((h) => h.id === orgId)?.name ?? null);
+      }
+      case '/rest/v1/rpc/accept_invitation': {
+        const me = this.whoami(route);
+        const orgId = this.invitations.get(body.p_token)?.orgId;
+        if (!orgId) return fail(400, 'invitation_over');
+        if (this.households.has(me)) return fail(400, 'other_household');
+        this.invitations.delete(body.p_token);
+        this.households.set(
+          me,
+          [...this.households.values()].find((h) => h.id === orgId)!,
+        );
+        this.members.get(orgId)?.push({ id: `m-${me}`, email: me, role: 'member' });
+        return send(orgId);
       }
       default:
         return send([]);

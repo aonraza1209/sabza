@@ -17,6 +17,7 @@ Full plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY. Details: `docs/RUL
 - Care schedule editor, and a fertiliser plan for each plant with amounts
 - Schedule: the days ahead for every plant, then all other care grouped by task and date
 - Settings: the household's name and time zone, its members and their roles, leaving, and log out
+- Invitations: an owner sends a link that works once; the person signs up or logs in, and joins
 - Sign-up protection: a robot check, a leaked-password check, and Sabza's own email sender
 - Light needs for each plant, and a note when its spot doesn't suit it
 - Shorter phone screens: Today as a photo board, a Schedule tab, compact Plants and plant pages
@@ -27,7 +28,7 @@ Full plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY. Details: `docs/RUL
 
 ### Next action
 
-Finish 6b's settings (`docs/AUTH.md`): Resend, Turnstile, then CAPTCHA protection in Supabase once the app is live. Then step 9, starting with invitations.
+Step 9b: export, delete account and the privacy policy. Check with Aon that Resend is set up (`docs/AUTH.md`): invited people can't confirm an account without it.
 
 ### Remaining steps
 
@@ -72,10 +73,12 @@ See BUILD.md for the list, and `BACKLOG.md` for the build order and details of t
 | Members are changed only through database functions                           | Nobody can be added without agreeing, and a household always keeps an owner                                                                       | Direct access for owners                  |
 | The app looks up leaked passwords itself                                      | Supabase's check needs the paid plan; Pwned Passwords is free                                                                                     | Leaked-password protection in Supabase    |
 | Email goes through Resend, from sabza@aonbuilds.com                           | Free up to 100 a day, and the daily email can use it too                                                                                          | Supabase's own sender                     |
+| Invitations are links, not emails sent by Sabza                               | Aon can send one in any chat app, and no address is typed or stored                                                                               | An email invitation                       |
+| An account is in one household                                                | Every screen shows one; switching isn't needed for one home                                                                                       | —                                         |
 
 ### Open items / risks
 
-- **Before anyone else signs up:** the settings in `docs/AUTH.md` must be on (Resend, CAPTCHA protection).
+- **Before anyone else signs up:** the settings in `docs/AUTH.md` must be on. CAPTCHA protection is, since 2026-12-24.
 - **Fix app-starter:** its `memberships_insert` policy has the same hole. Check Hisab and any other app made from it.
 - Check that the Supabase plan has room for two more projects.
 - Reference test waits for 2-3 weeks of tracker entries.

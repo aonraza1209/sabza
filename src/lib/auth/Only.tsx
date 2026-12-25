@@ -1,5 +1,6 @@
 import { Redirect, type Href } from 'expo-router';
 import type { PropsWithChildren } from 'react';
+import { startPath } from '@/lib/invite';
 import { useSession, type Session } from './session';
 
 /** Where each person belongs. Loading and failed are handled by the root layout. */
@@ -15,5 +16,9 @@ const START: Record<Session['status'], Href> = {
 /** Shows its screens only to people with this status, and sends everyone else where they belong. */
 export function Only({ when, children }: PropsWithChildren<{ when: Session['status'] }>) {
   const { session } = useSession();
-  return session.status === when ? children : <Redirect href={START[session.status]} />;
+  if (session.status === when) return children;
+  // Someone who came with an invitation goes on with it once they are signed in.
+  const signedIn = session.status === 'ready' || session.status === 'no-household';
+  const invited = signedIn && startPath() !== '/';
+  return <Redirect href={invited ? (startPath() as Href) : START[session.status]} />;
 }

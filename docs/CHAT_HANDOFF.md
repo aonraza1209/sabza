@@ -18,7 +18,9 @@ Sabza is a plant care app for Aon's household: what needs care today, and a log 
 
 **Add a plant from a photo is built (7i).** It needs migration `0010_new_plant.sql` and the `new-plant` function.
 
-**Next: the rest of Schedule (7e), then settings (8).**
+**Settings, members and invitations are built (7e, 8, 9a).** They need migrations `0011_members.sql` and `0012_invitations.sql`.
+
+**Next: export, delete account and the privacy policy (9b).**
 
 ## Done, in order
 
@@ -58,14 +60,13 @@ Sabza is a plant care app for Aon's household: what needs care today, and a log 
 
 ## Remaining steps
 
-1. 7e The rest of Schedule
-2. 8 Settings and household members, 9 invitations, export, delete account, privacy policy
-3. 10 Install on phones, 11 daily email
-4. 12-14 Design pass, release checks, production
+1. 9b Export, delete account, privacy policy
+2. 10 Install on phones, 11 daily email
+3. 12-14 Design pass, release checks, production
 
 ## Watch
 
-- **Before anyone else signs up (6b):** the code is built. Check with Aon that Resend and CAPTCHA protection are on in Supabase (`docs/AUTH.md`).
+- **Before anyone else signs up (6b):** the code is built. CAPTCHA protection is on. Check with Aon that Resend is set up in Supabase (`docs/AUTH.md`).
 - **app-starter still has a serious hole:** any signed-in user can make themselves an owner of any household or organisation. It is fixed in Sabza only. Hisab is live and hasn't been checked. Aon has been offered a read-only check and hasn't answered.
 - `sabza.aonbuilds.com` is live. Check that Supabase's Site URL and redirect URLs have it too, or email links go to the old address.
 - Not tested yet: a real iPhone.
