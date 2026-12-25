@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- viewport-fit=cover: without it iPhones report no safe areas, and the bottom bar sits on the home indicator. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Sabza</title>
+    <meta name="description" content="What your plants need today." />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Sabza" />
+    <!-- The page colours in src/theme/tokens.ts. -->
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0C1A14" media="(prefers-color-scheme: dark)" />
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+      }
+      /* The app scrolls inside its own pages. Sideways, keep clear of the camera notch. */
+      body {
+        overflow: hidden;
+        box-sizing: border-box;
+        padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <noscript>Sabza needs JavaScript. Turn it on in your browser’s settings.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

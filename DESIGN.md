@@ -8,7 +8,7 @@ Source of truth for the look: this file, then the mock-ups. On phones, Today, Pl
 
 Name: Sabza, "greenery" in Urdu and Persian. An aonbuilds product: it follows the aonbuilds guide, with Sabza's greens in place of navy and lime in place of gold.
 
-**Logo: placeholder until Aon supplies the real one.** A rounded tile with the letter S in the heading font, beside the word "Sabza". Lime on deep green in light, deep green on lime in dark. Keep it in one component, so replacing it is one change. App icons are still the starter's placeholders (see Missing designs).
+**Logo: placeholder until Aon supplies the real one.** A rounded tile with the letter S in the heading font, beside the word "Sabza". Lime on deep green in light, deep green on lime in dark. Keep it in one component, so replacing it is one change. The app icons are drawn from it by `scripts/make-icons.mjs`.
 
 ## Direction
 
@@ -65,6 +65,7 @@ Brand colours, same in both themes: deep #113C2B, raised #1B5139, lime #D9EC7A.
 | Invitation                                                                          | The account page's frame: the household, then Join, or Sign up and Log in                           | Same as the account pages                              | Loading, ended, offline, already in another household           |
 | Account: welcome, log in, sign up, check email, reset, new password, name household | Green name band, then one short form                                                                | Green panel with the mark beside the form              | Field errors, wrong details, unconfirmed, expired link, offline |
 | Add from a photo                                                                    | Bottom sheet: photo, names to choose from, then the draft in short parts, each with Change          | Dialog                                                 | Notice, waiting, unclear photo, names disagree, limit, offline  |
+| Install                                                                             | Button at the end of Today and in Settings; numbered steps in a bottom sheet                        | In Settings, only where the browser can install        | Browser asks itself, iPhone steps, Android steps, installed     |
 | Log care, Edit plant                                                                | Bottom sheet                                                                                        | Dialog                                                 | Field errors, delete, undo                                      |
 
 ## Anti-patterns
@@ -79,4 +80,4 @@ Emoji icons, gradients, glass on cards or panels, shadows, progress rings, colou
 
 ## Missing designs (create just before each build)
 
-Sabza logo (Aon is supplying it), accept invitation, email reminders, export, delete account, install on iPhone, privacy policy, offline, app icons.
+Sabza logo (Aon is supplying it), accept invitation, email reminders, export, delete account, privacy policy, the final app icons.
