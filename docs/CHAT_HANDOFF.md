@@ -61,7 +61,7 @@ Sabza is a plant care app for Aon's household: what needs care today, and a log 
 ## Remaining steps
 
 1. 9b Export, delete account, privacy policy
-2. 10 Install on phones, 11 daily email
+2. 11 Daily email
 3. 12-14 Design pass, release checks, production
 
 ## Watch

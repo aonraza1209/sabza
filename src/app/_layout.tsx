@@ -1,8 +1,10 @@
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { SessionProvider, useSession } from '@/lib/auth/session';
+import { openWithoutConnection } from '@/lib/install/install';
 import { fontFiles } from '@/theme/fonts';
 import { brand } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
@@ -11,6 +13,7 @@ import { Button } from '@/ui/Button';
 
 export default function RootLayout() {
   const [loaded, failed] = useFonts(fontFiles);
+  useEffect(openWithoutConnection, []);
   return (
     <SessionProvider>
       <StatusBar style="light" />
