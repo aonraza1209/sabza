@@ -16,7 +16,7 @@ End-to-end, at phone and desktop width, each added with its screen:
 
 **Database tests:** `supabase/tests`. Every new table ships with its isolation test.
 
-**Manual:** log care offline on one device, then sync with a second.
+**Manual:** log care offline on one device, then sync with a second. Install on a real iPhone and Android phone (`docs/INSTALL.md`).
 
 ## Real login
 

@@ -23,7 +23,7 @@ Details of 7b and 7f to 7i, and the order to build them: `BACKLOG.md`.
 - [x] 8 Settings and household members
 - [x] 9a Invitations
 - [ ] 9b Export / delete account / privacy policy
-- [ ] 10 PWA (manifest, icons, service worker, install screen)
+- [x] 10 PWA (manifest, icons, service worker, install screen)
 - [ ] 11 Daily email
 - [ ] 12 Pre-ship design pass
 - [ ] 13 Release gate (full E2E, Gemini audit, Strix, security checklist)

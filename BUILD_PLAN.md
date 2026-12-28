@@ -25,10 +25,11 @@ Full plan: https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY. Details: `docs/RUL
 - Ask about a plant, with a photo: answered by Claude, with a monthly limit kept on the server
 - Add a plant from a photo: named by Claude, checked by Pl@ntNet, with a drafted care plan to approve
 - The Frosted look, with a placeholder logo (`src/ui/Logo.tsx`) and the aonbuilds footer
+- Install on phones: icons, steps for each kind of phone, and the app opens without a connection (`docs/INSTALL.md`)
 
 ### Next action
 
-Step 9b: export, delete account and the privacy policy. Check with Aon that Resend is set up (`docs/AUTH.md`): invited people can't confirm an account without it.
+Install Sabza on a real iPhone and Android phone (`docs/INSTALL.md`). Then step 11, the daily email, which needs Resend (`docs/AUTH.md`). The rest of step 9 (export, delete account, privacy policy) waits until other people use the app, and must be done before step 14.
 
 ### Remaining steps
 
@@ -75,6 +76,8 @@ See BUILD.md for the list, and `BACKLOG.md` for the build order and details of t
 | Email goes through Resend, from sabza@aonbuilds.com                           | Free up to 100 a day, and the daily email can use it too                                                                                          | Supabase's own sender                     |
 | Invitations are links, not emails sent by Sabza                               | Aon can send one in any chat app, and no address is typed or stored                                                                               | An email invitation                       |
 | An account is in one household                                                | Every screen shows one; switching isn't needed for one home                                                                                       | —                                         |
+| Own small service worker, no Workbox                                          | About 100 lines, and it keeps only the app's public files                                                                                         | A new package                             |
+| Step 10 before the rest of step 9                                             | Aon doesn't need other people on the app yet (2026-12-26)                                                                                         | The order in BUILD.md                     |
 
 ### Open items / risks
 
@@ -82,7 +85,7 @@ See BUILD.md for the list, and `BACKLOG.md` for the build order and details of t
 - **Fix app-starter:** its `memberships_insert` policy has the same hole. Check Hisab and any other app made from it.
 - Check that the Supabase plan has room for two more projects.
 - Reference test waits for 2-3 weeks of tracker entries.
-- App icons are placeholders.
+- The app icons use the placeholder logo: change `scripts/make-icons.mjs` when the real one arrives.
 - Closing the window before "Add plant" loses the draft, though it was paid for.
 
 ### Working files & links

@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { LogOut } from '@/lib/auth/LogOut';
 import { useSession } from '@/lib/auth/session';
 import { useHousehold, useUserId } from '@/lib/data/HouseholdProvider';
+import { InstallSettings } from '@/lib/install/Install';
 import { HouseholdSettings } from '@/lib/settings/HouseholdSettings';
 import { Invitations } from '@/lib/settings/Invitations';
 import { Members } from '@/lib/settings/Members';
@@ -38,6 +39,7 @@ export default function Settings() {
           reload={async () => setFound(await store.members())}
         />
         {owner && <Invitations household={session.home.name} />}
+        <InstallSettings />
         <LogOut />
       </View>
     </Page>

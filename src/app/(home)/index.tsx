@@ -16,6 +16,7 @@ import { useHousehold } from '@/lib/data/HouseholdProvider';
 import type { PlantRow } from '@/lib/data/rows';
 import { useOnline } from '@/lib/data/useOnline';
 import { useToday } from '@/lib/data/useToday';
+import { InstallLink } from '@/lib/install/Install';
 import { PlantPhoto } from '@/lib/plants/PlantPhoto';
 import { SettingsLink } from '@/lib/settings/SettingsLink';
 import { breakpoint, radius, space, type } from '@/theme/tokens';
@@ -172,6 +173,7 @@ export default function Today() {
         </View>
       )}
       <SettingsLink />
+      <InstallLink />
     </Page>
   );
 }
