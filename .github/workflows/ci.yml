@@ -7,7 +7,8 @@ permissions:
   contents: read
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Never stop a run on main: it may be in the middle of updating the live database.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   checks:
@@ -103,3 +104,48 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 7
+
+  # Only after a merge, and only when everything above passed. See docs/PUBLISHING.md.
+  # The order matters: an app that is newer than its database can't save everything.
+  publish:
+    name: Publish (database, functions, app)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [checks, database, e2e]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: production # holds the secrets, and lets only main use them
+    permissions:
+      contents: write # to move the live branch
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_ID: ${{ vars.SUPABASE_PROJECT_ID }}
+    steps:
+      - name: Check that the set-up is complete
+        run: |
+          for name in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_ID; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is missing from the production environment. See docs/PUBLISHING.md."
+              exit 1
+            fi
+          done
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+        with:
+          version: 3.8.0 # pinned: looking up "latest" hits GitHub rate limits
+      - name: Update the database
+        run: supabase db push --yes --remote="$SUPABASE_PROJECT_ID"
+      - name: Publish the server functions
+        run: supabase functions deploy --use-api --remote="$SUPABASE_PROJECT_ID"
+      # Cloudflare builds and publishes the app whenever this branch moves.
+      - name: Publish the app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/live" --silent 2>/dev/null; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/live" -f sha="$GITHUB_SHA" --silent
+          else
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/heads/live -f sha="$GITHUB_SHA" --silent
+          fi
