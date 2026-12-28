@@ -1,37 +1,47 @@
-# Security testing with Strix
+# Security testing
 
-Actively attack this app's OWN backend with [Strix](https://github.com/usestrix/strix), an open-source
-AI pentest agent. This is the offensive companion to `docs/security.md` (the rules) and
-`supabase/tests/` (which proves them in CI). It does not replace them — RLS correctness is still
-asserted by pgTAP on every PR. Strix adds the "does it hold when someone attacks it" pass.
+Attack this app's OWN code and a LOCAL copy of it. This is the offensive companion to
+`docs/security.md` (the rules) and `supabase/tests/` (which proves them in CI).
 
-> Authorised testing only. Run against a LOCAL db or the TEST project. Never prod, never anyone else's system.
+> Only ever attack a local Supabase (`supabase start`) and a local build. Never the live site, and never
+> a Supabase project online, whatever it is called: `sabza-test` holds real plants. Never anyone else's system.
 
-## Setup (once)
+This repository is public, and so are its workflow logs. Keep findings that aren't fixed yet out of issues,
+pull requests, commits and logs. Strix therefore runs on your own machine, not on GitHub.
 
-1. Start Docker.
-2. `curl -sSL https://strix.ai/install | bash`
-3. Point it at a **non-Claude** model (Claude wrote the code; a different model finds what it missed):
-   `export STRIX_LLM="openai/gpt-5.4"` and `export LLM_API_KEY=...`
-   (Local/free option: `export STRIX_LLM="ollama/<model>"` and `export LLM_API_BASE=http://localhost:11434`.)
-4. Two attacker logins in two different orgs: `npm run seed:attackers` (refuses prod).
+## On GitHub, free
 
-## Runs, cheapest first
+- **CodeQL** (`codeql.yml`), **Semgrep**, **gitleaks** and `npm audit` (`security.yml`): every PR and weekly.
+  CodeQL's alerts are under Security > Code scanning, for people with write access only.
 
-1. **Code scan (no users needed):**
-   `strix -n -t ./ --scan-mode quick --instruction "Supabase+Expo. Focus: supabase/migrations/*rls*.sql policies, the is_member/is_owner functions, create_org and any SECURITY DEFINER RPCs, Edge Functions (service-role use), src/lib auth. Flag authz gaps, with-check gaps, service-role misuse, injection, hardcoded secrets."`
-2. **Multi-tenant IDOR (the important one)** against the TEST REST API:
-   `strix -t https://<test-ref>.supabase.co/rest/v1/ --scan-mode deep --instruction "<two logins + the per-table matrix from docs/security.md: try cross-org read/write/delete, org_id spoofing; as a plain member try owner-only actions>"`
-   Use only the publishable/anon key + user JWTs. **Never give Strix the service-role key.**
-3. **Web pass (optional):** `strix -t <test web url> --scan-mode quick --instruction "authenticated; test XSS, CSRF, open redirect, session handling"`.
+## The local copy
 
-## In CI
+1. Start Docker, then `supabase start`. `supabase status` shows the address and keys.
+2. Build the app with that address and the publishable key (docs/TEST_PLAN.md, "Real login"), then
+   `npx wrangler dev`, which also sends the security headers in `public/_headers`.
+3. Two attackers in two households: `npm run seed:attackers`. It refuses any address that isn't local.
 
-`.github/workflows/strix.yml` runs the quick code scan weekly and when a PR is labelled `security`
-(not every PR — it costs tokens, and pgTAP already proves RLS on every PR). Set repo secrets
-`STRIX_LLM` and `STRIX_LLM_KEY`.
+Point `supabase/functions/.env` at the stand-ins from docs/TEST_PLAN.md, so no test pays for AI.
+
+## ZAP: a running app, from the outside (free)
+
+[ZAP](https://github.com/zaproxy/zaproxy) runs from the Docker image `zaproxy/zap-stable`.
+
+- The pages: `zap-full-scan.py -t <local app>`
+- The API, signed in as one attacker: `zap-api-scan.py -t <local api>/rest/v1/ -f openapi`, with the
+  `apikey` and `Authorization` headers added by ZAP's replacer.
+
+## Strix: before a release (costs AI tokens)
+
+[Strix](https://github.com/usestrix/strix) is an AI pentest agent. Use a non-Claude model: Claude wrote the
+code, and another model finds what it missed. Set a limit with `--max-budget`, and `STRIX_TELEMETRY=0`.
+
+1. **Code:** `strix -n -t ./ --scan-mode quick --instruction "Supabase+Expo. Focus: access rules and SECURITY DEFINER functions in supabase/migrations, Edge Functions (service-role use), src/lib/auth."`
+2. **Between households:** `strix -t http://localhost:54321/rest/v1/ --scan-mode deep --instruction "<two logins + the per-table matrix from docs/security.md: try cross-household read/write/delete, org_id spoofing; as a plain member try owner-only actions>"`
+
+Never give a tool the secret (service-role) key.
 
 ## Fix loop
 
-Reproduce each finding by hand first (AI pentesters raise false alarms) → fix on a branch →
+Reproduce each finding by hand first (scanners raise false alarms) → fix on a branch →
 add a `supabase/tests/` case so it stays closed → re-run. Also run Supabase Security Advisor before each release.

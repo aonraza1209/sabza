@@ -8,7 +8,7 @@ import { Page } from '@/ui/Page';
 import { Text } from '@/ui/Text';
 import { openHousehold, type HouseholdStore } from './household';
 import { openPhotos } from './photos';
-import { deviceStorage } from './storage';
+import { deviceStorage, setOpenHousehold } from './storage';
 
 /** Opening takes milliseconds, unless another tab still has the previous version open. */
 const STUCK_MS = 4000;
@@ -55,6 +55,19 @@ export function HouseholdProvider({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a new time zone is set below, so unsent changes stay in one place
   }, [userId, orgId, say]);
   useEffect(() => store.setTimeZone(timeZone), [store, timeZone]);
+  useEffect(
+    () =>
+      setOpenHousehold({
+        userId,
+        orgId,
+        clear: async () => {
+          await store.ready();
+          // Changes the server doesn't have yet are kept, and sent when this person logs in again.
+          if (!store.unsent()) await store.clearDevice();
+        },
+      }),
+    [store, userId, orgId],
+  );
   const [ready, setReady] = useState<HouseholdStore | null>(null);
   const [stuck, setStuck] = useState(false);
 

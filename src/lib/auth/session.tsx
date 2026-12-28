@@ -3,8 +3,8 @@ import { createContext, use, useCallback, useEffect, useMemo, useRef, useState }
 import type { PropsWithChildren } from 'react';
 import { AppState } from 'react-native';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { forgetHousehold } from '@/lib/data/storage';
-import { emailLink, supabase } from '@/lib/supabase';
+import { clearHousehold, forgetHousehold } from '@/lib/data/storage';
+import { emailLink, LOGIN_KEY, supabase } from '@/lib/supabase';
 import { isOffline, type AuthFailure } from './messages';
 
 export interface Home {
@@ -51,7 +51,7 @@ function startingPoint(): Session {
   if (!supabase) return { status: 'failed' };
   const home = emailLink ? null : remembered.read();
   try {
-    const signedIn = Object.keys(localStorage).some((key) => /^sb-.+-auth-token$/.test(key));
+    const signedIn = Object.keys(localStorage).some((key) => LOGIN_KEY.test(key));
     if (home && signedIn) return { status: 'ready', home };
   } catch {
     // Storage is blocked: ask Supabase instead.
@@ -80,6 +80,16 @@ async function findHome(client: SupabaseClient, userId: string, email: string): 
   const home = { userId, email, orgId: row.org_id, name: row.orgs.name, timeZone: row.orgs.time_zone }; // prettier-ignore
   remembered.write(home);
   return { status: 'ready', home };
+}
+
+/** Nobody is logged in here any more, perhaps because the login was ended from another device. */
+let ending = Promise.resolve();
+function endLogin(): Promise<void> {
+  const home = remembered.read();
+  remembered.write(null);
+  // Supabase can say so twice. The second time waits for the first.
+  if (home) ending = clearHousehold(home);
+  return ending;
 }
 
 interface SessionValue {
@@ -115,18 +125,22 @@ export function SessionProvider({ children }: PropsWithChildren) {
     }
     // Offline with an expired session: Supabase can't renew it, but the person is still signed in.
     const known = error && isOffline(error as AuthFailure) ? remembered.read() : null;
-    setSession(known ? { status: 'ready', home: known } : { status: 'signed-out' });
+    if (known) return setSession({ status: 'ready', home: known });
+    await endLogin();
+    setSession({ status: 'signed-out' });
   }, []);
 
   useEffect(() => {
+    // Supabase does this for the links it uses. The router first puts the address back.
+    if (emailLink && 'error' in emailLink && emailLink.error === 'other_account')
+      setTimeout(() => (window.location.hash = ''), 0);
     if (!supabase) return;
     const { data } = supabase.auth.onAuthStateChange((event) => {
       // Supabase waits for this callback, so calling it back in here would lock up.
       setTimeout(() => {
         if (event === 'PASSWORD_RECOVERY') setSession({ status: 'new-password' });
         else if (event === 'SIGNED_OUT') {
-          remembered.write(null);
-          setSession({ status: 'signed-out' });
+          void endLogin().then(() => setSession({ status: 'signed-out' }));
         } else if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN') {
           // Coming back to the tab repeats SIGNED_IN: don't reload what is already open.
           const open = current.current !== 'loading' && current.current !== 'signed-out';

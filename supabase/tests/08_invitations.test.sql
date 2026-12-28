@@ -1,6 +1,6 @@
 -- Invitations: only owners make them, they work once, and joining never costs anyone their plants.
 begin;
-select plan(38);
+select plan(46);
 
 set local role postgres;
 insert into orgs (id, name, created_by) values
@@ -94,6 +94,27 @@ select lives_ok($$ select remove_member((select id from memberships where user_i
 select pg_temp.act_as('newcomer');
 select throws_ok(format('select accept_invitation(%L)', pg_temp.link('sam')), 'P0001', 'invitation_over', 'who cannot come back with the old link');
 select is(accept_invitation(pg_temp.link('kim')), '11111111-1111-1111-1111-111111111111'::uuid, 'but can with a new one, which the owner did not use up');
+
+-- An owner's open invitations end when they stop being one
+set local role postgres;
+insert into memberships (id, org_id, user_id, role, created_by) values
+  ('a0000000-0000-0000-0000-0000000000a1','11111111-1111-1111-1111-111111111111','second','owner','a'),
+  ('a0000000-0000-0000-0000-0000000000a2','11111111-1111-1111-1111-111111111111','third','owner','a');
+set local role authenticated;
+select pg_temp.act_as('second');
+select lives_ok($$ insert into link select 'second', create_invitation('11111111-1111-1111-1111-111111111111', 'x') $$, 'a second owner invites someone');
+select pg_temp.act_as('third');
+select lives_ok($$ insert into link select 'third', create_invitation('11111111-1111-1111-1111-111111111111', 'x') $$, 'and a third');
+select throws_ok($$ select cancel_invitations_of('11111111-1111-1111-1111-111111111111', 'owner') $$, '42501', NULL, 'the helper cannot be called');
+select pg_temp.act_as('owner');
+select lives_ok($$ insert into link select 'first', create_invitation('11111111-1111-1111-1111-111111111111', 'x') $$, 'so does the first');
+select remove_member('a0000000-0000-0000-0000-0000000000a1');
+select set_member_role('a0000000-0000-0000-0000-0000000000a2', 'member');
+select is(invitation_household(pg_temp.link('third')), NULL, 'an owner who becomes a member has no open invitations');
+select is(invitation_household(pg_temp.link('first')), 'Home A', 'other owners keep theirs');
+select pg_temp.act_as('second');
+select throws_ok(format('select accept_invitation(%L)', pg_temp.link('second')), 'P0001', 'invitation_over', 'a removed owner''s link has ended');
+select is((select count(*)::int from plants), 0, 'and they see nothing');
 
 select * from finish();
 rollback;

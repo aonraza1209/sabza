@@ -1,31 +1,28 @@
-// Create two users in two different orgs for a security/pentest run against a LOCAL or TEST project.
-// Refuses to run against production. Usage: node scripts/seed-attackers.mjs
+// Create two users in two different households, for a security test of a LOCAL Supabase.
+// Refuses any other address. Usage, after `supabase start` (`supabase status` shows the two keys):
+//   SUPABASE_ANON_KEY=... SUPABASE_SECRET_KEY=... npm run seed:attackers
+import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 
-const url = process.env.SUPABASE_URL ?? process.env.EXPO_PUBLIC_SUPABASE_URL;
-const anon = process.env.SUPABASE_ANON_KEY ?? process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-const PROD_REFS = (process.env.PROD_SUPABASE_REFS ?? '').split(',').filter(Boolean);
+const url = process.env.SUPABASE_URL ?? 'http://127.0.0.1:54321';
+const anon = process.env.SUPABASE_ANON_KEY;
+const secret = process.env.SUPABASE_SECRET_KEY;
 
-if (!url || !anon) throw new Error('Set SUPABASE_URL and SUPABASE_ANON_KEY');
-if (PROD_REFS.some((ref) => url.includes(ref)))
-  throw new Error(`REFUSING: ${url} looks like production`);
+if (!['127.0.0.1', 'localhost'].includes(new URL(url).hostname))
+  throw new Error(`REFUSING: ${url} is not a local Supabase`);
+if (!anon || !secret) throw new Error('Set SUPABASE_ANON_KEY and SUPABASE_SECRET_KEY');
 
-const sb = createClient(url, anon);
-for (const [email, org] of [
-  ['a@test.local', 'Org A'],
-  ['b@test.local', 'Org B'],
-]) {
-  const pass = 'Test-' + Math.random().toString(36).slice(2, 10) + '!A1';
-  const { data, error } = await sb.auth.signUp({ email, password: pass });
-  if (error) {
-    console.error(email, error.message);
-    continue;
-  }
-  await sb.auth.signInWithPassword({ email, password: pass });
-  const { error: rpcErr } = await sb.rpc('create_org', { p_name: org });
-  console.log(
-    `${email}  pass=${pass}  org=${org}  ${rpcErr ? 'RPC FAILED: ' + rpcErr.message : 'ok'}`,
-  );
-  await sb.auth.signOut();
+const options = { auth: { persistSession: false, autoRefreshToken: false } };
+const admin = createClient(url, secret, options);
+for (const name of ['a', 'b']) {
+  const user = { email: `${name}-${randomUUID()}@test.local`, password: randomUUID() };
+  const made = await admin.auth.admin.createUser({ ...user, email_confirm: true }); // no email needed
+  if (made.error) throw made.error;
+  const client = createClient(url, anon, options);
+  await client.auth.signInWithPassword(user);
+  const { data: org, error } = await client.rpc('create_org', { p_name: `Household ${name}` });
+  if (error) throw error;
+  await client.from('plants').insert({ org_id: org, name: `Plant ${name}` });
+  console.log(`${user.email}  password=${user.password}  household=${org}`);
 }
-console.log('Done. Give these two logins to the pentest run; never use prod.');
+console.log('Done. Give the test these two logins, and never the secret key.');
