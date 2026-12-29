@@ -5,11 +5,16 @@ import { buildEnv } from './build-env.js';
 
 const env = buildEnv(process.env);
 if (env.WORKERS_CI) {
-  const url = env.EXPO_PUBLIC_SUPABASE_URL;
-  console.log(`Branch ${env.WORKERS_CI_BRANCH} uses the database at ${url || '(none set up)'}`);
+  if (!env.EXPO_PUBLIC_SUPABASE_URL) console.log('Building without a database');
+  else if (env.WORKERS_CI_BRANCH === 'live') console.log('Building with the real database');
+  else console.log('Building with the test database');
 }
 // --clear, because a kept cache could bring back the other database's address.
-for (const command of ['expo export -p web --clear', 'node scripts/build-sw.mjs']) {
-  const { status } = spawnSync(command, { env, shell: true, stdio: 'inherit' });
+const steps = [
+  ['node_modules/expo/bin/cli', 'export', '-p', 'web', '--clear'],
+  ['scripts/build-sw.mjs'],
+];
+for (const step of steps) {
+  const { status } = spawnSync(process.execPath, step, { env, stdio: 'inherit' });
   if (status !== 0) process.exit(status ?? 1);
 }
