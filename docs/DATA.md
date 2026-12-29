@@ -4,6 +4,7 @@ Screens use `openHousehold()` from `src/lib/data/household.ts` and never call Su
 
 - **Offline first.** Every change is saved on the device at once, then sent. Unsent changes survive closing the app.
 - **Retry or refuse.** No connection, an expired session and server faults are retried until they work. If the server refuses a change, it is undone and `onRefused` is called: show that to the person.
+- **Database behind the app.** A column or table that isn't there yet (`isBehind`) is no refusal: the change waits on the device until the database is updated.
 - **Judge by status, not wording.** Safari and Chrome describe "offline" differently, so `isTemporary` looks only at the status code.
 - **Order.** A new or changed row waits until the rows it points at are on the server.
 - **Conflicts.** Only changed fields are sent, so two devices can edit different fields. For the same field, the last save wins.
