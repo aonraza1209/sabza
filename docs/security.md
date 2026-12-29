@@ -31,11 +31,15 @@ Someone who left or was removed loses access at once; their device deletes its c
 Invitations: a link with a 244-bit token, made by an owner, for one use within 7 days. The table keeps only its
 hash, and owners can't read even that. `invitation_household()` is the one function signed-out people may call:
 it gives the household's name to whoever holds a working link. Joining gives up a household only when it has
-no plants and nobody else in it.
+no plants and nobody else in it. An owner's open invitations end when they leave, are removed or become a member.
 
 Households are created only through `create_org()`, which makes the caller the owner. Never add a policy
 that lets users insert their own membership row: anyone could then take over any household.
 No table allows hard deletes, and the signed-out role has no table rights.
+
+Limits, far above what a household needs (`0013_limits.sql`): one household for each person, a number of rows
+in each table that members add to (deleted ones count), and 200 MB of photos. A new table that members
+can add to gets a `limit_rows` trigger.
 
 <!-- Add every table here. Strix instructions are generated from this matrix. -->
 

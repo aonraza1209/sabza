@@ -33,7 +33,9 @@ select throws_ok(
   $$ insert into care_events (org_id, plant_id, care_plan_id, task_type, done_on)
      values ('44444444-4444-4444-4444-444444444444','dddddddd-0000-0000-0000-000000000002','dddddddd-0000-0000-0000-0000000000a1','water','2026-12-23') $$,
   '23503', NULL, 'an entry cannot use another plant''s plan');
+select set_config('request.jwt.claims', '{"sub":"newcomer"}', true);
 select throws_ok($$ select create_org('x', 'Mars/Base') $$, '23514', NULL, 'the time zone must be real');
+select set_config('request.jwt.claims', '{"sub":"userD"}', true);
 select lives_ok(
   $$ insert into care_plans (org_id, plant_id, task_type, summer_days, winter_days, start_on, feed_strength, feed_ml)
      values ('44444444-4444-4444-4444-444444444444','dddddddd-0000-0000-0000-000000000001','fertilise',49,49,'2027-03-01',25,300) $$,

@@ -17,6 +17,7 @@ const BY_CODE: Record<string, string> = {
   captcha_failed: 'We couldn’t check that you’re not a robot. Reload the page and try again. If you block ads or scripts, allow them here.', // prettier-ignore
   robot_box: 'Tick the box above the button, then try again.',
   signup_disabled: 'New accounts are closed at the moment.',
+  other_account: 'That link is for another account, so you’re still logged in to this one. To use the other account, log out first.', // prettier-ignore
   otp_expired: 'That link has expired or was already used. Ask for a new one.',
 };
 

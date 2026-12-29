@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { readEmailLink } from '../link';
+import { isForAnother, readEmailLink } from '../link';
 import { isListed } from '../leaked';
 import { authMessage } from '../messages';
 import { fieldErrors, logInForm, signUpForm } from '../validation';
@@ -36,4 +36,15 @@ it('reads links from emails', () => {
 it('finds a password in the leaked list, and ignores padding', () => {
   const list = 'AAA:3\r\nBBB:0\r\nCCC:12';
   expect(['AAA', 'BBB', 'CCC', 'DDD'].map((rest) => isListed(list, rest))).toEqual([true, false, true, false]); // prettier-ignore
+});
+
+it('knows when a link is for another account than the one logged in', () => {
+  const link = (sub: string) => `#access_token=x.${btoa(JSON.stringify({ sub }))}.y&type=signup`;
+  const saved = JSON.stringify({ user: { id: 'me' } });
+  expect(isForAnother(link('me'), saved)).toBe(false);
+  expect(isForAnother(link('someone'), saved)).toBe(true);
+  expect(isForAnother('#access_token=unreadable', saved)).toBe(true);
+  expect(isForAnother(link('someone'), null)).toBe(false); // nobody is logged in
+  expect(isForAnother('', saved)).toBe(false);
+  expect(isForAnother('#error_code=otp_expired', saved)).toBe(false);
 });

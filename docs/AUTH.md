@@ -4,10 +4,11 @@ Email and password, through Supabase Auth. Code in `src/lib/auth`, screens in `s
 
 - `useSession()` says who is signed in. `<Only when="...">` keeps each screen to the right people and redirects everyone else. This is for convenience: the database's access rules are what protect the data.
 - **Opens offline.** The household's name and id are remembered on the device, without password or token. The login is checked behind it.
-- **Email links** work in any browser (implicit flow), because phones often open them in a different one.
+- **Email links** work in any browser (implicit flow), because phones often open them in a different one. A link never replaces another account that is logged in: the person stays where they are and is told why.
 - **No hints.** Sign-up and reset give the same answer whether or not an address has an account.
 - **Left or removed from a household:** the next check of the login deletes this device's copy and asks for a new household.
 - **Invitations.** `/join?i=<token>` works signed in or not. The token is kept on the device until it is used, refused or put aside (`src/lib/invite.ts`), and goes along in the email that confirms an account, because phones often open that in another browser. An account can be in one household.
+- **A login that ended elsewhere**, for example because the password was changed, clears this device's copy too. If changes haven't been sent, the copy stays and they are sent at the next login.
 - **Logging out** clears this device's copy of the data and leaves other devices signed in. It warns if changes haven't been sent.
 - **Robot check.** Sign-up, login, reset and "send it again" go through `useRobotCheck` (Cloudflare Turnstile), because Supabase wants a token for each. A token works once. Most people never see it; some tick a box. Without `EXPO_PUBLIC_TURNSTILE_SITE_KEY` the app sends no token.
 - **Leaked passwords.** New passwords are looked up in Pwned Passwords (`leaked.ts`), because Supabase's own check needs its paid plan. If the list can't be reached, the password is allowed.

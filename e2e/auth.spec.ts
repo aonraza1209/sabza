@@ -129,17 +129,94 @@ test('opens without a connection once logged in', async ({ page }) => {
   await expect(home(page, 'Our home')).toBeVisible();
 });
 
-test('a login ended elsewhere closes the app here', async ({ page }) => {
-  member();
-  await logIn(page);
-  await expect(home(page, 'Our home')).toBeVisible();
-  await page.evaluate(() => {
+/** A plant on the server. */
+function ivy() {
+  const now = new Date().toISOString();
+  fake.tables.plants = new Map([
+    ['p-1', { id: 'p-1', org_id: 'home-1', name: 'Ivy', sort_order: 1, created_at: now, updated_at: now, deleted_at: null }], // prettier-ignore
+  ]);
+}
+/** As if the password was changed on another device: this login can't be renewed. */
+const endLogin = (page: Page) =>
+  page.evaluate(() => {
     const key = Object.keys(localStorage).find((k) => k.endsWith('-auth-token'))!;
     const saved = JSON.parse(localStorage.getItem(key)!);
     localStorage.setItem(key, JSON.stringify({ ...saved, expires_at: 1, refresh_token: 'old' }));
   });
+/** The names of the plants in this browser's storage. */
+const plantsKept = (page: Page) =>
+  page.evaluate(async () => {
+    const names: string[] = [];
+    for (const { name } of await indexedDB.databases()) {
+      if (!name?.startsWith('sabza-') || name.startsWith('sabza-photos-')) continue;
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open(name);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      const rows = await new Promise<{ name?: string }[]>((resolve) => {
+        const request = db.transaction('plants').objectStore('plants').getAll();
+        request.onsuccess = () => resolve(request.result);
+      });
+      db.close();
+      names.push(...rows.flatMap((r) => r.name ?? []));
+    }
+    return names.sort();
+  });
+
+test('a login ended elsewhere closes the app here', async ({ page }) => {
+  member();
+  ivy();
+  await logIn(page);
+  await expect(home(page, 'Our home')).toBeVisible();
+  await expect.poll(() => plantsKept(page)).toEqual(['Ivy']);
+  await endLogin(page);
   await page.reload();
   await expect(title(page, 'Know which plants need you today')).toBeVisible();
+  await expect.poll(() => plantsKept(page)).toEqual([]);
+  // Logging in again finds the plants on the server.
+  await logIn(page);
+  await expect(home(page, 'Our home')).toBeVisible();
+  await expect.poll(() => plantsKept(page)).toEqual(['Ivy']);
+});
+
+test('changes that were not sent survive a login that ended elsewhere', async ({ page }) => {
+  member();
+  ivy();
+  await logIn(page);
+  await expect(home(page, 'Our home')).toBeVisible();
+  await expect.poll(() => plantsKept(page)).toEqual(['Ivy']);
+  fake.offline = true;
+  await page.getByRole('navigation').getByRole('link', { name: 'Plants' }).click();
+  await button(page, 'Add plant').click();
+  await page.getByLabel('Name', { exact: true }).fill('Fern');
+  await button(page, 'Save').click();
+  await expect(title(page, 'Fern')).toBeVisible();
+  await endLogin(page);
+  fake.offline = false;
+  await page.reload();
+  await expect(title(page, 'Know which plants need you today')).toBeVisible();
+  await logIn(page);
+  await expect(home(page, 'Our home')).toBeVisible();
+  await expect
+    .poll(() => [...fake.tables.plants!.values()].map((p) => p.name).sort())
+    .toEqual(['Fern', 'Ivy']);
+});
+
+test('a link for another account doesn’t replace the one logged in', async ({ page }) => {
+  member();
+  fake.users.set('other@example.com', { password: PASSWORD, confirmed: true });
+  fake.households.set('other@example.com', { id: 'home-2', name: 'Other home' });
+  await logIn(page);
+  await expect(home(page, 'Our home')).toBeVisible();
+  await openLink(page, `/${fake.link('other@example.com', 'signup')}`);
+  await expect(page.getByText('That link is for another account')).toBeVisible();
+  await expect(home(page, 'Our home')).toBeVisible();
+  expect(page.url()).not.toContain('access_token');
+  await accessible(page);
+  // Their own link still works.
+  await openLink(page, `/new-password${fake.link(EMAIL, 'recovery')}`);
+  await expect(title(page, 'Choose a new password')).toBeVisible();
 });
 
 test('no connection while logging in is explained', async ({ page }) => {
