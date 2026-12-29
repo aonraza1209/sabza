@@ -46,7 +46,7 @@ Sabza is a plant care app for Aon's household: what needs care today, and a log 
 | Live test site    | https://sabza.aonbuilds.com (backup: https://sabza.aonraza235.workers.dev)                                         |
 | Code              | https://github.com/aonraza1209/sabza, on Aon's PC in `C:\Projects\plant-care`                                      |
 | Database, logins  | Supabase project `sabza-test` (`aafxksjolmfxyxzhxybn`). No production project yet                                  |
-| Hosting           | Cloudflare Workers, `sabza`. Publishes when a pull request is merged                                               |
+| Hosting           | Cloudflare Workers, `sabza`. Publishes from the `live` branch, which GitHub moves after each merge                 |
 | Tracker           | https://claude.ai/artifact/4ZGFqWGG4HZLA5uQpjfwvm. Its database holds `plants` and `events` (never overwrite them) |
 | Build plan        | https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY                                                                  |
 | Decisions, status | `BUILD_PLAN.md` and `BUILD.md`                                                                                     |
@@ -54,7 +54,7 @@ Sabza is a plant care app for Aon's household: what needs care today, and a log 
 ## How we work
 
 - Claude builds one step on its own branch and opens a pull request. Aon is the only one who merges.
-- After a merge that changes the database, Aon runs `git checkout main`, `git pull`, `npm ci` and `npx supabase db push --remote` in PowerShell.
+- After a merge, GitHub updates the database, the server functions and then the app (`docs/PUBLISHING.md`).
 - Explain things in plain language, with exact steps to click or type.
 - Never put passwords or secret keys in chat or in the code.
 
