@@ -149,3 +149,28 @@ jobs:
           else
             gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/heads/live -f sha="$GITHUB_SHA" --silent
           fi
+
+  # Keeps the test project, which the previews use, up to date. Nothing waits for it, so a paused
+  # or missing test project never holds up a release.
+  test-database:
+    name: Update the test database
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [database]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: test # its own secret, for the test project only
+    env:
+      TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
+    steps:
+      - if: env.TEST_DATABASE_URL == ''
+        run: echo "::notice::There is no test project yet. See docs/PUBLISHING.md."
+      - if: env.TEST_DATABASE_URL != ''
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - if: env.TEST_DATABASE_URL != ''
+        uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+        with:
+          version: 3.8.0 # pinned: looking up "latest" hits GitHub rate limits
+      - if: env.TEST_DATABASE_URL != ''
+        run: supabase db push --yes --remote="$TEST_DATABASE_URL"

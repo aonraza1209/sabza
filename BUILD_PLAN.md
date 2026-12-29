@@ -90,7 +90,7 @@ See BUILD.md for the list, and `BACKLOG.md` for the build order and details of t
 
 ### Working files & links
 
-Tracker: https://claude.ai/artifact/4ZGFqWGG4HZLA5uQpjfwvm. Live test site: https://sabza.aonbuilds.com (backup: https://sabza.aonraza235.workers.dev). Supabase: `sabza-test`. No production project yet.
+Tracker: https://claude.ai/artifact/4ZGFqWGG4HZLA5uQpjfwvm. Live test site: https://sabza.aonbuilds.com (backup: https://sabza.aonraza235.workers.dev). Supabase: the real project's reference is `aafxksjolmfxyxzhxybn`; previews use a separate test project (docs/PUBLISHING.md).
 
 ### How to start a session
 

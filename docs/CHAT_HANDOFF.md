@@ -45,7 +45,7 @@ Sabza is a plant care app for Aon's household: what needs care today, and a log 
 | ----------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Live test site    | https://sabza.aonbuilds.com (backup: https://sabza.aonraza235.workers.dev)                                         |
 | Code              | https://github.com/aonraza1209/sabza, on Aon's PC in `C:\Projects\plant-care`                                      |
-| Database, logins  | Supabase project `sabza-test` (`aafxksjolmfxyxzhxybn`). No production project yet                                  |
+| Database, logins  | The real Supabase project is `aafxksjolmfxyxzhxybn`. Previews use a separate test project: docs/PUBLISHING.md      |
 | Hosting           | Cloudflare Workers, `sabza`. Publishes from the `live` branch, which GitHub moves after each merge                 |
 | Tracker           | https://claude.ai/artifact/4ZGFqWGG4HZLA5uQpjfwvm. Its database holds `plants` and `events` (never overwrite them) |
 | Build plan        | https://claude.ai/artifact/SRmmfoXSqnotgq4Cxz7ACY                                                                  |
