@@ -138,7 +138,7 @@ jobs:
       - name: Update the database
         run: supabase db push --yes --remote="$SUPABASE_PROJECT_ID"
       - name: Publish the server functions
-        run: supabase functions deploy --use-api --remote="$SUPABASE_PROJECT_ID"
+        run: supabase functions deploy --yes --use-api --remote="$SUPABASE_PROJECT_ID"
       # Cloudflare builds and publishes the app whenever this branch moves.
       - name: Publish the app
         env:
