@@ -27,7 +27,7 @@ Supabase Auth · Legend State sync · packages/core (Zod + pure logic).
 - Every org-owned table: id (uuid), org_id, created_at, updated_at, deleted_at, created_by (text). Soft delete only. RLS on every table.
 - Screens read and change data only through `openHousehold` (docs/DATA.md).
 - Accounts: docs/AUTH.md. Screens use `useSession` and `<Only when>`.
-- Merging publishes: database, functions, then app (docs/PUBLISHING.md). A migration must also work with the app that is live now.
+- Merging publishes: database, functions, then app (docs/PUBLISHING.md). A migration must also work with the app that is live now. Previews use the test database, never the real one.
 - user ids are text (portable between Supabase Auth and Clerk).
 - Named constants for thresholds; business logic in packages/core with Jest tests.
 - Every feature ships with its tests (Jest / pgTAP / Playwright). Never skip or delete a test to pass CI.

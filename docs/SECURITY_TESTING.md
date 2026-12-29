@@ -4,7 +4,7 @@ Attack this app's OWN code and a LOCAL copy of it. This is the offensive compani
 `docs/security.md` (the rules) and `supabase/tests/` (which proves them in CI).
 
 > Only ever attack a local Supabase (`supabase start`) and a local build. Never the live site, and never
-> a Supabase project online, whatever it is called: `sabza-test` holds real plants. Never anyone else's system.
+> a Supabase project online, whatever it is called. Never anyone else's system.
 
 This repository is public, and so are its workflow logs. Keep findings that aren't fixed yet out of issues,
 pull requests, commits and logs. Strix therefore runs on your own machine, not on GitHub.
