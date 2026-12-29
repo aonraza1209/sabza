@@ -36,7 +36,7 @@ export const unpackLists = <R extends object>(row: R): R =>
 
 interface Result {
   data: unknown;
-  error: { message: string } | null;
+  error: { message: string; code?: string } | null;
   status: number;
 }
 
@@ -47,6 +47,14 @@ interface Result {
 export function isTemporary(status: number): boolean {
   return status === 0 || status === 401 || status === 408 || status === 429 || status >= 500;
 }
+
+/**
+ * The app can be published before its database update, so a new column or table may not be there
+ * yet. The first two codes come from Supabase's API, the others from the database itself.
+ */
+const NOT_THERE_YET = ['PGRST204', 'PGRST205', '42703', '42P01'];
+export const isBehind = (code: string | undefined): boolean =>
+  code !== undefined && NOT_THERE_YET.includes(code);
 
 export interface CollectionOptions {
   client: SupabaseClient;
@@ -109,7 +117,8 @@ export function collection<T extends TableName>(
     }
     // A row that access rules hide comes back as "nothing updated", not as an error.
     const error = res.error ?? { message: 'Nothing was saved' };
-    if (res.error && isTemporary(res.status)) throw new Error(error.message);
+    if (res.error && (isTemporary(res.status) || isBehind(res.error.code)))
+      throw new Error(error.message);
     // Not params.onError: the library throws from it, which would retry a refused save for ever.
     createRevertChanges(params.value$, [...params.changes, ...parts])();
     settle();
